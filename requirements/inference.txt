@@ -1,0 +1,4 @@
+-r common.txt
+transformers==4.57.0
+huggingface-hub==0.35.3
+diffusers==0.35.2

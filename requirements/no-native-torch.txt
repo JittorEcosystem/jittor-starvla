@@ -1,0 +1,4 @@
+# Constraint only. Fail if a new dependency tries to add native torch to Jittor.
+torch<0
+torchvision<0
+torchaudio<0

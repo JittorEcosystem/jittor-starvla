@@ -1,0 +1,41 @@
+# Shared Python dependencies. Keep this list free of native torch dependencies.
+numpy==1.26.4
+scipy==1.15.3
+pillow==11.3.0
+opencv-python-headless==4.11.0.86
+matplotlib>=3.8,<3.11
+av==12.3.0
+albucore==0.0.17
+albumentations==1.4.18
+pydantic==2.10.6
+numpydantic==1.6.9
+pandas==2.3.3
+pyarrow==14.0.1
+fastparquet==2024.11.0
+omegaconf==2.3.0
+wandb==0.19.11
+tdigest==0.5.2.2
+einops
+jinja2>=3.1.0,<4
+msgpack
+pyzmq
+websocket-client==1.8.0
+websockets>=15,<16
+rich
+tyro
+tiktoken
+tqdm
+pytest==8.4.2
+
+# Dependencies of accelerate, DeepSpeed, timm and pytorch3d. In a Jittor
+# environment their frontends are installed without pulling in PyTorch.
+fvcore
+iopath
+pyyaml
+safetensors
+hjson
+ninja
+psutil
+py-cpuinfo
+sympy==1.13.1
+pybind11

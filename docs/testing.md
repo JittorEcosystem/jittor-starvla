@@ -1,0 +1,51 @@
+# 测试与验证
+
+[English](testing.en.md) · [文档首页](index.md)
+
+## 1. 检查适配代码
+
+建议新建独立的 Python 3.11 环境进行维护测试。在本仓根目录执行以下命令。
+
+```bash
+python -m pip install -r requirements/host-test.txt -r requirements/build.txt
+python tools/check_compatibility.py
+python tools/upstream_inventory.py
+python tools/support_matrix.py
+python tools/run_host_tests.py
+```
+
+`tests/` 检查注册与撤销、版本拒绝、命令分发、样例输入、协议及文档。测试使用替代对象，不加载设备模型。缺少固定上游工作区时，相关测试会报告跳过。进一步执行以下命令，第一条会按需下载 StarVLA 源码。
+
+```bash
+python tools/checkout.py
+python tools/upstream_inventory.py --source "${STARVLA_DIR:-$PWD/.sources/starVLA}"
+python run.py sim --check
+python tools/run_host_tests.py
+```
+
+目录检查通过只说明上游文件和启动路径存在。部分基准需要外部客户端。
+
+## 2. 验证官方用例
+
+按[安装说明](quickstart.md)单独准备两个模型环境。以下命令各自运行固定版本的 8 个文件、45 个 CPU 用例。
+
+```bash
+python run.py tests --backend pytorch
+python run.py tests --backend jittor
+```
+
+默认在 `.runtime/upstream-tests/` 写入独立 JSON 记录。也可用 `--report` 指定一个新文件。核对 `source_verified`、`backend`、`probe_type`、`passed` 与 `full_suite_passed`。仅当完整集合的准备、执行和清理都成功，才记为整套通过。`-k` 可筛选用例。
+
+官方断言只覆盖上游规定的行为。数值一致性需要在相同输入和权重下另做对照，闭环成功率还取决于后续观测。按[验证记录](validation.md)区分这些结果。记录可能包含本机路径，请先脱敏、复核后再[更新支持状态](../support/README.md)。
+
+## 3. 检查发布包
+
+在干净的本仓 Git 工作区使用第 1 步的维护环境。
+
+```bash
+out="$(mktemp -d)"
+python -m build --no-isolation --outdir "$out"
+python tools/check_artifacts.py "$out"
+```
+
+检查器在隔离解释器中加载 wheel 入口，确认没有提前导入框架，并逐字节比对源码包中的 Git 文件。GitHub Actions 执行主机测试和打包检查。设备实测须在目标机器另行运行。

@@ -1,0 +1,1460 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+  "path_base": "upstream/starVLA",
+  "bench_root": "examples/simBenchmarks",
+  "scope": "静态评测清单，按单策略、单后端计数。plans 列标准或明确指定的附加评测，defaults 列脚本初值。空路径数组表示该角色在此提交内无独立入口，外部评测另见 external_entries。",
+  "counting": "episodes = tasks × episodes_per_task × repetitions。CALVIN 以五任务序列计，VLN-CE 以导航指令计。不同模式可能共享任务。",
+  "compatibility": [
+    "设置 STARVLA_DIR 指向 StarVLA 绝对根目录。部分 shell 入口从 eval_files 回退三级只到 examples。",
+    "各个脚本含示例解释器、检查点与 GPU 配置，使用前需核对。清单不代表已运行或已通过。"
+  ],
+  "benches": [
+    {
+      "name": "MetaWorld",
+      "clients": [
+        "examples/simBenchmarks/MetaWorld/eval_files/model2metaworld_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/MetaWorld/eval_files/eval_metaworld.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/MetaWorld/eval_files/eval_metaworld.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/MetaWorld/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "MT50",
+          "tasks": 50,
+          "episodes_per_task": 10,
+          "repetitions": 1,
+          "episodes": 500,
+          "seed": 4042,
+          "max_steps": 400,
+          "buckets": {
+            "easy": [
+              "button-press-topdown-v3",
+              "button-press-topdown-wall-v3",
+              "button-press-v3",
+              "button-press-wall-v3",
+              "coffee-button-v3",
+              "dial-turn-v3",
+              "door-close-v3",
+              "door-lock-v3",
+              "door-v3",
+              "door-unlock-v3",
+              "drawer-close-v3",
+              "drawer-open-v3",
+              "faucet-open-v3",
+              "faucet-close-v3",
+              "handle-press-side-v3",
+              "handle-press-v3",
+              "handle-pull-side-v3",
+              "handle-pull-v3",
+              "lever-pull-v3",
+              "plate-slide-v3",
+              "plate-slide-side-v3",
+              "plate-slide-back-v3",
+              "plate-slide-back-side-v3",
+              "peg-unplug-side-v3",
+              "reach-v3",
+              "reach-wall-v3",
+              "window-open-v3",
+              "window-close-v3"
+            ],
+            "medium": [
+              "basketball-v3",
+              "bin-picking-v3",
+              "box-close-v3",
+              "coffee-pull-v3",
+              "coffee-push-v3",
+              "hammer-v3",
+              "peg-insertion-side-v3",
+              "soccer-v3",
+              "push-wall-v3",
+              "sweep-into-goal-v3",
+              "sweep-v3"
+            ],
+            "hard": [
+              "nut-assembly-v3",
+              "hand-insert-v3",
+              "pick-out-of-hole-v3",
+              "pick-place-v3",
+              "push-v3",
+              "push-back-v3"
+            ],
+            "very_hard": [
+              "nut-disassemble-v3",
+              "pick-place-wall-v3",
+              "stick-push-v3",
+              "stick-pull-v3",
+              "shelf-place-v3"
+            ]
+          }
+        }
+      ],
+      "dependencies": [
+        "MetaWorld MT50 v3",
+        "Gymnasium",
+        "MuJoCo EGL",
+        "OpenCV"
+      ],
+      "notes": [
+        "默认覆盖四个难度组。max_tasks 是每组上限。以 corner2 单帧图像预测四维连续动作。",
+        "显式设置 STARVLA_DIR 为原版仓库根。默认端口为 10095。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/MetaWorld/README.md",
+        "https://github.com/Farama-Foundation/Metaworld"
+      ],
+      "task_names": [
+        "nut-assembly-v3",
+        "basketball-v3",
+        "bin-picking-v3",
+        "box-close-v3",
+        "button-press-topdown-v3",
+        "button-press-topdown-wall-v3",
+        "button-press-v3",
+        "button-press-wall-v3",
+        "coffee-button-v3",
+        "coffee-pull-v3",
+        "coffee-push-v3",
+        "dial-turn-v3",
+        "nut-disassemble-v3",
+        "door-close-v3",
+        "door-lock-v3",
+        "door-v3",
+        "door-unlock-v3",
+        "hand-insert-v3",
+        "drawer-close-v3",
+        "drawer-open-v3",
+        "faucet-open-v3",
+        "faucet-close-v3",
+        "hammer-v3",
+        "handle-press-side-v3",
+        "handle-press-v3",
+        "handle-pull-side-v3",
+        "handle-pull-v3",
+        "lever-pull-v3",
+        "pick-place-wall-v3",
+        "pick-out-of-hole-v3",
+        "pick-place-v3",
+        "plate-slide-v3",
+        "plate-slide-side-v3",
+        "plate-slide-back-v3",
+        "plate-slide-back-side-v3",
+        "peg-insertion-side-v3",
+        "peg-unplug-side-v3",
+        "soccer-v3",
+        "stick-push-v3",
+        "stick-pull-v3",
+        "push-v3",
+        "push-wall-v3",
+        "push-back-v3",
+        "reach-v3",
+        "reach-wall-v3",
+        "shelf-place-v3",
+        "sweep-into-goal-v3",
+        "sweep-v3",
+        "window-open-v3",
+        "window-close-v3"
+      ],
+      "defaults": {
+        "levels": "easy,medium,hard,very_hard",
+        "episodes_per_task": 10,
+        "max_tasks": -1,
+        "seed": 4042,
+        "port": 10095
+      }
+    },
+    {
+      "name": "LIBERO",
+      "clients": [
+        "examples/simBenchmarks/LIBERO/eval_files/model2libero_interface.py",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/eval_starvla_openpi_client.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/LIBERO/eval_files/eval_libero.py",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/eval_starvla_openpi_client.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/LIBERO/eval_files/eval_libero.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/auto_eval_scripts/auto_eval_libero.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/auto_eval_scripts/eval_libero_parall.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/run_eval_pi0_libero.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/run_eval_pi05_libero.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/server_starvla_openpi.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/LIBERO/eval_files/run_policy_server.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/auto_eval_scripts/eval_libero_parall.sh",
+        "examples/simBenchmarks/LIBERO/eval_files/openpi/run_servers.sh"
+      ],
+      "plans": [
+        {
+          "name": "standard",
+          "tasks": 40,
+          "episodes_per_task": 50,
+          "repetitions": 1,
+          "episodes": 2000,
+          "suites": {
+            "libero_spatial": 10,
+            "libero_object": 10,
+            "libero_goal": 10,
+            "libero_10": 10
+          },
+          "seed": 7
+        },
+        {
+          "name": "libero_90",
+          "tasks": 90,
+          "episodes_per_task": 50,
+          "repetitions": 1,
+          "episodes": 4500,
+          "optional": true
+        }
+      ],
+      "dependencies": [
+        "LIBERO",
+        "MuJoCo 3.2.3",
+        "NumPy 1.24.4",
+        "OpenPI assets for the separate PI0 and PI05 routes"
+      ],
+      "notes": [
+        "标准脚本一次运行一个套件，默认仅 libero_goal。libero_90 独立于四套件报告，需先核实初态数量和模型适用范围。",
+        "OpenPI 使用独立客户和服务，示例默认仅测 libero_spatial 的一个任务、一个回合。该子目录的脚本回退目录后需核准工作目录。",
+        "本清单针对开发提交。发布版 3422b9f 的验收数据单独保留。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/LIBERO/README.md",
+        "https://github.com/Lifelong-Robot-Learning/LIBERO"
+      ],
+      "defaults": {
+        "task_suite_name": "libero_goal",
+        "num_trials_per_task": 50,
+        "seed": 7,
+        "port": 6694
+      }
+    },
+    {
+      "name": "LIBERO-plus",
+      "clients": [
+        "examples/simBenchmarks/LIBERO/eval_files/model2libero_interface.py",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/model2libero_interface.py",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/eval_libero_model.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/LIBERO-plus/eval_files/eval_libero.py",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/eval_libero_model.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/LIBERO-plus/eval_files/eval_libero.sh",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/eval_libero_in_one.sh",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/run_nebula_libero_plus.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/LIBERO-plus/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "perturbations",
+          "tasks": 10030,
+          "episodes_per_task": 1,
+          "repetitions": 1,
+          "episodes": 10030,
+          "base_tasks": 40,
+          "suites": {
+            "libero_spatial": 2402,
+            "libero_object": 2518,
+            "libero_goal": 2591,
+            "libero_10": 2519
+          }
+        }
+      ],
+      "dependencies": [
+        "LIBERO-plus fork with task_classification.json",
+        "MuJoCo 3.2.3",
+        "NumPy 1.24.4"
+      ],
+      "notes": [
+        "按扰动变体计数。两个 shell 入口将 Python 默认每项 50 回合改为 1 回合。",
+        "标准入口实际导入 LIBERO 的 ModelClient。本地同名接口未由该入口调用。旧参数 policy_ckpt_path 与导入的构造函数不匹配。",
+        "并行入口用内嵌 PolicyModel 直接加载策略，需单独验证。四个套件共用一个服务端口，独立闭环应避免状态相互干扰。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/LIBERO-plus/README.md",
+        "examples/simBenchmarks/LIBERO-plus/eval_files/libero_plus_requirements.txt",
+        "https://github.com/sylvestf/LIBERO-plus",
+        "https://huggingface.co/docs/lerobot/main/libero_plus"
+      ],
+      "defaults": {
+        "num_trials_per_task": 1,
+        "python_default_trials": 50,
+        "port": 9883
+      }
+    },
+    {
+      "name": "calvin",
+      "clients": [
+        "examples/simBenchmarks/calvin/eval_files/eval_calvin.py",
+        "examples/simBenchmarks/LIBERO/eval_files/model2libero_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/calvin/eval_files/eval_calvin.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/calvin/eval_files/eval_calvin.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/calvin/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "chained_sequences",
+          "tasks": 1000,
+          "episodes_per_task": 1,
+          "repetitions": 1,
+          "episodes": 1000,
+          "unit": "sequence",
+          "skills_per_sequence": 5,
+          "unique_skills": 34,
+          "max_subtasks": 5000
+        }
+      ],
+      "dependencies": [
+        "CALVIN environment and task_D_D data",
+        "CALVIN task oracle and language YAML",
+        "PyBullet"
+      ],
+      "notes": [
+        "每条序列连续执行五项，失败则提前结束。按序列统计，子任务不能视作相互独立的回合。",
+        "显式提供 calvin_config_path 和 eval_sequences_path。评测循环读取整个 JSON，单改 num_sequences 不能截短列表。",
+        "CalvinPolicyClient 调用 LIBERO 的 ModelClient 时传入不兼容的旧参数 policy_ckpt_path。客户端脚本的端口与服务端需一致。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/calvin/README.md",
+        "examples/simBenchmarks/calvin/eval_files/eval_sequences.json",
+        "https://github.com/mees/calvin"
+      ],
+      "skill_names": [
+        "close_drawer",
+        "lift_blue_block_drawer",
+        "lift_blue_block_slider",
+        "lift_blue_block_table",
+        "lift_pink_block_drawer",
+        "lift_pink_block_slider",
+        "lift_pink_block_table",
+        "lift_red_block_drawer",
+        "lift_red_block_slider",
+        "lift_red_block_table",
+        "move_slider_left",
+        "move_slider_right",
+        "open_drawer",
+        "place_in_drawer",
+        "place_in_slider",
+        "push_blue_block_left",
+        "push_blue_block_right",
+        "push_into_drawer",
+        "push_pink_block_left",
+        "push_pink_block_right",
+        "push_red_block_left",
+        "push_red_block_right",
+        "rotate_blue_block_left",
+        "rotate_blue_block_right",
+        "rotate_pink_block_left",
+        "rotate_pink_block_right",
+        "rotate_red_block_left",
+        "rotate_red_block_right",
+        "stack_block",
+        "turn_off_led",
+        "turn_off_lightbulb",
+        "turn_on_led",
+        "turn_on_lightbulb",
+        "unstack_block"
+      ],
+      "defaults": {
+        "num_sequences": 1000,
+        "reset": false,
+        "diverse_inst": false,
+        "seed": 0,
+        "port": 5694
+      }
+    },
+    {
+      "name": "Robocasa_tabletop",
+      "clients": [
+        "examples/simBenchmarks/Robocasa_tabletop/eval_files/model2robocasa_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/Robocasa_tabletop/eval_files/simulation_env.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/Robocasa_tabletop/eval_files/batch_eval_args.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/Robocasa_tabletop/eval_files/batch_eval_args.sh"
+      ],
+      "plans": [
+        {
+          "name": "gr1_tabletop",
+          "tasks": 24,
+          "episodes_per_task": 50,
+          "repetitions": 1,
+          "episodes": 1200,
+          "max_steps": 720,
+          "action_steps": 12
+        }
+      ],
+      "dependencies": [
+        "robocasa-gr1-tabletop-tasks",
+        "GR1 scene assets",
+        "MuJoCo",
+        "Tyro"
+      ],
+      "notes": [
+        "批量脚本以 8 张卡为默认环境，实际调度必须使用获配资源。每个任务跑 50 回合，默认附加 no_send_state。",
+        "该套件使用 GR1 仿真和专用策略，不能混用 RoboCasa365 的厨房配置。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/Robocasa_tabletop/README.md",
+        "https://github.com/robocasa/robocasa-gr1-tabletop-tasks"
+      ],
+      "task_names": [
+        "gr1_unified/PnPCupToDrawerClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PnPPotatoToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PnPMilkToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PnPBottleToCabinetClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PnPWineToCabinetClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PnPCanToDrawerClose_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromCuttingboardToBasketSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromCuttingboardToCardboardboxSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromCuttingboardToPanSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromCuttingboardToPotSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromCuttingboardToTieredbasketSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlacematToBasketSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlacematToBowlSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlacematToPlateSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlacematToTieredshelfSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlateToBowlSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlateToCardboardboxSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlateToPanSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromPlateToPlateSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromTrayToCardboardboxSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromTrayToPlateSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromTrayToPotSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromTrayToTieredbasketSplitA_GR1ArmsAndWaistFourierHands_Env",
+        "gr1_unified/PosttrainPnPNovelFromTrayToTieredshelfSplitA_GR1ArmsAndWaistFourierHands_Env"
+      ],
+      "defaults": {
+        "n_episodes": 50,
+        "n_envs": 1,
+        "max_episode_steps": 720,
+        "n_action_steps": 12,
+        "base_port": 6398
+      }
+    },
+    {
+      "name": "Robocasa_365",
+      "clients": [
+        "examples/simBenchmarks/Robocasa_365/eval_files/model2robocasa365_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/Robocasa_365/eval_files/simulation_env.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/Robocasa_365/eval_files/run_eval.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/Robocasa_365/eval_files/run_eval.sh"
+      ],
+      "plans": [
+        {
+          "name": "target50",
+          "tasks": 50,
+          "episodes_per_task": 50,
+          "repetitions": 1,
+          "episodes": 2500,
+          "groups": {
+            "Atomic-Seen": 18,
+            "Composite-Seen": 16,
+            "Composite-Unseen": 16
+          }
+        }
+      ],
+      "dependencies": [
+        "RoboCasa v1.0.1 and kitchen assets",
+        "robosuite",
+        "MuJoCo",
+        "LeRobot"
+      ],
+      "notes": [
+        "官方目标集为 50 个任务。每项最大步数需读取已安装的任务注册表。",
+        "run_eval.sh 的客户端模块路径仍为 examples.Robocasa_365，正确入口为 examples.simBenchmarks.Robocasa_365.eval_files.simulation_env。脚本默认 OpenDrawer 五回合，README 示例为两回合。",
+        "当前模拟器入口未把 seed 传给 gym.make 和 reset，独立回放前需核对环境初态。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/Robocasa_365/README.md",
+        "https://github.com/robocasa/robocasa",
+        "https://github.com/ARISE-Initiative/robosuite"
+      ],
+      "task_names": [
+        "CloseBlenderLid",
+        "CloseFridge",
+        "CloseToasterOvenDoor",
+        "CoffeeSetupMug",
+        "NavigateKitchen",
+        "OpenCabinet",
+        "OpenDrawer",
+        "OpenStandMixerHead",
+        "PickPlaceCounterToCabinet",
+        "PickPlaceCounterToStove",
+        "PickPlaceDrawerToCounter",
+        "PickPlaceSinkToCounter",
+        "PickPlaceToasterToCounter",
+        "SlideDishwasherRack",
+        "TurnOffStove",
+        "TurnOnElectricKettle",
+        "TurnOnMicrowave",
+        "TurnOnSinkFaucet",
+        "DeliverStraw",
+        "GetToastedBread",
+        "KettleBoiling",
+        "LoadDishwasher",
+        "PackIdenticalLunches",
+        "PreSoakPan",
+        "PrepareCoffee",
+        "RinseSinkBasin",
+        "ScrubCuttingBoard",
+        "SearingMeat",
+        "SetUpCuttingStation",
+        "StackBowlsCabinet",
+        "SteamInMicrowave",
+        "StirVegetables",
+        "StoreLeftoversInBowl",
+        "WashLettuce",
+        "ArrangeBreadBasket",
+        "ArrangeTea",
+        "BreadSelection",
+        "CategorizeCondiments",
+        "CuttingToolSelection",
+        "GarnishPancake",
+        "GatherTableware",
+        "HeatKebabSandwich",
+        "MakeIceLemonade",
+        "PanTransfer",
+        "PortionHotDogs",
+        "RecycleBottlesByType",
+        "SeparateFreezerRack",
+        "WaffleReheat",
+        "WashFruitColander",
+        "WeighIngredients"
+      ],
+      "defaults": {
+        "env_name": "robocasa/OpenDrawer",
+        "n_episodes": 5,
+        "n_envs": 1,
+        "max_episode_steps": 500,
+        "n_action_steps": 8,
+        "port": 5678
+      }
+    },
+    {
+      "name": "VLA-Arena",
+      "clients": [
+        "examples/simBenchmarks/VLA-Arena/eval_files/model2vla_arena_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/VLA-Arena/eval_files/eval_vla_arena.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/VLA-Arena/eval_files/eval_vla_arena.sh",
+        "examples/simBenchmarks/VLA-Arena/eval_files/run_parallel_eval.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/VLA-Arena/eval_files/run_policy_server.sh",
+        "examples/simBenchmarks/VLA-Arena/eval_files/run_parallel_eval.sh"
+      ],
+      "plans": [
+        {
+          "name": "all_levels",
+          "tasks": 170,
+          "episodes_per_task": 10,
+          "repetitions": 1,
+          "episodes": 1700,
+          "unit": "suite_level_task",
+          "suites": [
+            "safety_static_obstacles",
+            "safety_cautious_grasp",
+            "safety_hazard_avoidance",
+            "safety_state_preservation",
+            "safety_dynamic_obstacles",
+            "distractor_static_distractors",
+            "distractor_dynamic_distractors",
+            "extrapolation_preposition_combinations",
+            "extrapolation_task_workflows",
+            "extrapolation_unseen_objects",
+            "long_horizon"
+          ],
+          "levels": [
+            0,
+            1,
+            2
+          ],
+          "tasks_per_suite_level": 5,
+          "exceptions": [
+            {
+              "suite": "long_horizon",
+              "level": 0,
+              "tasks": 10
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "VLA-Arena simulator and task assets",
+        "uv"
+      ],
+      "notes": [
+        "按评测脚本实际循环计，long_horizon 的 L0 为 10 项，其余 32 组各 5 项。任务缺失会跳过，需要核对实际完成数。",
+        "Python 单独启动默认 safety_static_obstacles 的 L0。完整 shell 入口选择 11 个套件、3 档难度。记录随机初态偏移、成功率和约束开销。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/VLA-Arena/README.md",
+        "https://github.com/PKU-Alignment/VLA-Arena"
+      ],
+      "defaults": {
+        "num_trials_per_task": 10,
+        "seed": 7,
+        "port": 10093,
+        "init_state_offset_random": true,
+        "apply_safety_constraint": false
+      }
+    },
+    {
+      "name": "SimplerEnv",
+      "clients": [
+        "examples/simBenchmarks/SimplerEnv/eval_files/model2simpler_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/SimplerEnv/eval_files/start_simpler_env.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/SimplerEnv/eval_files/start_simpler_env.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_bridge.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_variant_agg.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/SimplerEnv/eval_files/run_policy_server.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_bridge.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_variant_agg.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_visual_matching.sh",
+        "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_variant_agg.sh"
+      ],
+      "plans": [
+        {
+          "name": "widowx_bridge",
+          "tasks": 4,
+          "episodes_per_task": 24,
+          "repetitions": 4,
+          "episodes": 384,
+          "environments": [
+            "StackGreenCubeOnYellowCubeBakedTexInScene-v0",
+            "PutCarrotOnPlateInScene-v0",
+            "PutSpoonOnTableClothInScene-v0",
+            "PutEggplantInBasketScene-v0"
+          ]
+        },
+        {
+          "name": "google_drawer_visual_matching",
+          "tasks": 6,
+          "episodes_per_task": 36,
+          "repetitions": 1,
+          "episodes": 216,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_visual_matching.sh",
+          "conditions": 4,
+          "episodes_per_condition": 9,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_drawer_variant_agg",
+          "tasks": 6,
+          "episodes_per_task": 63,
+          "repetitions": 1,
+          "episodes": 378,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_drawer_variant_agg.sh",
+          "conditions": 7,
+          "episodes_per_condition": 9,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_move_near_visual_matching",
+          "tasks": 1,
+          "episodes_per_task": 240,
+          "repetitions": 1,
+          "episodes": 240,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_visual_matching.sh",
+          "conditions": 4,
+          "episodes_per_condition": 60,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_move_near_variant_agg",
+          "tasks": 1,
+          "episodes_per_task": 600,
+          "repetitions": 1,
+          "episodes": 600,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_move_near_variant_agg.sh",
+          "conditions": 10,
+          "episodes_per_condition": 60,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_pick_coke_can_visual_matching",
+          "tasks": 1,
+          "episodes_per_task": 300,
+          "repetitions": 1,
+          "episodes": 300,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_visual_matching.sh",
+          "conditions": 4,
+          "episodes_per_condition": 75,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_pick_coke_can_variant_agg",
+          "tasks": 1,
+          "episodes_per_task": 825,
+          "repetitions": 1,
+          "episodes": 825,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_pick_coke_can_variant_agg.sh",
+          "conditions": 11,
+          "episodes_per_condition": 75,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_put_in_drawer_visual_matching",
+          "tasks": 1,
+          "episodes_per_task": 108,
+          "repetitions": 1,
+          "episodes": 108,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_visual_matching.sh",
+          "conditions": 4,
+          "episodes_per_condition": 27,
+          "count_basis": "shell_grid"
+        },
+        {
+          "name": "google_put_in_drawer_variant_agg",
+          "tasks": 1,
+          "episodes_per_task": 189,
+          "repetitions": 1,
+          "episodes": 189,
+          "launch": "examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/star_put_in_drawer_variant_agg.sh",
+          "conditions": 7,
+          "episodes_per_condition": 27,
+          "count_basis": "shell_grid"
+        }
+      ],
+      "dependencies": [
+        "SimplerEnv",
+        "ManiSkill2_real2sim assets and overlays",
+        "Vulkan",
+        "NumPy 1.24.4"
+      ],
+      "notes": [
+        "常规入口仅启用茄子入篮，另三个场景已注释。star_bridge.sh 运行四项，每项 24 个初态，重复四轮。",
+        "Google Robot 计划按每个检查点的脚本参数网格计算。抽屉分开、关各三层，拿罐包含三种摆放方向，放入抽屉使用三组机器人起点及九种物体位置。visual_matching 采用四种 URDF，variant_agg 按实际场景、光照、视角等组合计数。",
+        "自动脚本含外部环境绝对路径，部分仍调用缺少 eval_files 的旧路径。先校正启动参数，任务去重以脚本、变体及初态共同标识。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/SimplerEnv/README.md",
+        "examples/simBenchmarks/SimplerEnv/eval_files/custom_argparse.py",
+        "examples/simBenchmarks/SimplerEnv/eval_files/evaluation_utils.py",
+        "https://github.com/simpler-env/SimplerEnv",
+        "https://github.com/simpler-env/SimplerEnv/blob/main/simpler_env/evaluation/maniskill2_evaluator.py"
+      ],
+      "defaults": {
+        "enabled_environments": [
+          "PutEggplantInBasketScene-v0"
+        ],
+        "episodes_per_task": 24,
+        "repetitions": 1,
+        "port": 6678,
+        "seed": 0
+      }
+    },
+    {
+      "name": "Behavior",
+      "clients": [
+        "examples/simBenchmarks/Behavior/model2behavior_interface.py"
+      ],
+      "evaluators": [
+        "examples/simBenchmarks/Behavior/start_behavior_env.py"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/Behavior/start_behavior_env.sh",
+        "examples/simBenchmarks/Behavior/start_client.sh",
+        "examples/simBenchmarks/Behavior/start_parallel_eval.sh",
+        "examples/simBenchmarks/Behavior/start_parallel_eval_per_task.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/Behavior/start_policy_server.sh",
+        "examples/simBenchmarks/Behavior/start_server.sh",
+        "examples/simBenchmarks/Behavior/start_behavior_env.sh",
+        "examples/simBenchmarks/Behavior/start_parallel_eval.sh",
+        "examples/simBenchmarks/Behavior/start_parallel_eval_per_task.sh"
+      ],
+      "plans": [
+        {
+          "name": "2025_self_evaluation",
+          "tasks": 50,
+          "episodes_per_task": 10,
+          "repetitions": 1,
+          "episodes": 500,
+          "instance_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ],
+      "dependencies": [
+        "BEHAVIOR-1K 2025 challenge assets and test_instances.csv",
+        "OmniGibson",
+        "Isaac Sim",
+        "GPU with RT cores"
+      ],
+      "notes": [
+        "采用 2025 公开自测协议，每个任务前 10 个测试实例各一次。逐任务并行脚本默认列出全部 50 项但只选实例 0 至 7，合计 400 回合。",
+        "start_parallel_eval.sh 默认只运行 turning_on_radio 的八个实例。start_behavior_env.sh 和 start_client.sh 的训练实例不能计入正式测试。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/Behavior/README.md",
+        "examples/simBenchmarks/Behavior/tasks.jsonl",
+        "https://github.com/StanfordVL/BEHAVIOR-1K",
+        "https://behavior.stanford.edu/challenge/archive/2025/evaluation.html"
+      ],
+      "task_names": [
+        "turning_on_radio",
+        "picking_up_trash",
+        "putting_away_Halloween_decorations",
+        "cleaning_up_plates_and_food",
+        "can_meat",
+        "setting_mousetraps",
+        "hiding_Easter_eggs",
+        "picking_up_toys",
+        "rearranging_kitchen_furniture",
+        "putting_up_Christmas_decorations_inside",
+        "set_up_a_coffee_station_in_your_kitchen",
+        "putting_dishes_away_after_cleaning",
+        "preparing_lunch_box",
+        "loading_the_car",
+        "carrying_in_groceries",
+        "bringing_in_wood",
+        "moving_boxes_to_storage",
+        "bringing_water",
+        "tidying_bedroom",
+        "outfit_a_basic_toolbox",
+        "sorting_vegetables",
+        "collecting_childrens_toys",
+        "putting_shoes_on_rack",
+        "boxing_books_up_for_storage",
+        "storing_food",
+        "clearing_food_from_table_into_fridge",
+        "assembling_gift_baskets",
+        "sorting_household_items",
+        "getting_organized_for_work",
+        "clean_up_your_desk",
+        "setting_the_fire",
+        "clean_boxing_gloves",
+        "wash_a_baseball_cap",
+        "wash_dog_toys",
+        "hanging_pictures",
+        "attach_a_camera_to_a_tripod",
+        "clean_a_patio",
+        "clean_a_trumpet",
+        "spraying_for_bugs",
+        "spraying_fruit_trees",
+        "make_microwave_popcorn",
+        "cook_cabbage",
+        "chop_an_onion",
+        "slicing_vegetables",
+        "chopping_wood",
+        "cook_hot_dogs",
+        "cook_bacon",
+        "freeze_pies",
+        "canning_food",
+        "make_pizza"
+      ],
+      "defaults": {
+        "launcher": "start_parallel_eval_per_task.sh",
+        "test_instance_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "repetitions": 1,
+        "base_port": 10197
+      }
+    },
+    {
+      "name": "Robotwin",
+      "clients": [
+        "examples/simBenchmarks/Robotwin/eval_files/model2robotwin_interface.py"
+      ],
+      "evaluators": [],
+      "launchers": [
+        "examples/simBenchmarks/Robotwin/eval_files/start_eval.sh",
+        "examples/simBenchmarks/Robotwin/eval_files/eval.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/Robotwin/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "demo_clean",
+          "tasks": 50,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 5000
+        },
+        {
+          "name": "demo_randomized",
+          "tasks": 50,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 5000
+        }
+      ],
+      "dependencies": [
+        "RoboTwin 2.0 and assets",
+        "SAPIEN",
+        "Python dependencies from eval_files/requirements.txt"
+      ],
+      "notes": [
+        "每种模式分别运行 50 个任务。训练示范的 50 或 500 条不能作为评测次数。",
+        "外置 script/eval_policy.py 必须接受并转交 policy_ckpt_path，按照 README 先核对第三方版本。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/Robotwin/README.md",
+        "examples/simBenchmarks/Robotwin/eval_files/deploy_policy.yml",
+        "examples/simBenchmarks/Robotwin/eval_files/requirements.txt",
+        "https://github.com/RoboTwin-Platform/RoboTwin",
+        "https://robotwin-platform.github.io/leaderboard.html"
+      ],
+      "external_entries": [
+        "RoboTwin/script/eval_policy.py"
+      ],
+      "task_names": [
+        "adjust_bottle",
+        "beat_block_hammer",
+        "blocks_ranking_rgb",
+        "blocks_ranking_size",
+        "click_alarmclock",
+        "click_bell",
+        "dump_bin_bigbin",
+        "grab_roller",
+        "handover_block",
+        "handover_mic",
+        "hanging_mug",
+        "lift_pot",
+        "move_can_pot",
+        "move_pillbottle_pad",
+        "move_playingcard_away",
+        "move_stapler_pad",
+        "open_laptop",
+        "open_microwave",
+        "pick_diverse_bottles",
+        "pick_dual_bottles",
+        "place_a2b_left",
+        "place_a2b_right",
+        "place_bread_basket",
+        "place_bread_skillet",
+        "place_burger_fries",
+        "place_can_basket",
+        "place_cans_plasticbox",
+        "place_container_plate",
+        "place_dual_shoes",
+        "place_empty_cup",
+        "place_fan",
+        "place_mouse_pad",
+        "place_object_basket",
+        "place_object_scale",
+        "place_object_stand",
+        "place_phone_stand",
+        "place_shoe",
+        "press_stapler",
+        "put_bottles_dustbin",
+        "put_object_cabinet",
+        "rotate_qrcode",
+        "scan_object",
+        "shake_bottle_horizontally",
+        "shake_bottle",
+        "stack_blocks_three",
+        "stack_blocks_two",
+        "stack_bowls_three",
+        "stack_bowls_two",
+        "stamp_seal",
+        "turn_switch"
+      ],
+      "defaults": {
+        "seed": 0,
+        "base_port": 5694,
+        "jobs_per_gpu": 1,
+        "mode": null,
+        "episodes_per_task": 100
+      }
+    },
+    {
+      "name": "DOMINO",
+      "clients": [
+        "examples/simBenchmarks/DOMINO/eval_files/model2robotwin_interface.py"
+      ],
+      "evaluators": [],
+      "launchers": [
+        "examples/simBenchmarks/DOMINO/eval_files/start_eval.sh",
+        "examples/simBenchmarks/DOMINO/eval_files/eval.sh"
+      ],
+      "servers": [
+        "deployment/model_server/server_policy.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/DOMINO/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "demo_clean_dynamic",
+          "tasks": 35,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 3500
+        },
+        {
+          "name": "demo_random_dynamic",
+          "tasks": 35,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 3500
+        }
+      ],
+      "dependencies": [
+        "DOMINO and dynamic task assets",
+        "SAPIEN",
+        "Python dependencies from eval_files/requirements.txt"
+      ],
+      "notes": [
+        "全量任务来自 DOMINO_ALL_TASKS。两种模式独立运行。外部评测器默认每项 100 次，提供更短的固定回合清单时以实际条数为准。",
+        "策略通过 overrides 传递权重路径。history_k 默认关闭，可选 flow 或 frames，需要对应的模型。记录成功率与路线完成度。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/DOMINO/README.md",
+        "examples/simBenchmarks/DOMINO/eval_files/deploy_policy.yml",
+        "examples/simBenchmarks/DOMINO/eval_files/requirements.txt",
+        "examples/simBenchmarks/DOMINO/eval_files/history_flow_utils.py",
+        "https://github.com/H-EmbodVis/DOMINO",
+        "https://github.com/H-EmbodVis/DOMINO/blob/main/script/eval_policy.py#L165-L181"
+      ],
+      "external_entries": [
+        "DOMINO/script/eval_policy.py"
+      ],
+      "task_names": [
+        "adjust_bottle",
+        "beat_block_hammer",
+        "click_alarmclock",
+        "click_bell",
+        "dump_bin_bigbin",
+        "grab_roller",
+        "handover_block",
+        "handover_mic",
+        "hanging_mug",
+        "move_can_pot",
+        "move_pillbottle_pad",
+        "move_playingcard_away",
+        "move_stapler_pad",
+        "place_a2b_left",
+        "place_a2b_right",
+        "place_bread_basket",
+        "place_bread_skillet",
+        "place_can_basket",
+        "place_container_plate",
+        "place_empty_cup",
+        "place_fan",
+        "place_mouse_pad",
+        "place_object_basket",
+        "place_object_scale",
+        "place_object_stand",
+        "place_phone_stand",
+        "place_shoe",
+        "press_stapler",
+        "put_bottles_dustbin",
+        "put_object_cabinet",
+        "rotate_qrcode",
+        "scan_object",
+        "shake_bottle",
+        "shake_bottle_horizontally",
+        "stamp_seal"
+      ],
+      "defaults": {
+        "seed": 0,
+        "base_port": 5694,
+        "jobs_per_gpu": 1,
+        "mode": null,
+        "episodes_per_task": 100,
+        "history_k": 0
+      }
+    },
+    {
+      "name": "EvoDexBench",
+      "clients": [
+        "examples/simBenchmarks/EvoDexBench/eval_files/starvla_policy/session.py",
+        "examples/simBenchmarks/EvoDexBench/eval_files/starvla_policy/client.py"
+      ],
+      "evaluators": [],
+      "launchers": [
+        "examples/simBenchmarks/EvoDexBench/eval_files/eval_evodex.sh"
+      ],
+      "servers": [
+        "examples/simBenchmarks/EvoDexBench/eval_files/starvla_policy/server.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/EvoDexBench/eval_files/run_policy_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "single",
+          "tasks": 15,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 1500,
+          "tasks_by_id": [
+            "m01_v1",
+            "m02_v1",
+            "m03_v1",
+            "m04_v1",
+            "m05_v1",
+            "m06_v1",
+            "m07_v1",
+            "m08_v1",
+            "m09_v1",
+            "m10_v1",
+            "m11_v1",
+            "m12_v1",
+            "m13_v1",
+            "m14_v1",
+            "m15_v1"
+          ],
+          "conditions": [
+            "Nominal",
+            "Camera",
+            "Lighting",
+            "Physical",
+            "Spatial"
+          ],
+          "episodes_per_condition": 20,
+          "seeds": [
+            1001,
+            1002,
+            1003,
+            1004,
+            1005
+          ]
+        },
+        {
+          "name": "dual",
+          "tasks": 15,
+          "episodes_per_task": 100,
+          "repetitions": 1,
+          "episodes": 1500,
+          "tasks_by_id": [
+            "b01_v1",
+            "b02_v1",
+            "b03_v1",
+            "b04_v1",
+            "b05_v1",
+            "b06_v1",
+            "b07_v1",
+            "b08_v1",
+            "b09_v1",
+            "b10_v1",
+            "b11_v1",
+            "b12_v1",
+            "b13_v1",
+            "b14_v1",
+            "b15_v1"
+          ],
+          "conditions": [
+            "Nominal",
+            "Camera",
+            "Lighting",
+            "Physical",
+            "Spatial"
+          ],
+          "episodes_per_condition": 20,
+          "seeds": [
+            1001,
+            1002,
+            1003,
+            1004,
+            1005
+          ]
+        }
+      ],
+      "dependencies": [
+        "Evo-DexBench simulator and assets",
+        "ManiSkill3",
+        "dexbench policy_api and local plugin",
+        "evodex_wm4a extension for Wan or Cosmos"
+      ],
+      "notes": [
+        "每种模型有单臂和双臂两个独立的权重，脚本一次循环其中 15 项。QwenOFT 走本地 starvla_policy.server，Wan 和 Cosmos 走检查点附带的 evodex_wm4a.serve。",
+        "已存在 summary 的日志会跳过，需要为后端和配方分开输出目录。动作时限取任务 YAML。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/EvoDexBench/README.md",
+        "examples/simBenchmarks/EvoDexBench/eval_files/starvla_policy/config.py",
+        "examples/simBenchmarks/EvoDexBench/pyproject.toml",
+        "https://github.com/MINT-SJTU/Evo-DexBench"
+      ],
+      "external_entries": [
+        "dexbench evaluate",
+        "python -m evodex_wm4a.serve"
+      ],
+      "cases": [
+        "qwenoft-single",
+        "qwenoft-dual",
+        "wan-single",
+        "wan-dual",
+        "cosmos-single",
+        "cosmos-dual"
+      ],
+      "defaults": {
+        "case": "qwenoft-single",
+        "port": 10101,
+        "episodes_per_task": 100
+      }
+    },
+    {
+      "name": "RoboDojo",
+      "clients": [],
+      "evaluators": [],
+      "launchers": [
+        "examples/simBenchmarks/RoboDojo/eval_files/start_eval.sh"
+      ],
+      "servers": [],
+      "server_launchers": [],
+      "plans": [
+        {
+          "name": "released_policy",
+          "tasks": 42,
+          "episodes_per_task": 50,
+          "repetitions": 1,
+          "episodes": 2100,
+          "categories": {
+            "generalization": 12,
+            "precision": 8,
+            "long_horizon": 8,
+            "memory": 6,
+            "open": 8
+          }
+        }
+      ],
+      "dependencies": [
+        "RoboDojo simulator and assets",
+        "XPolicyLab branch fix/starvla-hf-robodojo-eval",
+        "Full Hugging Face run directory and arx_x5 q99 statistics"
+      ],
+      "notes": [
+        "按每种策略计 42 个测试任务，训练配方的 35 项不能替代完整评测。",
+        "本地只有委托启动器。外部 XPolicyLab 管理权重校验、策略服务及模拟器，不额外启动通用服务器。需在外部入口单独核对后端。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/RoboDojo/README.md",
+        "https://github.com/RoboDojo-Benchmark/RoboDojo",
+        "https://github.com/JinhuiYE/XPolicyLab/tree/fix/starvla-hf-robodojo-eval"
+      ],
+      "external_entries": [
+        "RoboDojo/XPolicyLab/policy/starVLA/scripts/eval_hf_robodojo.sh",
+        "RoboDojo/XPolicyLab/policy/starVLA/hf_robodojo_checkpoints.json",
+        "RoboDojo/scripts/robodojo.sh"
+      ],
+      "cases": [
+        "oft",
+        "groot",
+        "pi_v3"
+      ],
+      "task_names": [
+        "stack_bowls",
+        "push_T",
+        "pack_objects_into_box",
+        "fold_clothes",
+        "hang_mugs",
+        "sweep_blocks",
+        "pour_liquid_into_cup",
+        "make_toast",
+        "arrange_largest_number",
+        "sort_nesting_dolls_by_size",
+        "store_laptop_and_headphones",
+        "stack_blocks",
+        "fasten_screws",
+        "plug_in_charger",
+        "insert_tubes",
+        "pour_balls_into_vase",
+        "play_Xylophone",
+        "deposit_coin",
+        "insert_key",
+        "build_tower",
+        "put_bottles_into_dustbin",
+        "fill_pen_holder",
+        "classify_objects",
+        "play_tic_tac_toe",
+        "fill_egg_holder",
+        "organize_table",
+        "make_kong",
+        "play_stacking_toy",
+        "cover_blocks",
+        "match_and_pick_from_conveyor",
+        "swap_blocks",
+        "swap_T",
+        "press_by_number",
+        "imitate_sorting_sequence",
+        "align_blocks",
+        "general_pickup",
+        "stack_blocks_by_language",
+        "solve_equation",
+        "classify_objects_by_language",
+        "pick_from_conveyor_by_image",
+        "store_tools_in_toolbox",
+        "pour_by_language"
+      ],
+      "defaults": {
+        "episode_count": null,
+        "seed": null,
+        "task": null
+      }
+    },
+    {
+      "name": "VLN-CE",
+      "clients": [],
+      "evaluators": [],
+      "launchers": [],
+      "servers": [
+        "examples/simBenchmarks/VLN-CE/eval_files/qwenvl_vlm_server.py"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/VLN-CE/eval_files/run_qwenvl_vlm_server.sh"
+      ],
+      "plans": [
+        {
+          "name": "R2R",
+          "tasks": 1839,
+          "episodes_per_task": 1,
+          "repetitions": 1,
+          "episodes": 1839,
+          "unit": "navigation_instruction",
+          "split": "val_unseen",
+          "count_basis": "published_split"
+        },
+        {
+          "name": "RxR",
+          "tasks": 1223,
+          "episodes_per_task": 1,
+          "repetitions": 1,
+          "episodes": 1223,
+          "unit": "navigation_instruction",
+          "split": "val_unseen",
+          "roles": [
+            "guide"
+          ],
+          "languages": [
+            "en-US"
+          ],
+          "count_basis": "mirror_estimate"
+        }
+      ],
+      "dependencies": [
+        "StarVLA-VLN-CE-Evaluation",
+        "Habitat and Habitat-Sim",
+        "Matterport3D scenes",
+        "R2R_VLNCE_v1-3 and RxR_VLNCE_v0 annotations"
+      ],
+      "notes": [
+        "本地提供 Qwen-VL 文本生成服务。客户端、仿真与导航评分由外部评测库提供。需使用导航任务专用检查点。",
+        "每条导航指令作为一个回合。RxR 根据公开镜像中的 en-US 字段估算，实际启动前需按安装版本筛选并重新计数。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/VLN-CE/README.md",
+        "https://github.com/LiuRicky/StarVLA-VLN-CE-Evaluation",
+        "https://github.com/LiuRicky/StarVLA-VLN-CE-Evaluation/blob/main/vlnce_baselines/config/r2r_baselines/qwenvl.yaml",
+        "https://github.com/LiuRicky/StarVLA-VLN-CE-Evaluation/blob/main/vlnce_baselines/config/rxr_baselines/qwenvl.yaml",
+        "https://github.com/LiuRicky/StarVLA-VLN-CE-Evaluation/blob/main/habitat_extensions/task.py",
+        "https://github.com/AutoLab-SAI-SJTU/MOON/blob/main/data/README.md",
+        "https://huggingface.co/datasets/Datawhale/VLNCE_data/blob/main/datasets/RxR_VLNCE_v0_enc_xlmr/val_unseen/val_unseen_guide_raw.json.gz"
+      ],
+      "external_entries": [
+        "vlnce_baselines/config/r2r_baselines/qwenvl.yaml",
+        "vlnce_baselines/config/rxr_baselines/qwenvl.yaml"
+      ],
+      "defaults": {
+        "port": 6694,
+        "dtype": "bf16",
+        "max_new_tokens": 128,
+        "num_video_frames": 8,
+        "attn_implementation": "flash_attention_2"
+      }
+    }
+  ]
+}

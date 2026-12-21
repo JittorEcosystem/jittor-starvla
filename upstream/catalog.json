@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+  "interpretation": "Static discovery only. Execution and numerical parity require separate evidence.",
+  "counts": {
+    "test_files": 8,
+    "test_cases": 45,
+    "simulation_benchmarks": 14,
+    "other_examples": 12
+  },
+  "entries": [
+    {
+      "id": "example:human2robots/UMI4Pretraining",
+      "kind": "example",
+      "source": "examples/human2robots/UMI4Pretraining/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/human2robots/UMI4Pretraining/README.md",
+      "default_status": "unverified",
+      "group": "human2robots",
+      "name": "UMI4Pretraining"
+    },
+    {
+      "id": "example:modelExtensions/CoTrainVLM",
+      "kind": "example",
+      "source": "examples/modelExtensions/CoTrainVLM/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/CoTrainVLM/README.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "CoTrainVLM"
+    },
+    {
+      "id": "example:modelExtensions/DiscreteDiffusion",
+      "kind": "example",
+      "source": "examples/modelExtensions/DiscreteDiffusion/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/DiscreteDiffusion/README.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "DiscreteDiffusion"
+    },
+    {
+      "id": "example:modelExtensions/Gemma4",
+      "kind": "example",
+      "source": "examples/modelExtensions/Gemma4/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/Gemma4/README.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "Gemma4"
+    },
+    {
+      "id": "example:modelExtensions/MiniCPM-RobotManip",
+      "kind": "example",
+      "source": "examples/modelExtensions/MiniCPM-RobotManip/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/MiniCPM-RobotManip/README.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "MiniCPM-RobotManip"
+    },
+    {
+      "id": "example:modelExtensions/MiniCPM",
+      "kind": "example",
+      "source": "examples/modelExtensions/MiniCPM/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/MiniCPM/README.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "MiniCPM"
+    },
+    {
+      "id": "example:modelExtensions/NeuralVLA",
+      "kind": "example",
+      "source": "examples/modelExtensions/NeuralVLA/readme.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/NeuralVLA/readme.md",
+      "default_status": "unverified",
+      "group": "modelExtensions",
+      "name": "NeuralVLA"
+    },
+    {
+      "id": "example:realRobots/EgoVLA",
+      "kind": "example",
+      "source": "examples/realRobots/EgoVLA/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/EgoVLA/README.md",
+      "default_status": "unverified",
+      "group": "realRobots",
+      "name": "EgoVLA"
+    },
+    {
+      "id": "example:realRobots/Franka",
+      "kind": "example",
+      "source": "examples/realRobots/Franka/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/Franka/README.md",
+      "default_status": "unverified",
+      "group": "realRobots",
+      "name": "Franka"
+    },
+    {
+      "id": "example:realRobots/Realman",
+      "kind": "example",
+      "source": "examples/realRobots/Realman/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/Realman/README.md",
+      "default_status": "unverified",
+      "group": "realRobots",
+      "name": "Realman"
+    },
+    {
+      "id": "example:realRobots/RoboChallenge_table30v2",
+      "kind": "example",
+      "source": "examples/realRobots/RoboChallenge_table30v2/eval_files/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/RoboChallenge_table30v2/eval_files/README.md",
+      "default_status": "unverified",
+      "group": "realRobots",
+      "name": "RoboChallenge_table30v2"
+    },
+    {
+      "id": "example:realRobots/UnitreeG1_WholeBody",
+      "kind": "example",
+      "source": "examples/realRobots/UnitreeG1_WholeBody/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/UnitreeG1_WholeBody/README.md",
+      "default_status": "unverified",
+      "group": "realRobots",
+      "name": "UnitreeG1_WholeBody"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/Behavior",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/Behavior/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Behavior/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "Behavior"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/DOMINO",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/DOMINO/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/DOMINO/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "DOMINO"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/EvoDexBench",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/EvoDexBench/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/EvoDexBench/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "EvoDexBench"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/LIBERO-plus",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/LIBERO-plus/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO-plus/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "LIBERO-plus"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/LIBERO",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/LIBERO/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "LIBERO"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/MetaWorld",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/MetaWorld/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/MetaWorld/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "MetaWorld"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/RoboDojo",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/RoboDojo/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/RoboDojo/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "RoboDojo"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/Robocasa_365",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/Robocasa_365/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_365/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "Robocasa_365"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/Robocasa_tabletop",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/Robocasa_tabletop/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_tabletop/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "Robocasa_tabletop"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/Robotwin",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/Robotwin/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robotwin/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "Robotwin"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/SimplerEnv",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/SimplerEnv/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/SimplerEnv/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "SimplerEnv"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/VLA-Arena",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/VLA-Arena/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLA-Arena/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "VLA-Arena"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/VLN-CE",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/VLN-CE/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLN-CE/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "VLN-CE"
+    },
+    {
+      "id": "simulation_benchmark:simBenchmarks/calvin",
+      "kind": "simulation_benchmark",
+      "source": "examples/simBenchmarks/calvin/README.md",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/calvin/README.md",
+      "default_status": "unverified",
+      "group": "simBenchmarks",
+      "name": "calvin"
+    },
+    {
+      "id": "test_file:tests/test_config_overrides.py",
+      "kind": "test_file",
+      "source": "tests/test_config_overrides.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_config_overrides.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_from_pretrained_without_overrides_preserves_checkpoint_config",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_false_override_resolves_to_bool_false_before_build_framework",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_override_has_precedence_over_checkpoint_yaml",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_repeatable_overrides_are_accepted",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_duplicate_override_later_value_wins",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_invalid_override_syntax_has_clear_error",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_bare_string_config_overrides_is_rejected",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_string_config_overrides_is_rejected",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_list_config_overrides_is_valid_noop",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_tuple_config_overrides_is_valid_noop",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_unrelated_interpolation_is_not_resolved_when_override_applies",
+        "tests/test_config_overrides.py::ConfigOverrideLoadTest::test_checkpoint_config_file_is_not_modified",
+        "tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_passes_config_overrides_to_from_pretrained",
+        "tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_metadata_uses_resolved_config",
+        "tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_rejects_bare_string_config_overrides",
+        "tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_cli_parses_repeated_config_override_values",
+        "tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_main_logs_override_keys_not_values",
+        "tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_false_passes_exact_override",
+        "tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_true_passes_exact_override",
+        "tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_empty_or_unset_use_canonical_forward_preserves_old_command",
+        "tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_invalid_use_canonical_forward_fails_before_server_command"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_gr00t_zmq_compat_server.py",
+      "kind": "test_file",
+      "source": "tests/test_gr00t_zmq_compat_server.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_gr00t_zmq_compat_server.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_ping_and_reset",
+        "tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_modality_config_reports_contract",
+        "tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_get_action_matches_bridge_contract",
+        "tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_missing_state_key_is_reported_not_fatal"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_minicpm_robotmanip.py",
+      "kind": "test_file",
+      "source": "tests/test_minicpm_robotmanip.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_minicpm_robotmanip.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_ee6d_is_mapped_to_left_arm_slot",
+        "tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_group_loss_ignores_masked_channels",
+        "tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_configurable_dtype_and_image_size",
+        "tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_incomplete_action_chunks_are_never_sampled"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_model_tools.py",
+      "kind": "test_file",
+      "source": "tests/test_model_tools.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_model_tools.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_model_tools.py::PreprocessImagesTest::test_different_view_resolutions_are_padded_before_stacking",
+        "tests/test_model_tools.py::PreprocessImagesTest::test_different_sample_resolutions_are_padded_before_stacking"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_openpi_gemma_transformers_compat.py",
+      "kind": "test_file",
+      "source": "tests/test_openpi_gemma_transformers_compat.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_openpi_gemma_transformers_compat.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_tiny_action_expert_forward",
+        "tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_forward_without_cache_position_mask_parameter"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_robocasa_tabletop_interface.py",
+      "kind": "test_file",
+      "source": "tests/test_robocasa_tabletop_interface.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_robocasa_tabletop_interface.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_false_omits_state_key",
+        "tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_default_keeps_sincos_state",
+        "tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_unnorm_key_forwarded_in_request",
+        "tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_images_resized_to_224"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_simpler_env_evaluation_utils.py",
+      "kind": "test_file",
+      "source": "tests/test_simpler_env_evaluation_utils.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_simpler_env_evaluation_utils.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_repeats_python_numpy_and_torch_streams",
+        "tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_rejects_seeds_numpy_cannot_represent",
+        "tests/test_simpler_env_evaluation_utils.py::test_build_and_write_evaluation_summary",
+        "tests/test_simpler_env_evaluation_utils.py::test_build_evaluation_summary_rejects_server_seed_mismatch"
+      ]
+    },
+    {
+      "id": "test_file:tests/test_single_process_dist_safety.py",
+      "kind": "test_file",
+      "source": "tests/test_single_process_dist_safety.py",
+      "url": "https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests/test_single_process_dist_safety.py",
+      "default_status": "unverified",
+      "nodes": [
+        "tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_trainer_utils_safe_without_process_group",
+        "tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_prepare_data_safe_without_process_group",
+        "tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvlm_prepare_data_safe_without_process_group",
+        "tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_cotrain_prepare_data_safe_without_process_group"
+      ]
+    }
+  ]
+}

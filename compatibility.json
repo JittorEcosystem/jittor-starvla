@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "package": "jittor-starvla",
+  "module": "jittor_starvla",
+  "version": "2.0.0.dev1",
+  "entry_point": "jittor_starvla",
+  "framework_source": {
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+    "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+    "version": "2.0.2"
+  },
+  "upstream": {
+    "package": "starVLA",
+    "repository": "https://github.com/starVLA/starVLA",
+    "default_version": "1.0.1",
+    "admitted_versions": [
+      "1.0.1"
+    ],
+    "source_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+    "source_ref": "starVLA_dev",
+    "installation": "Pinned source checkout. The package version alone cannot distinguish the development revision from tag starVLA-v1.6."
+  },
+  "profiles": {
+    "inference": {
+      "transformers": "4.57.0",
+      "diffusers": "0.35.2"
+    },
+    "train": {
+      "transformers": "5.3.0",
+      "diffusers": "0.37.1"
+    },
+    "reference": {
+      "torch": "2.6.0",
+      "torchvision": "0.21.0",
+      "cuda": "cu124"
+    }
+  },
+  "validation": {
+    "host": "adapter contracts and packaging",
+    "cpu_numerics": "unverified",
+    "cuda": "unverified",
+    "rocm": "unverified",
+    "ascend": "unverified"
+  },
+  "support": {
+    "tasks": "support/tasks.json",
+    "results": "support/results.json",
+    "historical_only": "support/history.json",
+    "full_library_support": false
+  }
+}

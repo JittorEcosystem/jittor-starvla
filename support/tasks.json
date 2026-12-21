@@ -1,0 +1,122 @@
+{
+  "unit-tests": {
+    "zh": "单元测试",
+    "en": "Unit tests"
+  },
+  "libero": {
+    "zh": "LIBERO 物体操作",
+    "en": "LIBERO manipulation"
+  },
+  "libero-plus": {
+    "zh": "LIBERO-plus 鲁棒性",
+    "en": "LIBERO-plus robustness"
+  },
+  "vla-arena": {
+    "zh": "VLA-Arena 安全与泛化",
+    "en": "VLA-Arena safety and generalization"
+  },
+  "metaworld": {
+    "zh": "MetaWorld MT50 操作",
+    "en": "MetaWorld MT50 manipulation"
+  },
+  "qwenpi-training": {
+    "zh": "QwenPI 训练",
+    "en": "QwenPI training"
+  },
+  "simplerenv": {
+    "zh": "SimplerEnv 策略评测",
+    "en": "SimplerEnv policy evaluation"
+  },
+  "robocasa-tabletop": {
+    "zh": "RoboCasa 桌面操作",
+    "en": "RoboCasa tabletop manipulation"
+  },
+  "robotwin": {
+    "zh": "RoboTwin 双臂操作",
+    "en": "RoboTwin bimanual manipulation"
+  },
+  "domino": {
+    "zh": "DOMINO 操作",
+    "en": "DOMINO manipulation"
+  },
+  "calvin": {
+    "zh": "CALVIN 长程序列",
+    "en": "CALVIN long-horizon sequences"
+  },
+  "robocasa-365": {
+    "zh": "RoboCasa 365 家庭操作",
+    "en": "RoboCasa 365 household manipulation"
+  },
+  "behavior": {
+    "zh": "BEHAVIOR 家庭任务",
+    "en": "BEHAVIOR household tasks"
+  },
+  "evodexbench": {
+    "zh": "EvoDexBench 灵巧操作",
+    "en": "EvoDexBench dexterous manipulation"
+  },
+  "robodojo": {
+    "zh": "RoboDojo 机器人评测",
+    "en": "RoboDojo robot evaluation"
+  },
+  "vln-ce": {
+    "zh": "VLN-CE 视觉语言导航",
+    "en": "VLN-CE vision-language navigation"
+  },
+  "policy-serving": {
+    "zh": "策略服务与客户端通信",
+    "en": "Policy serving and client communication"
+  },
+  "umi-pretraining": {
+    "zh": "UMI 示范数据与预训练",
+    "en": "UMI demonstrations and pretraining"
+  },
+  "cotrain": {
+    "zh": "视觉语言与动作联合训练",
+    "en": "Vision-language and action co-training"
+  },
+  "vlm-training": {
+    "zh": "视觉语言模型训练",
+    "en": "Vision-language model training"
+  },
+  "vln-training": {
+    "zh": "视觉语言导航训练",
+    "en": "Vision-language navigation training"
+  },
+  "local-libero": {
+    "zh": "扩展主干的本地 LIBERO 评测",
+    "en": "Local LIBERO evaluation with alternative backbones"
+  },
+  "discrete-diffusion": {
+    "zh": "离散扩散动作建模",
+    "en": "Discrete diffusion for actions"
+  },
+  "robotmanip": {
+    "zh": "机器人操作数据训练",
+    "en": "RobotManip training"
+  },
+  "neural-vla": {
+    "zh": "NeuralVLA 联合训练与评测",
+    "en": "NeuralVLA co-training and evaluation"
+  },
+  "franka": {
+    "zh": "Franka 实机操作",
+    "en": "Franka robot manipulation"
+  },
+  "realman": {
+    "zh": "Realman 训练",
+    "en": "Realman training"
+  },
+  "egovla": {
+    "zh": "EgoVLA 实机评测",
+    "en": "EgoVLA robot evaluation"
+  },
+  "robochallenge": {
+    "zh": "RoboChallenge 桌面任务",
+    "en": "RoboChallenge tabletop tasks"
+  },
+  "unitree-g1": {
+    "zh": "Unitree G1 全身控制",
+    "en": "Unitree G1 whole-body control"
+  }
+}

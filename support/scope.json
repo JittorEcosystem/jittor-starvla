@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "default_status": "unverified",
+  "devices": [
+    "cpu",
+    "cuda",
+    "rocm",
+    "ascend"
+  ],
+  "cpu_cases": [
+    "unit-tests"
+  ],
+  "cases": {
+    "unit-tests": {
+      "upstream": [
+        "tests"
+      ],
+      "scope": {
+        "zh": "上游根目录 tests/，不含 examples/ 内的测试。",
+        "en": "Upstream root tests/ only. Tests embedded in examples/ have separate scopes."
+      }
+    },
+    "libero": {
+      "upstream": [
+        "examples/simBenchmarks/LIBERO"
+      ],
+      "scope": {
+        "zh": "在 Spatial、Object、Goal、10 四套任务上运行策略与仿真器。LIBERO-90 另计。",
+        "en": "Run the policy and simulator on the Spatial, Object, Goal and 10 suites. LIBERO-90 is separate."
+      }
+    },
+    "libero-plus": {
+      "upstream": [
+        "examples/simBenchmarks/LIBERO-plus"
+      ],
+      "scope": {
+        "zh": "在四套扰动任务上比较闭环表现，记录首个图像输入是否一致。",
+        "en": "Compare closed-loop performance on four perturbed suites and check the first image inputs."
+      }
+    },
+    "vla-arena": {
+      "upstream": [
+        "examples/simBenchmarks/VLA-Arena"
+      ],
+      "scope": {
+        "zh": "按任务、难度和回合评测安全、干扰、外推与长程操作。",
+        "en": "Evaluate safety, distractors, extrapolation and long-horizon tasks by task, difficulty and episode."
+      }
+    },
+    "metaworld": {
+      "upstream": [
+        "examples/simBenchmarks/MetaWorld"
+      ],
+      "scope": {
+        "zh": "评测 50 个操作任务，按回合和动作块记录图像、语言与噪声。",
+        "en": "Evaluate 50 manipulation tasks. Track image, instruction and noise by episode and action chunk."
+      }
+    },
+    "qwenpi-training": {
+      "upstream": [
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh"
+      ],
+      "scope": {
+        "zh": "用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。",
+        "en": "Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule."
+      }
+    },
+    "simplerenv": {
+      "upstream": [
+        "examples/simBenchmarks/SimplerEnv"
+      ],
+      "scope": {
+        "zh": "按机器人分别验证动作反归一化、服务响应与闭环任务。",
+        "en": "Check action denormalization, service responses and closed-loop tasks for each robot."
+      }
+    },
+    "robocasa-tabletop": {
+      "upstream": [
+        "examples/simBenchmarks/Robocasa_tabletop"
+      ],
+      "scope": {
+        "zh": "验证桌面任务及场景配置，注明夹具和机器人差异。",
+        "en": "Check tabletop tasks and scene settings, including any fixture or robot changes."
+      }
+    },
+    "robotwin": {
+      "upstream": [
+        "examples/simBenchmarks/Robotwin"
+      ],
+      "scope": {
+        "zh": "分别评估已见与未见指令下的双臂任务。",
+        "en": "Evaluate bimanual tasks with seen and unseen instructions separately."
+      }
+    },
+    "domino": {
+      "upstream": [
+        "examples/simBenchmarks/DOMINO"
+      ],
+      "scope": {
+        "zh": "按任务模板、指令与策略配置运行仿真。",
+        "en": "Run simulation by task template, instruction and policy configuration."
+      }
+    },
+    "calvin": {
+      "upstream": [
+        "examples/simBenchmarks/calvin"
+      ],
+      "scope": {
+        "zh": "逐条运行指令序列，标明数据划分和调试配置。",
+        "en": "Execute instruction sequences and identify the data split and any debug settings."
+      }
+    },
+    "robocasa-365": {
+      "upstream": [
+        "examples/simBenchmarks/Robocasa_365"
+      ],
+      "scope": {
+        "zh": "按策略权重和场景划分评测家庭任务。",
+        "en": "Evaluate household tasks by checkpoint and scene split."
+      }
+    },
+    "behavior": {
+      "upstream": [
+        "examples/simBenchmarks/Behavior"
+      ],
+      "scope": {
+        "zh": "完整闭环需要 OmniGibson 环境及获准使用的场景资产。",
+        "en": "Closed-loop evaluation requires OmniGibson and authorized scene assets."
+      }
+    },
+    "evodexbench": {
+      "upstream": [
+        "examples/simBenchmarks/EvoDexBench"
+      ],
+      "scope": {
+        "zh": "单手与双手仿真需要可用的 PartNet-Mobility 资产。",
+        "en": "Single-hand and bimanual simulation require access to PartNet-Mobility assets."
+      }
+    },
+    "robodojo": {
+      "upstream": [
+        "examples/simBenchmarks/RoboDojo"
+      ],
+      "scope": {
+        "zh": "真实场景评测需要 Isaac Sim 和外部 XPolicyLab 部署。",
+        "en": "Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment."
+      }
+    },
+    "vln-ce": {
+      "upstream": [
+        "examples/simBenchmarks/VLN-CE"
+      ],
+      "scope": {
+        "zh": "导航回合需要 Matterport3D 场景，固定图像解码仅检查模型。",
+        "en": "Navigation episodes require Matterport3D scenes. Decoding from fixed images only tests the model."
+      }
+    },
+    "policy-serving": {
+      "upstream": [
+        "deployment/readme-deployment.md"
+      ],
+      "scope": {
+        "zh": "启动模型服务并用配套客户端检查观测与响应格式。",
+        "en": "Launch the model server and check observation and response formats with a matching client."
+      }
+    },
+    "umi-pretraining": {
+      "upstream": [
+        "examples/human2robots/UMI4Pretraining"
+      ],
+      "scope": {
+        "zh": "从手持设备示范准备数据并进行预训练。",
+        "en": "Prepare handheld demonstrations and run pretraining."
+      }
+    },
+    "cotrain": {
+      "upstream": [
+        "examples/modelExtensions/CoTrainVLM",
+        "starVLA/training/train_starvla_cotrain.py"
+      ],
+      "scope": {
+        "zh": "混合视觉语言与机器人动作数据训练。",
+        "en": "Train on a mix of vision-language and robot action data."
+      }
+    },
+    "vlm-training": {
+      "upstream": [
+        "starVLA/training/train_starvlm.py"
+      ],
+      "scope": {
+        "zh": "在视觉语言数据上验证训练流程。",
+        "en": "Exercise the training loop on vision-language data."
+      }
+    },
+    "vln-training": {
+      "upstream": [
+        "starVLA/training/train_starvln.py"
+      ],
+      "scope": {
+        "zh": "在导航序列上训练并验证策略。",
+        "en": "Train and validate a policy on navigation sequences."
+      }
+    },
+    "local-libero": {
+      "upstream": [
+        "examples/modelExtensions/Gemma4",
+        "examples/modelExtensions/MiniCPM"
+      ],
+      "scope": {
+        "zh": "运行 Gemma4 与 MiniCPM 的本地 LIBERO 示例。",
+        "en": "Run the local LIBERO examples for Gemma4 and MiniCPM."
+      }
+    },
+    "discrete-diffusion": {
+      "upstream": [
+        "examples/modelExtensions/DiscreteDiffusion"
+      ],
+      "scope": {
+        "zh": "运行上游离散扩散模型示例。",
+        "en": "Run the upstream discrete diffusion example."
+      }
+    },
+    "robotmanip": {
+      "upstream": [
+        "examples/modelExtensions/MiniCPM-RobotManip"
+      ],
+      "scope": {
+        "zh": "运行 MiniCPM 的 RobotManip 数据配置。",
+        "en": "Run the RobotManip data configuration for MiniCPM."
+      }
+    },
+    "neural-vla": {
+      "upstream": [
+        "examples/modelExtensions/NeuralVLA"
+      ],
+      "scope": {
+        "zh": "使用自定义数据配置联合训练并在 LIBERO 评测。",
+        "en": "Co-train with a custom data configuration and evaluate on LIBERO."
+      }
+    },
+    "franka": {
+      "upstream": [
+        "examples/realRobots/Franka"
+      ],
+      "scope": {
+        "zh": "核对 Franka 数据转换、训练与实机接口。",
+        "en": "Check Franka data conversion, training and the robot interface."
+      }
+    },
+    "realman": {
+      "upstream": [
+        "examples/realRobots/Realman"
+      ],
+      "scope": {
+        "zh": "按上游 Realman 数据配置训练策略。",
+        "en": "Train a policy with the upstream Realman data configuration."
+      }
+    },
+    "egovla": {
+      "upstream": [
+        "examples/realRobots/EgoVLA"
+      ],
+      "scope": {
+        "zh": "验证 EgoVLA 训练与实机评测链路。",
+        "en": "Exercise the EgoVLA training and robot evaluation workflow."
+      }
+    },
+    "robochallenge": {
+      "upstream": [
+        "examples/realRobots/RoboChallenge_table30v2"
+      ],
+      "scope": {
+        "zh": "验证 Table30v2 数据转换与评测。",
+        "en": "Check Table30v2 data conversion and evaluation."
+      }
+    },
+    "unitree-g1": {
+      "upstream": [
+        "examples/realRobots/UnitreeG1_WholeBody"
+      ],
+      "scope": {
+        "zh": "核对遥操作采集、数据转换、训练与部署。",
+        "en": "Check teleoperation data collection, conversion, training and deployment."
+      }
+    }
+  }
+}

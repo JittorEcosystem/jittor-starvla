@@ -1,0 +1,26 @@
+# 维护支持记录
+
+[English](README.en.md) · [支持表](../docs/support.md) · [验证记录](../docs/validation.md)
+
+只改源数据，在仓库根目录运行以下命令。生成和检查文档都可以离线完成，不需要加载模型。
+
+```bash
+python tools/support_matrix.py --update
+python tools/support_matrix.py
+python -m unittest discover -s tests -p "test_support*.py"
+```
+
+| 源文件 | 用途 |
+|---|---|
+| [tasks.json](tasks.json) | 按人工优先级排列的中英文任务名。首项固定为 `unit-tests`，任务 ID 同时用作稳定锚点。 |
+| [scope.json](scope.json) | 每项的上游路径、验证范围、设备清单及需要显示的 CPU 任务。 |
+| [results.json](results.json) | 与 [compatibility.json](../compatibility.json) 绑定的当前集成包记录。未登记的组合均为未验证。 |
+| [history.json](history.json) | 早期独立项目的公开摘要，仅用于说明已探索范围与局限，不决定当前状态。 |
+
+## 记录一次设备验证
+
+1. 在隔离环境安装当前锁定的源码和集成包，记录实际硬件、上游测试节点或示例、设备驻留、回退计数和退出结果。原始产物保留在仓外。新版本或新配置须重新验证。
+2. 复核后在 `results.json` 的 `runs` 中以唯一小写 ID 登记，当前每项每设备最多一份。填入 `case`、`device`、`status`、本次实测的 `pins` 和 `scope_sha256`。后者由 `tools.support_matrix.case_hash` 对对应的 `scope.cases[case]` 计算。工具不会从安装成功或早期实验自动推断状态。
+3. `verified` 与 `partial` 需要 `engine` 为 `jittor`、具体 `hardware`、非空 `passed_nodes`、原始证据摘要 `raw_sha256`。仅当 `setup_ok`、`teardown_ok`、`device_resident`、`reviewed` 全为真，且 `failed`、`skipped`、`xfail`、`collection_errors`、`fallback_delta` 全为零时才接受。失败记录应保留在问题跟踪中，不能只删去失败节点再报告全量通过。
+4. 只有完整覆盖所列范围时才填 `full_scope: true` 和 `verified`。覆盖子集用 `full_scope: false` 和 `partial`。外部条件阻塞用 `blocked`，设备确实不适用才用 `n/a`。后三种均须填写中英文 `limitations`，注明缺口或解除条件。
+5. 重新生成并检查四个页面，复核来源、任务、设备和结果。工具只核对记录一致性，原始证据须人工复核。官方场景能运行不代表数值、梯度或训练轨迹一致。跨框架对照须另用同设备的独立原生 PyTorch 环境。

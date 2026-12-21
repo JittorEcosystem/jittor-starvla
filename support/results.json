@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "pins": {
+    "package": "jittor-starvla",
+    "version": "2.0.0.dev1",
+    "framework_source": {
+      "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+      "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+    },
+    "upstream": {
+      "source_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+      "default_version": "1.0.1"
+    }
+  },
+  "runs": {}
+}

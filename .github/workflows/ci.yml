@@ -1,0 +1,37 @@
+name: StarVLA adapter contracts
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host-and-packaging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install host and build tooling
+        run: python -m pip install -r requirements/host-test.txt -r requirements/build.txt
+      - name: Fetch and verify the pinned StarVLA source
+        run: |
+          python tools/checkout.py
+          python tools/check_compatibility.py
+          python tools/upstream_inventory.py --source .sources/starVLA
+      - name: Check support and example inventories
+        run: |
+          python tools/support_matrix.py
+          python run.py sim --check
+      - name: Run isolated host contracts
+        run: python tools/run_host_tests.py
+      - name: Build and verify adapter distributions
+        run: |
+          python -m build --no-isolation --outdir "$RUNNER_TEMP/adapter-artifacts"
+          python tools/check_artifacts.py "$RUNNER_TEMP/adapter-artifacts"

@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-21",
+  "project": "Jittor-StarVLA",
+  "overview": {
+    "zh": "每对指两个后端针对同一编号各自运行一个闭环回合，CALVIN 按序列计。LIBERO、LIBERO-plus、VLA-Arena 与 MT50 共 14,230 对。其余六项仅做了小批量试验。",
+    "en": "Each pair consists of two independent rollouts of the same case, one per backend. CALVIN counts sequences. LIBERO, LIBERO-plus, VLA-Arena and MT50 covered 14,230 pairs. The other six benchmarks were small pilots."
+  },
+  "pilots": {
+    "zh": "六项小批量试验共 30 对，首输入均相同。1,566 个同输入动作块全部合格。只对部分请求做了逐层比较，抽查的 14,130 项均合格。检查点可以是一个完整张量。",
+    "en": "Across the six pilots, all 30 pairs had matching initial inputs. All 1,566 same-input action chunks passed. Layer checks covered a sample of requests. All 14,130 sampled checks passed. A check can cover an entire tensor."
+  },
+  "fixed_inputs": {
+    "zh": "另一次固定输入回归覆盖 10 个基准的 11 套权重，共 2,054 个检查点。其中 2,044 项完全相同，10 项在容差内。该批检查不计入闭环回合数。",
+    "en": "A separate fixed-input regression covered 11 checkpoints across 10 benchmarks. Of 2,054 output checks, 2,044 matched exactly and 10 were within tolerance. These checks do not count as rollouts."
+  },
+  "paired": {
+    "libero": {
+      "pairs": 2000,
+      "pytorch": 1967,
+      "jittor": 1963,
+      "both": 1947
+    },
+    "libero-plus": {
+      "pairs": 10030,
+      "pytorch": 7567,
+      "jittor": 7582,
+      "both": 7353
+    },
+    "vla-arena": {
+      "pairs": 1700,
+      "pytorch": 374,
+      "jittor": 374,
+      "both": 321
+    },
+    "metaworld": {
+      "pairs": 500,
+      "pytorch": 377,
+      "jittor": 381,
+      "both": 375
+    },
+    "simplerenv": {
+      "pairs": 5,
+      "pytorch": 3,
+      "jittor": 3,
+      "both": 2
+    },
+    "robocasa-tabletop": {
+      "pairs": 5,
+      "pytorch": 2,
+      "jittor": 3,
+      "both": 2
+    },
+    "robotwin": {
+      "pairs": 5,
+      "pytorch": 5,
+      "jittor": 5,
+      "both": 5
+    },
+    "domino": {
+      "pairs": 5,
+      "pytorch": 0,
+      "jittor": 0,
+      "both": 0
+    },
+    "calvin": {
+      "pairs": 5,
+      "pytorch": 4,
+      "jittor": 4,
+      "both": 4
+    },
+    "robocasa-365": {
+      "pairs": 5,
+      "pytorch": 0,
+      "jittor": 0,
+      "both": 0
+    }
+  },
+  "notes": {
+    "unit-tests": {
+      "zh": "原项目在两个隔离 CPU 环境分别运行根目录测试。PyTorch 与 Jittor 各通过 45/45 项。",
+      "en": "The previous project ran the root tests in two isolated CPU environments. PyTorch and Jittor each passed 45/45."
+    },
+    "libero": {
+      "zh": "四套共 2,000 对。六例按相同分组重跑后替换原记录。76,886 次同输入请求各检查 1,711 项，全部合格。独立运行的后续画面仍可能不同。",
+      "en": "Four suites, 2,000 pairs. Six matched-batch reruns replaced the original records. All 1,711 checks on each of 76,886 same-input requests passed. Independent runs could still diverge visually."
+    },
+    "libero-plus": {
+      "zh": "每项扰动任务跑第 0 回合。496,798 份去重输入每份检查 100 项，全部合格。光照扰动中有 19 对首输入不同。",
+      "en": "Episode 0 for each perturbation. All 100 checks passed on each of 496,798 distinct inputs. The first inputs differed in 19 lighting cases."
+    },
+    "vla-arena": {
+      "zh": "170 个任务和难度组合各 10 回合。116,511 份去重输入各 100 项检查通过。两端各有 53 个仅本端成功的回合。",
+      "en": "Ten episodes per task and difficulty combination across 170 combinations. All 100 checks passed on each of 116,511 distinct inputs. Each backend succeeded alone in 53 episodes."
+    },
+    "metaworld": {
+      "zh": "50 项任务各 10 回合，未重复计入预筛。15,740 份去重输入各核对 356 个摘要及动作数组，全部一致。39 对首图各有三个通道值相差 1。",
+      "en": "Ten episodes on each of 50 tasks, excluding the pilot. All 356 digests and the action array matched for each of 15,740 distinct inputs. In 39 pairs, three first-image channel values each differed by one."
+    },
+    "qwenpi-training": {
+      "zh": "单卡冻结主干，每卡批量 1。受控 20 步和 3 次留出前向通过。另一次 DeepSpeed 两步对照中，保存的 834 个张量相同。开发版两步入口仅确认两端能保存模型。未完成 80,000 步、解冻主干、多卡、断点恢复或训练后仿真。",
+      "en": "One GPU, batch size one and a frozen backbone. A controlled 20-step run and three held-out forward checks passed. In a separate two-step DeepSpeed comparison, 834 saved tensors matched. A later two-step entry-point test only confirmed that both backends saved models. The 80,000-step run, unfrozen training, multi-GPU execution, resume and post-training simulation remain untested."
+    },
+    "simplerenv": {
+      "zh": "五对短评测。此前还测试了 oxe_bridge 与 oxe_rt1 两个反归一化键。",
+      "en": "Five paired trials. Earlier tests also exercised the oxe_bridge and oxe_rt1 denormalization keys."
+    },
+    "robocasa-tabletop": {
+      "zh": "五对，使用兼容场景和夹具。",
+      "en": "Five pairs with compatible scenes and fixtures."
+    },
+    "robotwin": {
+      "zh": "五对，仅测试已见指令。",
+      "en": "Five pairs with seen instructions only."
+    },
+    "domino": {
+      "zh": "五对已见指令。两端均未完成任务，同输入动作检查通过。",
+      "en": "Five pairs with seen instructions. Neither backend finished a task. Same-input action checks passed."
+    },
+    "calvin": {
+      "zh": "五对序列，使用公开 D 调试配置。",
+      "en": "Five sequence pairs using the public D debug configuration."
+    },
+    "robocasa-365": {
+      "zh": "五对，使用第三方 seen-34、50k 策略。两端均未完成任务，同输入动作检查通过。",
+      "en": "Five pairs with a third-party seen-34 policy at step 50k. Neither backend finished a task. Same-input action checks passed."
+    },
+    "behavior": {
+      "zh": "仅做 QwenDual 模型对照，含腕部图像和 R1Pro 动作反归一化。固定输入 227 项一致。未跑闭环。",
+      "en": "Model only. All 227 fixed-input checks matched for QwenDual, including wrist images and R1Pro denormalization. No closed-loop run."
+    },
+    "evodexbench": {
+      "zh": "仅做 OFT 单手和双手模型对照。共 220 项，218 项一致，2 项在容差内。未跑闭环。",
+      "en": "OFT single-hand and bimanual model checks only. Of 220 checks, 218 matched exactly and two were within tolerance. No closed-loop run."
+    },
+    "robodojo": {
+      "zh": "仅做 OFT 动作预测对照，固定输入 110 项一致。未跑闭环。",
+      "en": "OFT action prediction only. All 110 fixed-input checks matched. No closed-loop run."
+    },
+    "vln-ce": {
+      "zh": "Qwen3-VL 固定图像 8 步文本解码，533 项一致。未跑导航回合。",
+      "en": "Qwen3-VL decoded eight text steps from fixed images. All 533 checks matched. No navigation episode."
+    },
+    "policy-serving": {
+      "zh": "在 SimplerEnv 本机 WebSocket 测试中，两端分别用 oxe_bridge 与 oxe_rt1 返回 16 × 7 动作。未验证外部部署。",
+      "en": "Both backends returned 16 × 7 actions for oxe_bridge and oxe_rt1 in a local SimplerEnv WebSocket test. External deployment was not checked."
+    }
+  }
+}

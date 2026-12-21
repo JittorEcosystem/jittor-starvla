@@ -1,0 +1,6 @@
+# These index packages use torch APIs. The Jittor runtime supplies those APIs.
+# tools/install_transforms.py provides pytorch3d.transforms separately.
+accelerate==1.5.2
+deepspeed==0.16.9
+qwen-vl-utils==0.0.14
+timm==1.0.31

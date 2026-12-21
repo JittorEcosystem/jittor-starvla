@@ -1,0 +1,46 @@
+# Development and maintenance
+
+[中文](development.md) · [Documentation](index.en.md) · [Testing](testing.en.md) · [Upstream source](upstream-guide.en.md)
+
+This repository owns StarVLA model selection, input and output protocols, and launch settings. The [version lock](../compatibility.json) pins StarVLA and Jittor. The [support matrix](support.en.md) covers the current integration package. [Earlier experiments](validation.en.md#history) are recorded separately.
+
+## From entry point to model
+
+1. **Check the source.** [`_pins.py`](../jittor_starvla/_pins.py) checks the StarVLA version and selected file digests. It also checks the commit when Git metadata is available. Run from a separate full source tree. The snapshot under `upstream/starVLA/` holds tests and documentation. Runtime checks for Jittor and its compatibility layer read distribution versions. Reproduction also requires checking source revisions.
+2. **Select the backend.** Run native PyTorch and Jittor in separate processes. Importing `jittor_starvla` only exports the registration function. Jittor uses `jittor.module_patches` to register a [framework discovery callback](../jittor_starvla/registration.py). For listed models, each build imports only the selected module. Other models retain upstream discovery. `release()` reverts changes owned by this callback. Start a fresh process when switching backends to avoid reusing random factory or trainer state.
+3. **Run a task.** The [prediction](../tools/predict.py) and [simulation](../tools/run_sim_benchmark.py) launchers select model adapters. [`sim_eval/`](../jittor_starvla/sim_eval) handles backend startup and serving. [`bench_models/`](../jittor_starvla/bench_models) and [`oft/`](../jittor_starvla/oft) specialize model execution. External simulator clients use their own environments. Record action prediction and completed rollouts separately. See [benchmarks](benchmarks.en.md).
+
+## Adapters to review on upgrades
+
+The last column describes proposed upstream work. On each upgrade, rerun fixed inputs with the upstream implementation before retiring a local adapter.
+
+| Location | Current behavior and limits | Proposed upstream work |
+|---|---|---|
+| [`cpu_rand.py`](../jittor_starvla/cpu_rand.py) | After shim activation the test runner reuses a private sampler from Jittor source. CPU FP32 `rand` draws execute in call order and share state with `randn`. Other overloads retain the existing factory. | Test interleaved calls, reseeding and overloads in the shared compatibility layer. Expose a public core sampler. |
+| [`oft/warp.py`](../jittor_starvla/oft/warp.py) | The adapter reads Jittor’s CUDA Softmax template at runtime and locally raises the warp cutoff from 256 to 1024 for FP32 scores with 257–1024 columns. Inputs with fewer than 4096 rows are padded and sliced back. Reduction order affects later BF16 rounding. | Offer a reproducible reduction choice in core. Check accuracy and performance at widths 256, 257, 1024 and 1025. |
+| [`vision_prefix.py`](../jittor_starvla/vision_prefix.py) | Vision LayerNorm uses an explicit FP32 reduction for widths 1024 and 4096. QKV projection binds the cuBLASLt template locally with a 1 MiB workspace and one candidate algorithm. | Expose reduction and matrix multiplication algorithm choices in core. Keep model shape restrictions here. |
+| [`qwenpi_training/`](../jittor_starvla/qwenpi_training) | Selected models explicitly schedule linear, attention, normalization and activation operations. The short training launcher uses `ds_mask` for variable-length image placeholders and `ds_grad` to restore action-head training and gradients during training steps. Each entry point enables only the relevant helpers. | Isolate forward and backward differences in core tests. Route shared gradient-mode semantics to the compatibility layer. Keep freeze policy and head scheduling here. |
+| [`ds_compat.py`](../jittor_starvla/qwenpi_training/ds_compat.py) | Before importing DeepSpeed, the adapter checks version 0.16.9 and registers a callback. The callback validates the target file digest and reports Elastic as unavailable. Only static single-process execution is admitted. Multiprocess and Elastic launches are rejected. | Coordinate version guards and capability detection with the DeepSpeed integration. Elastic training and multi-GPU recovery remain unverified. |
+
+## Source and licenses
+
+The [StarVLA snapshot](../upstream/README.md) retains its [original license](../upstream/starVLA/LICENSE). Setup installs Jittor and compat separately under the [Jittor license](../licenses/Jittor.txt). The adapter runs in the current process and leaves dependency files intact.
+
+- The [DeepSpeed capability check](../jittor_starvla/qwenpi_training/ds_compat.py) adapts a check from an [earlier Jittor adapter](https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/adapters/jittor_adapters/deepspeed/bootstrap.py).
+- The CUDA reduction in [OFT normalization](../jittor_starvla/oft/ordered_norm.py) follows the forward LayerNorm algorithm in PyTorch 2.6.
+- [Transform setup](../tools/install_transforms.py) extracts the required pure Python PyTorch3D transformations and license from a pinned source archive. Weights, data and simulators have separate terms.
+
+## Add a task and contribute
+
+1. Branch from the latest `main` as `task/<slug>`. Identify the official entry point in the pinned source and record a native PyTorch baseline in isolation. For a new benchmark, check the [catalog](../configs/catalog.json), [model configuration](../configs/models.json) and client protocol.
+2. Cover normal operation, version rejection and rollback. Follow the [evidence rules](../support/README.en.md) to add the same ID to `tasks.json` and `scope.json`, with unit tests first. Reserve `results.json` for reviewed device records at the current pins.
+3. Run the following from the repository root. Use the first command only after changing support metadata. Before submitting, follow the [testing guide](testing.en.md) for package checks and affected workloads.
+
+```bash
+python tools/support_matrix.py --update
+python tools/support_matrix.py
+python tools/upstream_inventory.py
+python tools/run_host_tests.py
+```
+
+Open a PR to this repository’s `main`. Report source revisions, hardware, executed cases, skips and limitations. Submit shared core or compatibility fixes from a personal fork to [Jittor](https://github.com/Jittor/jittor/blob/master/AGENTS.md#L17-L29). After merge, update pins, dependencies and source checks, then rerun affected tasks. Preserve upstream licenses and keep weights, raw logs and private paths outside Git.

@@ -1,0 +1,51 @@
+# Testing and acceptance
+
+[中文](testing.md) · [Documentation](index.en.md)
+
+## 1. Check the adapter
+
+Use a separate Python 3.11 environment for maintenance. Run these commands from the repository root.
+
+```bash
+python -m pip install -r requirements/host-test.txt -r requirements/build.txt
+python tools/check_compatibility.py
+python tools/upstream_inventory.py
+python tools/support_matrix.py
+python tools/run_host_tests.py
+```
+
+The `tests/` suite checks registration, rollback, version rejection, CLI routing, sample inputs, protocol handling and links. Stand-ins keep model runtimes out of the host tests. Tests that require a missing checkout are reported as skipped. For full source coverage, run the following. The first command downloads sources if needed.
+
+```bash
+python tools/checkout.py
+python tools/upstream_inventory.py --source "${STARVLA_DIR:-$PWD/.sources/starVLA}"
+python run.py sim --check
+python tools/run_host_tests.py
+```
+
+Inventory and path checks establish source availability only. Some benchmarks need external clients.
+
+## 2. Run upstream tests
+
+Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 45 CPU tests from eight files.
+
+```bash
+python run.py tests --backend pytorch
+python run.py tests --backend jittor
+```
+
+Each invocation creates a separate JSON record in `.runtime/upstream-tests/`. Use `--report` for an explicit new file. Inspect `source_verified`, `backend`, `probe_type`, `passed` and `full_suite_passed`. Acceptance requires successful setup, execution and teardown of the full expected set. Use `-k` to select a subset.
+
+Passing upstream assertions establishes their stated behavior. Numerical comparisons require identical inputs and weights. Closed-loop success also depends on subsequent observations. See [validation](validation.en.md) for the distinction. Remove local paths and review evidence before [updating support](../support/README.en.md).
+
+## 3. Check release archives
+
+Use the maintenance environment from step 1 in a clean Git checkout.
+
+```bash
+out="$(mktemp -d)"
+python -m build --no-isolation --outdir "$out"
+python tools/check_artifacts.py "$out"
+```
+
+The checker loads the wheel entry point in an isolated interpreter, checks for premature framework imports and verifies each tracked source file byte for byte. GitHub Actions covers host tests and packaging. Run device workloads separately on target hardware.
