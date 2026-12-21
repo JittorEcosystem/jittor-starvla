@@ -49,3 +49,17 @@ python tools/check_artifacts.py "$out"
 ```
 
 The checker loads the wheel entry point in an isolated interpreter, checks for premature framework imports and verifies each tracked source file byte for byte. GitHub Actions covers host tests and packaging. Run device workloads separately on target hardware.
+
+## 4. Check registration and rollback with the installed frontend
+
+Use a disposable maintenance environment, the `out` directory from step 3 and the full StarVLA checkout from step 1. These commands mirror CI and install the built wheel and pinned compatibility frontend. Keep them out of inference and training environments.
+
+```bash
+sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["compat_commit"])')
+python -I -m pip install --no-deps --no-build-isolation \
+  "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/$sha#subdirectory=compat" \
+  "$out"/*.whl
+python -I -B tools/check_frontend.py
+```
+
+The checker verifies the frontend installation source and skips native initialization and the native core version check. It loads the plugin through the installed `module_patcher` and transaction code and executes the pinned StarVLA `Registry` and `build_framework` definitions. Stand-ins replace model imports and construction. The host checks cover repeated registration, restoration, conflicting external writes and uninstall.

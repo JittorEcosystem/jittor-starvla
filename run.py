@@ -8,6 +8,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 COMMANDS = {
+    "selftest": ("run_self_tests.py", "Exercise upstream model, loss and data paths"),
+    "benchmark": ("benchmark.py", "Measure resident prediction latency on local inputs"),
+    "aggregate": ("aggregate_results.py", "Summarize LIBERO-plus or SimplerEnv outputs"),
     "predict": ("predict.py", "Predict actions from a pair of LIBERO images"),
     "sim": ("run_sim_benchmark.py", "List benchmarks, serve a policy or start an evaluator"),
     "train": ("run_qwenpi_deepspeed.py", "Train a QwenPI action head"),

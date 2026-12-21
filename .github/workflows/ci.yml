@@ -35,3 +35,10 @@ jobs:
         run: |
           python -m build --no-isolation --outdir "$RUNNER_TEMP/adapter-artifacts"
           python tools/check_artifacts.py "$RUNNER_TEMP/adapter-artifacts"
+      - name: Exercise the installed adapter against the pinned frontend without native Jittor
+        run: |
+          sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["compat_commit"])')
+          python -I -m pip install --no-deps --no-build-isolation \
+            "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/$sha#subdirectory=compat" \
+            "$RUNNER_TEMP"/adapter-artifacts/*.whl
+          python -I -B tools/check_frontend.py --source .sources/starVLA

@@ -49,3 +49,17 @@ python tools/check_artifacts.py "$out"
 ```
 
 检查器在隔离解释器中加载 wheel 入口，确认没有提前导入框架，并逐字节比对源码包中的 Git 文件。GitHub Actions 执行主机测试和打包检查。设备实测须在目标机器另行运行。
+
+## 4. 用真实兼容层检查入口和回滚
+
+在独立的临时维护环境中执行，沿用上一步的 `out`，并先准备好第 1 步的完整 StarVLA 工作区。以下命令与 CI 一致，使用已构建的 wheel 和固定提交的兼容层。请勿在推理或训练环境中执行。
+
+```bash
+sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["compat_commit"])')
+python -I -m pip install --no-deps --no-build-isolation \
+  "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/$sha#subdirectory=compat" \
+  "$out"/*.whl
+python -I -B tools/check_frontend.py
+```
+
+检查器核对兼容层安装来源，跳过原生初始化和原生核心版本检查，以实际安装的 `module_patcher` 和事务代码加载插件。它直接使用固定源码中的 `Registry` 和 `build_framework` 函数体，以替代对象模拟模型导入与构造，检查重复注册、恢复、外部覆盖冲突和卸载。该结果只覆盖主机端的插件行为。

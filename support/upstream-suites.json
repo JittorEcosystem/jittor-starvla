@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+  "suites": {
+    "all": [
+      "tests/test_config_overrides.py",
+      "tests/test_gr00t_zmq_compat_server.py",
+      "tests/test_minicpm_robotmanip.py",
+      "tests/test_model_tools.py",
+      "tests/test_openpi_gemma_transformers_compat.py",
+      "tests/test_robocasa_tabletop_interface.py",
+      "tests/test_simpler_env_evaluation_utils.py",
+      "tests/test_single_process_dist_safety.py"
+    ],
+    "model-tools": [
+      "tests/test_model_tools.py"
+    ],
+    "protocols": [
+      "tests/test_gr00t_zmq_compat_server.py",
+      "tests/test_robocasa_tabletop_interface.py",
+      "tests/test_simpler_env_evaluation_utils.py"
+    ]
+  }
+}

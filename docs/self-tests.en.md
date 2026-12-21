@@ -1,0 +1,65 @@
+# StarVLA loss, data and model self-tests
+
+[中文](self-tests.md) · [Installation](quickstart.en.md) · [Examples](upstream-guide.en.md) · [Testing](testing.en.md)
+
+`python run.py tests` runs the upstream `tests/` directory. Each `selftest` invocation executes one standalone script's `__main__` from the [pinned revision](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a). Run these commands from the repository root on Linux, using the inference environments. Start a fresh process for every case. You can install and run either backend independently.
+
+```bash
+python tools/checkout.py
+bash tools/setup_env.sh jittor
+bash tools/setup_env.sh pytorch
+python run.py selftest --list
+```
+
+For an existing clean Git checkout of this revision, pass `--source /path/to/starVLA` or set `STARVLA_DIR`. The `--dry-run` option prints the plan without checking sources, assets or runtimes. Actual runs disable debugger waits and Hugging Face network loading. Leave Python optimization off so the original assertions execute.
+
+## CPU checks
+
+The first three cases use synthetic data or configuration. They need no weights, real datasets or simulators.
+
+```bash
+for backend in pytorch jittor; do
+  for test in masked-l1 umi-registry umi-loader; do
+    python run.py selftest --backend "$backend" --case "$test"
+  done
+done
+```
+
+| Case | [Upstream UMI script](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/human2robots/UMI4Pretraining/train_files) | Pass criteria |
+|---|---|---|
+| `masked-l1` | `test_masked_l1.py` | L1 equals 2 with the mask and 51 without it. An empty mask must raise an error. |
+| `umi-registry` | `test_registry.py` | Discover 24 UMI mixtures and 13 robot configurations. |
+| `umi-loader` | `test_umi_dataloader.py` | Assertions cover dimensions, action masks, padding, text cleanup, invalid sample retries and collation. |
+
+The registry and synthetic data checks primarily exercise configuration and data interfaces. The CPU launcher reuses the upstream test runner's backend probe and Jittor compatibility setup.
+
+## Load real LIBERO data
+
+```bash
+python run.py selftest --backend jittor --case lerobot \
+  --dataset-root /path/to/LEROBOT_LIBERO_DATA --data-mix libero_goal
+```
+
+Set `--dataset-root` to the parent of `libero_goal_no_noops_1.0.0_lerobot/`. Every subset needs `meta/`, `data/` and `videos/`. The default reads Goal only. With `--data-mix libero_all`, also provide Object, Spatial and 10. Use trusted local data. Jittor uses PyAV and PyTorch uses torchvision's AV interface.
+
+The [upstream LeRobot script](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/dataloader/lerobot_datasets.py#L119) uses a batch size of 2 and one worker. Its loop counts up to four batches and may fetch more. Passing requires at least one counted batch and nonempty statistics. The launcher copies metadata without pickle caches and creates temporary symbolic links to the original data and videos. It rebuilds index and statistics caches in the copy. Statistics may scan multiple data files. The output retains `results/debug/dataset_statistics.json`. The temporary dataset directory is removed on exit, so use the original dataset root for reruns even though the saved YAML records the temporary path.
+
+## CUDA model checks
+
+Provide a BF16-capable NVIDIA GPU and the full Qwen3-VL-4B-Instruct backbone, including weight shards. Keep `Qwen3-VL` in the directory name. Omit `--assets-only` when downloading the full backbone.
+
+```bash
+vlm="$PWD/models/Qwen3-VL-4B-Instruct"
+python run.py weights --benchmark LIBERO --variant qwen3_oft_4in1 \
+  --base --directory "$vlm" --download
+python run.py selftest --backend jittor --case qwen-oft --vlm "$vlm"
+python run.py selftest --backend jittor --case qwen-gr00t --vlm "$vlm"
+```
+
+[QwenOFT](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/model/framework/VLM4A/QwenOFT.py#L353) and [QwenGR00T](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/model/framework/VLM4A/QwenGR00T.py#L281) use random images and action targets for a two-sample forward pass and single-sample action prediction. QwenOFT repeats both calls without state. Gradient recording is disabled. Neither backward propagation nor optimization runs. The scripts initialize action heads at model construction and require no LIBERO policy weights. Losses and normalized actions must be finite. The expected action shape is `[1, action_horizon, action_dim]`, by default `[1, 8, 7]`. Random inputs and initialization influence results. Passing independently with `--backend pytorch` and Jittor does not establish numerical agreement.
+
+The model and LeRobot cases default to `examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml`. Use `--config` for a compatible local YAML. The launcher writes a copy with overrides to the output directory. Model overrides select the requested architecture, local backbone and SDPA. Jittor reuses the project's still-image processor, position indexing and vision-language backbone adaptations.
+
+## Results
+
+The launcher prints the new directory under `outputs/selftests/`. Alternatively, supply a new directory with `--output`, outside the source, model and data trees. The script's output goes to `stdout.log`. The `report.json` file records the script fingerprint, backend, device and outcome. Runtime exceptions set the status to `failed` and propagate to the caller. Argument and source checks can fail before the directory is created.

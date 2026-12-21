@@ -8,6 +8,7 @@ from importlib.metadata import entry_points
 import importlib.util
 import json
 import os
+import platform
 from pathlib import Path
 import sys
 import traceback
@@ -19,6 +20,34 @@ else:
 
 ROOT = inventory.ROOT
 SNAPSHOT = inventory.SNAPSHOT
+
+
+def adapter_hash():
+    digest = hashlib.sha256()
+    for path in sorted((ROOT / "jittor_starvla").rglob("*.py")):
+        digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def cpu_name():
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name") and ":" in line:
+                return line.partition(":")[2].strip()
+    return platform.processor() or platform.machine()
+
+
+def suite_files(index):
+    config = json.loads((ROOT / "support/upstream-suites.json").read_bytes())
+    files = [entry["source"] for entry in index["entries"] if entry["kind"] == "test_file"]
+    suites = config["suites"]
+    if (config["upstream_commit"] != index["upstream_commit"] or suites["all"] != files
+            or any(not group or len(set(group)) != len(group) or not set(group) <= set(files)
+                   for group in suites.values())):
+        raise ValueError("Stale StarVLA test selection")
+    return suites
 
 
 def prepare(source):
@@ -95,7 +124,8 @@ def activate(backend, source, record):
         site = shim.activate(project_root=source, runtime_root=runtime, inference=False)
         paths.insert(0, str(site["shim_site"]))
         cpu_rand.install()
-        record["adapter_sha256"] = hashlib.sha256(Path(cpu_rand.__file__).read_bytes()).hexdigest()
+        record["adapter_sha256"] = adapter_hash()
+        record["fallback_before"] = int(jt.core.backend_fallback_count())
     previous = os.environ.get("PYTHONPATH")
     os.environ["PYTHONPATH"] = os.pathsep.join(paths + ([previous] if previous else []))
     import torch
@@ -103,6 +133,10 @@ def activate(backend, source, record):
     record["torch_file"] = str(getattr(torch, "__file__", ""))
     record["torch_version"] = str(getattr(torch, "__version__", ""))
     record["probe_type"] = verify_backend(backend, torch, jt)
+    record["hardware"] = cpu_name()
+    record["device"] = str(torch.tensor([1]).device).split(":")[0]
+    if record["device"] != "cpu":
+        raise RuntimeError("The CPU suite created a non-CPU probe")
 
 
 class Evidence:
@@ -122,6 +156,8 @@ class Evidence:
 
     def pytest_runtest_logreport(self, report):
         entry = dict(nodeid=report.nodeid, phase=report.when, outcome=report.outcome)
+        if getattr(report, "wasxfail", None) is not None:
+            entry["outcome"] = "xfail"
         if not report.passed:
             entry["details"] = str(report.longrepr)
         self.reports.append(entry)
@@ -132,7 +168,7 @@ class Evidence:
             phases.setdefault(report["nodeid"], []).append((report["phase"], report["outcome"]))
         passed = [node for node, stages in phases.items() if stages == [
             ("setup", "passed"), ("call", "passed"), ("teardown", "passed")]]
-        clean = (not self.collection_errors and bool(passed) and len(passed) == len(self.collected)
+        clean = (len(self.collected) == len(set(self.collected)) and not self.collection_errors and bool(passed) and len(passed) == len(self.collected)
                  and set(passed) == set(self.collected) == set(phases) and set(passed) <= expected)
         full = clean and set(passed) == expected
         return dict(collected=self.collected, reports=self.reports, collection_errors=self.collection_errors,
@@ -144,7 +180,14 @@ class Evidence:
 def execute(args, source, record):
     index = inventory.check(source)
     expected = {node for entry in index["entries"] for node in entry.get("nodes", [])}
-    record.update(source_verified=True, expected=len(expected), phase="backend")
+    suites = suite_files(index)
+    if args.suite not in suites:
+        raise ValueError("Choose --suite from " + ", ".join(suites))
+    selected = {node for node in expected if node.split("::")[0] in suites[args.suite]}
+    record.update(source_verified=True, expected=len(expected), phase="backend", suite=args.suite,
+                  selection_size=len(selected), adapter_sha256=adapter_hash())
+    if not sys.flags.optimize == 0:
+        raise RuntimeError("Do not disable assertions with Python optimization")
     prepare(source)
     activate(args.backend, source, record)
     record["phase"] = "pytest"
@@ -153,14 +196,24 @@ def execute(args, source, record):
     record["pytest_version"] = pytest.__version__
     evidence = Evidence()
     options = [
-        "-c", str(SNAPSHOT / "pyproject.toml"), "--rootdir", str(SNAPSHOT),
-        "--confcutdir", str(SNAPSHOT), "-p", "no:cacheprovider", "-ra", "--tb=short",
-        str(SNAPSHOT / "tests"),
+        "-c", str(source / "pyproject.toml"), "--rootdir", str(source),
+        "--confcutdir", str(source), "-p", "no:cacheprovider", "-ra", "--tb=short",
+        *[str(source / test) for test in suites[args.suite]],
     ]
     if args.k:
         options.extend(["-k", args.k])
     code = int(pytest.main(options, plugins=[evidence]))
-    record.update(evidence.results(expected, bool(args.k)), pytest_exit_code=code)
+    record.update(evidence.results(expected, bool(args.k) or selected != expected), pytest_exit_code=code)
+    actual = set(evidence.collected)
+    if not actual <= selected or (not args.k and actual != selected):
+        record.update(full_suite_passed=False, selection_passed=False)
+    if args.backend == "jittor":
+        import jittor as jt
+
+        record["fallback_after"] = int(jt.core.backend_fallback_count())
+        record["fallback_delta"] = record["fallback_after"] - record["fallback_before"]
+        if record["fallback_delta"] != 0:
+            record.update(full_suite_passed=False, selection_passed=False)
     if code:
         record.update(full_suite_passed=False, selection_passed=False)
     return code or int(not record["selection_passed"])
@@ -171,6 +224,7 @@ def main(argv=None):
     parser.add_argument("--backend", choices=("pytorch", "jittor"), required=True)
     parser.add_argument("--source", type=Path, default=os.getenv("STARVLA_DIR") or ROOT / ".sources/starVLA",
                         help="Clean StarVLA checkout (STARVLA_DIR or .sources/starVLA)")
+    parser.add_argument("--suite", default="all", help="Named selection in support/upstream-suites.json")
     parser.add_argument("-k", help="Only run nodes matching the given pytest expression")
     parser.add_argument("--report", "--evidence", type=Path, help="New evidence JSON path")
     args = parser.parse_args(argv)
