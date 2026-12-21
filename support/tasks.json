@@ -118,5 +118,13 @@
   "unitree-g1": {
     "zh": "Unitree G1 全身控制",
     "en": "Unitree G1 whole-body control"
+  },
+  "roboscope": {
+    "zh": "RoboScope Kit 策略接入",
+    "en": "RoboScope Kit policies"
+  },
+  "openlambda": {
+    "zh": "OpenLambda 小模型测试",
+    "en": "OpenLambda small-model tests"
   }
 }

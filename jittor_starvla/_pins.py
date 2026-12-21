@@ -8,21 +8,21 @@ from pathlib import Path
 import re
 import subprocess
 
-ADAPTER_VERSION = "2.0.0.dev1"
+ADAPTER_VERSION = "2.0.0.dev2"
 JITTOR_VERSION = "2.0.2"
 JITTOR_COMMIT = "5825968f1e669d9dcedac25c77790b415d5fb1dd"
 STARVLA_VERSION = "1.0.1"
-STARVLA_COMMIT = "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a"
+STARVLA_COMMIT = "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733"
 
 # The same project version has been used for multiple StarVLA revisions.
 # These are LF-normalized hashes of the interfaces used by this adapter.
 # Checking the files also covers source archives and modified worktrees.
 _FINGERPRINTS = {
-    "pyproject.toml": "3a34a76b48b9efd358427117f99bad6c000ebfd1eae0e90cc28c826a4afd9b66",
-    "starVLA/model/framework/base_framework.py": "b9ffcb12dfc0edfb89735ae51eb788a152803c7ad13965635dc63c828fd12368",
+    "pyproject.toml": "e23767adbfad23c6285ceb6640cb66a7ab16e0868ad9c8b7f79f4718684c39a4",
+    "starVLA/model/framework/base_framework.py": "392babb5fc316dfb310197ccf6c7431d916353a4d16f37fbcf82fbc873a2c440",
     "starVLA/model/framework/share_tools.py": "dd71a1e429eafcf3a85f08e72be494884ca4bb18b5ae06541290a6d87ef18991",
     "starVLA/model/modules/vlm/__init__.py": "0fdb89619ee01dd236caecbfd511459bbb482811eb2366b7f592d3545faa9982",
-    "starVLA/training/train_starvla.py": "cff7cd19de9ac736e4fb52299c241a51eeec77384da82fa08bfec68ca00cfba4",
+    "starVLA/training/train_starvla.py": "932b3e7952d8d3a0df44b5ecfbf0274ca2ee07370456232526b5dde4669e004a",
     "deployment/model_server/policy_wrapper.py": "f297d841177b5c214fde9140f0b6b356f2eefb077dbd5d8dc10cbfc47c3c569e",
     "examples/simBenchmarks/VLN-CE/eval_files/qwenvl_vlm_server.py": "9804f5c6bcc865205b3348ffecadba2be90bb2511f16d02298f940f559255cca",
     "starVLA/model/framework/VLM4A/QwenOFT.py": "b65da4bf86b9d6c571c7a3217307042cc884d1c655f91a0268cccaf1f6033f32",

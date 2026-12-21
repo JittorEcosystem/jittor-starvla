@@ -378,7 +378,7 @@ class Protocols(unittest.TestCase):
         script = launcher.read_text(encoding="utf-8")
         self.assertIn("policy/starVLA/scripts/eval_hf_robodojo.sh", script)
         self.assertIn('exec bash "${entrypoint}" "$@"', script)
-        self.skipTest("RoboDojo delegates to external XPolicyLab. No simulator client in fcb0075.")
+        self.skipTest("RoboDojo delegates to external XPolicyLab. The external simulator client is not bundled.")
 
 
 if __name__ == "__main__":

@@ -13,10 +13,10 @@ class InventoryTests(unittest.TestCase):
     def test_offline_snapshot(self):
         with patch.object(inventory, "git", side_effect=AssertionError("unexpected Git call")):
             index = inventory.check()
-        self.assertEqual(index["counts"], dict(test_files=8, test_cases=45,
-                                              simulation_benchmarks=14, other_examples=12))
+        self.assertEqual(index["counts"], dict(test_files=12, test_cases=64,
+                                              simulation_benchmarks=16, other_examples=14))
         nodes = [node for item in index["entries"] for node in item.get("nodes", [])]
-        self.assertEqual(len(set(nodes)), 45)
+        self.assertEqual(len(set(nodes)), 64)
         self.assertIn("tests/test_model_tools.py::PreprocessImagesTest::"
                       "test_different_sample_resolutions_are_padded_before_stacking", nodes)
         self.assertIn("tests/test_simpler_env_evaluation_utils.py::"
@@ -60,5 +60,5 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(lock["commit"], inventory.COMMIT)
         self.assertEqual(lock["version"], "1.0.1")
         self.assertIn("LICENSE", lock["files"])
-        self.assertEqual(len(lock["files"]), 42)
+        self.assertEqual(len(lock["files"]), 50)
         self.assertTrue(all(len(item) == 64 for item in lock["files"].values()))

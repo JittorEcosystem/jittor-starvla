@@ -7,6 +7,9 @@
 - [测试与验证](testing.md)
 - [常用任务测速](benchmarks.md)
 - [官方教程与运行示例](upstream-guide.md)
+- [损失、数据和模型自测](self-tests.md)
+- [RoboScope Kit 策略](roboscope.md)
+- [OpenLambda 小模型测试](openlambda.md)
 - [开发与维护](development.md)
 - [按任务查看验证记录](validation.md)
 

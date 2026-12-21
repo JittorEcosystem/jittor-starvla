@@ -1,8 +1,8 @@
 # 固定上游测试 / Pinned upstream tests
 
-[starVLA/](starVLA/) 保存 StarVLA 1.0.1 在 [fcb00759](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a) 的 42 份原件，包括完整 `tests/`、[原许可证](starVLA/LICENSE)、根配置、依赖清单、评测协议、各示例的说明和测试引用的三个示例文件。[lock.json](lock.json) 记录每份原件的 SHA-256。[catalog.json](catalog.json) 静态列出 8 个文件中的 45 个测试、14 个仿真基准以及 12 个其他示例。目录条目初始状态均为未验证。
+[starVLA/](starVLA/) 保存 StarVLA 1.0.1 在 [db52b2ae](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) 的 50 份原件，包括完整 `tests/`、[原许可证](starVLA/LICENSE)、根配置、依赖清单、评测协议、各示例的说明和测试引用的三个示例文件。[lock.json](lock.json) 记录每份原件的 SHA-256。[catalog.json](catalog.json) 静态列出 12 个文件中的 64 个测试、16 个仿真基准以及 14 个其他示例。目录条目初始状态均为未验证。
 
-The 42 original files include every upstream test, the original license, root metadata, requirements, the evaluation protocol, representative example documentation and three example files referenced by the tests. The SHA-256 inventory covers the original Git blobs. The discovery index identifies 45 cases in eight files, 14 simulation benchmarks and 12 other examples. Discovery alone supplies no acceptance evidence.
+The 50 original files include every upstream test, the original license, root metadata, requirements, the evaluation protocol, representative example documentation and three example files referenced by the tests. The SHA-256 inventory covers the original Git blobs. The discovery index identifies 64 cases in twelve files, 16 simulation benchmarks and 14 other examples. Discovery alone supplies no acceptance evidence.
 
 ## 核验 / Verification
 

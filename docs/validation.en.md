@@ -6,14 +6,12 @@
 
 [Feature and accelerator support](support.en.md) · [Evidence rules](../support/README.en.md)
 
-[`jittor-starvla 2.0.0.dev1`](../compatibility.json) · [starVLA 1.0.1 `fcb00759f3b0`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a)
+[`jittor-starvla 2.0.0.dev2`](../compatibility.json) · [starVLA 1.0.1 `db52b2aeb2e2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733)
 
 - [Jittor `5825968f1e669d9dcedac25c77790b415d5fb1dd`](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd)
 - [jittor-compat `5825968f1e669d9dcedac25c77790b415d5fb1dd`](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd)
 
 Status covers execution of the listed upstream scenarios. Numerical parity, training convergence and simulation success need separate evidence. CPU is shown only for selected or recorded tasks.
-
-No reviewed device runs are registered for this version.
 
 <a id="unit-tests"></a>
 
@@ -21,9 +19,82 @@ No reviewed device runs are registered for this version.
 
 Upstream root tests/ only. Tests embedded in examples/ have separate scopes.
 
-[`tests`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/tests)
+[`tests`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/tests)
 
-CPU **Unverified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+Planned configuration, subject to device validation
+
+- StarVLA tests/ · CPU · fixture dtype
+- 64 pytest nodes
+- full suite, all phases, zero fallback
+
+CPU **Verified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
+- CPU [`official-cpu-db52b2a`](../support/results.json)
+  - AMD EPYC 7763 64-Core Processor · SHA-256 `90f7ecb945e3fbfa542e270db23e406532beacdc441c2d12ce8cdca46725047f`
+  - `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_defaults_flags_and_missing_ckpt`
+  - `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
+  - `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_load_and_act_match_eval_calvin_preprocessing`
+  - `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_bare_string_config_overrides_is_rejected`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_checkpoint_config_file_is_not_modified`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_duplicate_override_later_value_wins`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_list_config_overrides_is_valid_noop`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_string_config_overrides_is_rejected`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_tuple_config_overrides_is_valid_noop`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_false_override_resolves_to_bool_false_before_build_framework`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_from_pretrained_without_overrides_preserves_checkpoint_config`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_invalid_override_syntax_has_clear_error`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_override_has_precedence_over_checkpoint_yaml`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_repeatable_overrides_are_accepted`
+  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_unrelated_interpolation_is_not_resolved_when_override_applies`
+  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_empty_or_unset_use_canonical_forward_preserves_old_command`
+  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_invalid_use_canonical_forward_fails_before_server_command`
+  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_false_passes_exact_override`
+  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_true_passes_exact_override`
+  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_metadata_uses_resolved_config`
+  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_passes_config_overrides_to_from_pretrained`
+  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_rejects_bare_string_config_overrides`
+  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_cli_parses_repeated_config_override_values`
+  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_main_logs_override_keys_not_values`
+  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_get_action_matches_bridge_contract`
+  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_missing_state_key_is_reported_not_fatal`
+  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_modality_config_reports_contract`
+  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_ping_and_reset`
+  - `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
+  - `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_flags_validation_and_missing_ckpt`
+  - `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_load_and_act_parity_and_truncation`
+  - `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_ee6d_is_mapped_to_left_arm_slot`
+  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_group_loss_ignores_masked_channels`
+  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_configurable_dtype_and_image_size`
+  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_incomplete_action_chunks_are_never_sampled`
+  - `tests/test_model_tools.py::PreprocessImagesTest::test_different_sample_resolutions_are_padded_before_stacking`
+  - `tests/test_model_tools.py::PreprocessImagesTest::test_different_view_resolutions_are_padded_before_stacking`
+  - `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_forward_without_cache_position_mask_parameter`
+  - `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_tiny_action_expert_forward`
+  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_images_resized_to_224`
+  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_default_keeps_sincos_state`
+  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_false_omits_state_key`
+  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_unnorm_key_forwarded_in_request`
+  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
+  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
+  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_missing_ckpt_and_option_values_fail_without_invoking_roboscope`
+  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_load_and_act_match_xpolicylab_client`
+  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_rejects_bad_execute_horizon_and_state_size`
+  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
+  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
+  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_missing_ckpt_exits_nonzero_without_invoking_roboscope`
+  - `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_load_and_act_parity_truncation_and_no_double_remap`
+  - `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+  - `tests/test_simpler_env_evaluation_utils.py::test_build_and_write_evaluation_summary`
+  - `tests/test_simpler_env_evaluation_utils.py::test_build_evaluation_summary_rejects_server_seed_mismatch`
+  - `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_rejects_seeds_numpy_cannot_represent`
+  - `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_repeats_python_numpy_and_torch_streams`
+  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_cotrain_prepare_data_safe_without_process_group`
+  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_prepare_data_safe_without_process_group`
+  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvlm_prepare_data_safe_without_process_group`
+  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_trainer_utils_safe_without_process_group`
 
 <a id="libero"></a>
 
@@ -31,7 +102,13 @@ CPU **Unverified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** 
 
 Run the policy and simulator on the Spatial, Object, Goal and 10 suites. LIBERO-90 is separate.
 
-[`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO)
+[`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft_4in1 · CUDA · BF16 + FP32 head
+- 2 x RGB 224x224 + text -> 8x7
+- 4 x 10 x 50 episodes, seed 7, record all outcomes
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -41,7 +118,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Compare closed-loop performance on four perturbed suites and check the first image inputs.
 
-[`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO-plus)
+[`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft_4in1 · CUDA · BF16 + FP32 head
+- 2 x RGB + text -> 8x7
+- 4 suite JSON files and per-perturbation counts
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -51,7 +134,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Evaluate safety, distractors, extrapolation and long-horizon tasks by task, difficulty and episode.
 
-[`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLA-Arena)
+[`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft · CUDA · BF16 + FP32 head
+- RGB + text -> 8x7
+- record outcomes by task, difficulty and seed
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -61,7 +150,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Evaluate 50 manipulation tasks. Track image, instruction and noise by episode and action chunk.
 
-[`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/MetaWorld)
+[`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld)
+
+Planned configuration, subject to device validation
+
+- la_finetune · CUDA · checkpoint config
+- image + instruction + fixed policy noise
+- all MT50 tasks with seed and per-task counts
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -71,7 +166,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
-[`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
+[`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
+
+Planned configuration, subject to device validation
+
+- QwenPI / Qwen3.5-0.8B · CUDA · BF16 / FP32 optimizer
+- libero_goal, batch 1, two updates
+- finite loss, trainable gradients, two updates and checkpoint, frozen backbone
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -81,7 +182,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Check action denormalization, service responses and closed-loop tasks for each robot.
 
-[`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/SimplerEnv)
+[`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft · CUDA · BF16 + FP32 head
+- RGB + text -> 16x7
+- check oxe_bridge and oxe_rt1 separately, record per-task outcomes
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -91,7 +198,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Check tabletop tasks and scene settings, including any fixture or robot changes.
 
-[`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_tabletop)
+[`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft · CUDA · BF16 + FP32 head
+- RGB + instruction -> 16x29
+- check gr1 statistics, per-scene outcomes
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -101,7 +214,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Evaluate bimanual tasks with seen and unseen instructions separately.
 
-[`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robotwin)
+[`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
+
+Planned configuration, subject to device validation
+
+- qwen3_oft · CUDA · BF16 + FP32 head
+- multi-view RGB + instruction -> 16x14
+- check both arms and record seen/unseen splits
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -111,7 +230,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Run simulation by task template, instruction and policy configuration.
 
-[`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/DOMINO)
+[`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
+
+Planned configuration, subject to device validation
+
+- vlact_oft · CUDA · BF16 + FP32 head
+- RGB + instruction -> 32x14
+- template and action statistics, per-task outcomes
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -121,7 +246,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Execute instruction sequences and identify the data split and any debug settings.
 
-[`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/calvin)
+[`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
+
+Planned configuration, subject to device validation
+
+- gr00t_d_d_30000 · CUDA · checkpoint config
+- static and wrist RGB + instructions
+- record split and completed subgoals per sequence
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -131,7 +262,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Evaluate household tasks by checkpoint and scene split.
 
-[`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_365)
+[`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
+
+Planned configuration, subject to device validation
+
+- qwenpi_seen34_50k · CUDA · checkpoint config
+- RGB, state and instruction
+- report per scene and seen task split
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -141,7 +278,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Closed-loop evaluation requires OmniGibson and authorized scene assets.
 
-[`examples/simBenchmarks/Behavior`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Behavior)
+[`examples/simBenchmarks/Behavior`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior)
+
+Planned configuration, subject to device validation
+
+- qwendual_taskall · CUDA · checkpoint config
+- RGB + wrist imagery + R1Pro state
+- R1Pro action shape and licensed environment rollouts
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -151,7 +294,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Single-hand and bimanual simulation require access to PartNet-Mobility assets.
 
-[`examples/simBenchmarks/EvoDexBench`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/EvoDexBench)
+[`examples/simBenchmarks/EvoDexBench`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench)
+
+Planned configuration, subject to device validation
+
+- qwenoft-single / qwenoft-dual · CUDA · BF16 + FP32 head
+- observations -> 50x30 or 50x60
+- per-hand outcomes with licensed assets
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -161,7 +310,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment.
 
-[`examples/simBenchmarks/RoboDojo`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/RoboDojo)
+[`examples/simBenchmarks/RoboDojo`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo)
+
+Planned configuration, subject to device validation
+
+- oft · CUDA · BF16 + FP32 head
+- RGB + text -> 50x14
+- arx_x5 statistics and XPolicyLab rollouts
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -171,7 +326,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Navigation episodes require Matterport3D scenes. Decoding from fixed images only tests the model.
 
-[`examples/simBenchmarks/VLN-CE`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLN-CE)
+[`examples/simBenchmarks/VLN-CE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE)
+
+Planned configuration, subject to device validation
+
+- qwen3vl_navigation · CUDA · checkpoint config
+- images + navigation instructions
+- report R2R or RxR split and completed routes
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -181,7 +342,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Launch the model server and check observation and response formats with a matching client.
 
-[`deployment/readme-deployment.md`](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/deployment/readme-deployment.md)
+[`deployment/readme-deployment.md`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md)
+
+Planned configuration, subject to device validation
+
+- LIBERO OFT · CUDA · BF16
+- images and text over WebSocket
+- client receives finite 8x7 actions
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -191,7 +358,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Prepare handheld demonstrations and run pretraining.
 
-[`examples/human2robots/UMI4Pretraining`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/human2robots/UMI4Pretraining)
+[`examples/human2robots/UMI4Pretraining`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining)
+
+Planned configuration, subject to device validation
+
+- QwenOFT / UMI · CPU · FP32 for loss
+- mask [1,2,2] and synthetic UMI samples
+- masked 2.0, unmasked 51.0, empty mask rejected. Data checks alone give partial coverage
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -201,7 +374,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Train on a mix of vision-language and robot action data.
 
-[`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/training/train_starvla_cotrain.py)
+[`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -211,7 +384,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Exercise the training loop on vision-language data.
 
-[`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/training/train_starvlm.py)
+[`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -221,7 +394,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Train and validate a policy on navigation sequences.
 
-[`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/training/train_starvln.py)
+[`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -231,7 +404,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Run the local LIBERO examples for Gemma4 and MiniCPM.
 
-[`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/MiniCPM)
+[`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -241,7 +414,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Run the upstream discrete diffusion example.
 
-[`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/DiscreteDiffusion)
+[`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -251,7 +424,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Run the RobotManip data configuration for MiniCPM.
 
-[`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/MiniCPM-RobotManip)
+[`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -261,7 +434,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Co-train with a custom data configuration and evaluate on LIBERO.
 
-[`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/modelExtensions/NeuralVLA)
+[`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -271,7 +444,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Check Franka data conversion, training and the robot interface.
 
-[`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/Franka)
+[`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -281,7 +454,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Train a policy with the upstream Realman data configuration.
 
-[`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/Realman)
+[`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -291,7 +464,7 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Exercise the EgoVLA training and robot evaluation workflow.
 
-[`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/EgoVLA)
+[`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -301,7 +474,13 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Check Table30v2 data conversion and evaluation.
 
-[`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/RoboChallenge_table30v2)
+[`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
+
+Planned configuration, subject to device validation
+
+- Table30v2 / UR5 · CUDA · BF16
+- synthetic camera observations and robot state
+- 1 warmup + 3 measured runs, finite actions. Offline timing alone gives partial coverage
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
@@ -311,9 +490,41 @@ NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified
 
 Check teleoperation data collection, conversion, training and deployment.
 
-[`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/UnitreeG1_WholeBody)
+[`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)
 
 NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
+<a id="roboscope"></a>
+
+## RoboScope Kit policies
+
+LIBERO, CALVIN, RoboTwin and RoboDojo policies and launchers. Evaluate rollouts separately.
+
+[`examples/modelExtensions/RoboScope-Kit`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit)
+
+Planned configuration, subject to device validation
+
+- RoboScope Kit 0.12.1 · CPU / CUDA · BF16 for policy
+- four policy contracts + LIBERO 2x224x224 RGB
+- 19 upstream tests plus a real LIBERO policy response. No simulator credit
+
+CPU **Unverified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
+<a id="openlambda"></a>
+
+## OpenLambda small-model tests
+
+Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and simulators are separate.
+
+[`examples/modelExtensions/OpenLambda`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda)
+
+Planned configuration, subject to device validation
+
+- lambda0-vla 0.1.0 · CPU · fixture dtype
+- official tiny fixtures, no released weights
+- all 35 parametrized cases without skips or fallback
+
+CPU **Unverified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
 
 <a id="history"></a>
 

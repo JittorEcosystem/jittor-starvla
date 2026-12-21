@@ -7,6 +7,6 @@ recursive-include requirements *.txt
 recursive-include docs *.md
 recursive-include support *.json *.md
 recursive-include upstream *.md *.json *.py *.sh *.toml *.txt LICENSE
-recursive-include examples *.sh *.png
+recursive-include examples *.sh *.png *.md
 recursive-include tools *.py *.sh
 recursive-include tests *.py

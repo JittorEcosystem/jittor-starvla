@@ -74,7 +74,7 @@ def catalog(files):
         "simulation_benchmarks": sum(e["kind"] == "simulation_benchmark" for e in entries),
         "other_examples": sum(e["kind"] == "example" for e in entries),
     }
-    if counts != dict(test_files=8, test_cases=45, simulation_benchmarks=14, other_examples=12):
+    if counts != dict(test_files=12, test_cases=64, simulation_benchmarks=16, other_examples=14):
         raise ValueError(f"Unexpected coverage for StarVLA {VERSION}: {counts}")
     if len(set(nodes)) != len(nodes) or len({e["id"] for e in entries}) != len(entries):
         raise ValueError("Duplicate test nodes or example identifiers")

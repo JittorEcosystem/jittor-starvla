@@ -8,7 +8,9 @@
     "ascend"
   ],
   "cpu_cases": [
-    "unit-tests"
+    "unit-tests",
+    "roboscope",
+    "openlambda"
   ],
   "cases": {
     "unit-tests": {
@@ -18,6 +20,13 @@
       "scope": {
         "zh": "上游根目录 tests/，不含 examples/ 内的测试。",
         "en": "Upstream root tests/ only. Tests embedded in examples/ have separate scopes."
+      },
+      "profile": {
+        "model": "StarVLA tests/",
+        "input": "64 pytest nodes",
+        "precision": "fixture dtype",
+        "device": "CPU",
+        "acceptance": "full suite, all phases, zero fallback"
       }
     },
     "libero": {
@@ -27,6 +36,13 @@
       "scope": {
         "zh": "在 Spatial、Object、Goal、10 四套任务上运行策略与仿真器。LIBERO-90 另计。",
         "en": "Run the policy and simulator on the Spatial, Object, Goal and 10 suites. LIBERO-90 is separate."
+      },
+      "profile": {
+        "model": "qwen3_oft_4in1",
+        "input": "2 x RGB 224x224 + text -> 8x7",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "4 x 10 x 50 episodes, seed 7, record all outcomes"
       }
     },
     "libero-plus": {
@@ -36,6 +52,13 @@
       "scope": {
         "zh": "在四套扰动任务上比较闭环表现，记录首个图像输入是否一致。",
         "en": "Compare closed-loop performance on four perturbed suites and check the first image inputs."
+      },
+      "profile": {
+        "model": "qwen3_oft_4in1",
+        "input": "2 x RGB + text -> 8x7",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "4 suite JSON files and per-perturbation counts"
       }
     },
     "vla-arena": {
@@ -45,6 +68,13 @@
       "scope": {
         "zh": "按任务、难度和回合评测安全、干扰、外推与长程操作。",
         "en": "Evaluate safety, distractors, extrapolation and long-horizon tasks by task, difficulty and episode."
+      },
+      "profile": {
+        "model": "qwen3_oft",
+        "input": "RGB + text -> 8x7",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "record outcomes by task, difficulty and seed"
       }
     },
     "metaworld": {
@@ -54,6 +84,13 @@
       "scope": {
         "zh": "评测 50 个操作任务，按回合和动作块记录图像、语言与噪声。",
         "en": "Evaluate 50 manipulation tasks. Track image, instruction and noise by episode and action chunk."
+      },
+      "profile": {
+        "model": "la_finetune",
+        "input": "image + instruction + fixed policy noise",
+        "precision": "checkpoint config",
+        "device": "CUDA",
+        "acceptance": "all MT50 tasks with seed and per-task counts"
       }
     },
     "qwenpi-training": {
@@ -63,6 +100,13 @@
       "scope": {
         "zh": "用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。",
         "en": "Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule."
+      },
+      "profile": {
+        "model": "QwenPI / Qwen3.5-0.8B",
+        "input": "libero_goal, batch 1, two updates",
+        "precision": "BF16 / FP32 optimizer",
+        "device": "CUDA",
+        "acceptance": "finite loss, trainable gradients, two updates and checkpoint, frozen backbone"
       }
     },
     "simplerenv": {
@@ -72,6 +116,13 @@
       "scope": {
         "zh": "按机器人分别验证动作反归一化、服务响应与闭环任务。",
         "en": "Check action denormalization, service responses and closed-loop tasks for each robot."
+      },
+      "profile": {
+        "model": "qwen3_oft",
+        "input": "RGB + text -> 16x7",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "check oxe_bridge and oxe_rt1 separately, record per-task outcomes"
       }
     },
     "robocasa-tabletop": {
@@ -81,6 +132,13 @@
       "scope": {
         "zh": "验证桌面任务及场景配置，注明夹具和机器人差异。",
         "en": "Check tabletop tasks and scene settings, including any fixture or robot changes."
+      },
+      "profile": {
+        "model": "qwen3_oft",
+        "input": "RGB + instruction -> 16x29",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "check gr1 statistics, per-scene outcomes"
       }
     },
     "robotwin": {
@@ -90,6 +148,13 @@
       "scope": {
         "zh": "分别评估已见与未见指令下的双臂任务。",
         "en": "Evaluate bimanual tasks with seen and unseen instructions separately."
+      },
+      "profile": {
+        "model": "qwen3_oft",
+        "input": "multi-view RGB + instruction -> 16x14",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "check both arms and record seen/unseen splits"
       }
     },
     "domino": {
@@ -99,6 +164,13 @@
       "scope": {
         "zh": "按任务模板、指令与策略配置运行仿真。",
         "en": "Run simulation by task template, instruction and policy configuration."
+      },
+      "profile": {
+        "model": "vlact_oft",
+        "input": "RGB + instruction -> 32x14",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "template and action statistics, per-task outcomes"
       }
     },
     "calvin": {
@@ -108,6 +180,13 @@
       "scope": {
         "zh": "逐条运行指令序列，标明数据划分和调试配置。",
         "en": "Execute instruction sequences and identify the data split and any debug settings."
+      },
+      "profile": {
+        "model": "gr00t_d_d_30000",
+        "input": "static and wrist RGB + instructions",
+        "precision": "checkpoint config",
+        "device": "CUDA",
+        "acceptance": "record split and completed subgoals per sequence"
       }
     },
     "robocasa-365": {
@@ -117,6 +196,13 @@
       "scope": {
         "zh": "按策略权重和场景划分评测家庭任务。",
         "en": "Evaluate household tasks by checkpoint and scene split."
+      },
+      "profile": {
+        "model": "qwenpi_seen34_50k",
+        "input": "RGB, state and instruction",
+        "precision": "checkpoint config",
+        "device": "CUDA",
+        "acceptance": "report per scene and seen task split"
       }
     },
     "behavior": {
@@ -126,6 +212,13 @@
       "scope": {
         "zh": "完整闭环需要 OmniGibson 环境及获准使用的场景资产。",
         "en": "Closed-loop evaluation requires OmniGibson and authorized scene assets."
+      },
+      "profile": {
+        "model": "qwendual_taskall",
+        "input": "RGB + wrist imagery + R1Pro state",
+        "precision": "checkpoint config",
+        "device": "CUDA",
+        "acceptance": "R1Pro action shape and licensed environment rollouts"
       }
     },
     "evodexbench": {
@@ -135,6 +228,13 @@
       "scope": {
         "zh": "单手与双手仿真需要可用的 PartNet-Mobility 资产。",
         "en": "Single-hand and bimanual simulation require access to PartNet-Mobility assets."
+      },
+      "profile": {
+        "model": "qwenoft-single / qwenoft-dual",
+        "input": "observations -> 50x30 or 50x60",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "per-hand outcomes with licensed assets"
       }
     },
     "robodojo": {
@@ -144,6 +244,13 @@
       "scope": {
         "zh": "真实场景评测需要 Isaac Sim 和外部 XPolicyLab 部署。",
         "en": "Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment."
+      },
+      "profile": {
+        "model": "oft",
+        "input": "RGB + text -> 50x14",
+        "precision": "BF16 + FP32 head",
+        "device": "CUDA",
+        "acceptance": "arx_x5 statistics and XPolicyLab rollouts"
       }
     },
     "vln-ce": {
@@ -153,6 +260,13 @@
       "scope": {
         "zh": "导航回合需要 Matterport3D 场景，固定图像解码仅检查模型。",
         "en": "Navigation episodes require Matterport3D scenes. Decoding from fixed images only tests the model."
+      },
+      "profile": {
+        "model": "qwen3vl_navigation",
+        "input": "images + navigation instructions",
+        "precision": "checkpoint config",
+        "device": "CUDA",
+        "acceptance": "report R2R or RxR split and completed routes"
       }
     },
     "policy-serving": {
@@ -162,6 +276,13 @@
       "scope": {
         "zh": "启动模型服务并用配套客户端检查观测与响应格式。",
         "en": "Launch the model server and check observation and response formats with a matching client."
+      },
+      "profile": {
+        "model": "LIBERO OFT",
+        "input": "images and text over WebSocket",
+        "precision": "BF16",
+        "device": "CUDA",
+        "acceptance": "client receives finite 8x7 actions"
       }
     },
     "umi-pretraining": {
@@ -171,6 +292,13 @@
       "scope": {
         "zh": "从手持设备示范准备数据并进行预训练。",
         "en": "Prepare handheld demonstrations and run pretraining."
+      },
+      "profile": {
+        "model": "QwenOFT / UMI",
+        "input": "mask [1,2,2] and synthetic UMI samples",
+        "precision": "FP32 for loss",
+        "device": "CPU",
+        "acceptance": "masked 2.0, unmasked 51.0, empty mask rejected. Data checks alone give partial coverage"
       }
     },
     "cotrain": {
@@ -181,6 +309,13 @@
       "scope": {
         "zh": "混合视觉语言与机器人动作数据训练。",
         "en": "Train on a mix of vision-language and robot action data."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/modelExtensions/CoTrainVLM",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "vlm-training": {
@@ -190,6 +325,13 @@
       "scope": {
         "zh": "在视觉语言数据上验证训练流程。",
         "en": "Exercise the training loop on vision-language data."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "starVLA/training/train_starvlm.py",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "vln-training": {
@@ -199,6 +341,13 @@
       "scope": {
         "zh": "在导航序列上训练并验证策略。",
         "en": "Train and validate a policy on navigation sequences."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "starVLA/training/train_starvln.py",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "local-libero": {
@@ -209,6 +358,13 @@
       "scope": {
         "zh": "运行 Gemma4 与 MiniCPM 的本地 LIBERO 示例。",
         "en": "Run the local LIBERO examples for Gemma4 and MiniCPM."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/modelExtensions/Gemma4",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "discrete-diffusion": {
@@ -218,6 +374,13 @@
       "scope": {
         "zh": "运行上游离散扩散模型示例。",
         "en": "Run the upstream discrete diffusion example."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/modelExtensions/DiscreteDiffusion",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "robotmanip": {
@@ -227,6 +390,13 @@
       "scope": {
         "zh": "运行 MiniCPM 的 RobotManip 数据配置。",
         "en": "Run the RobotManip data configuration for MiniCPM."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/modelExtensions/MiniCPM-RobotManip",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "neural-vla": {
@@ -236,6 +406,13 @@
       "scope": {
         "zh": "使用自定义数据配置联合训练并在 LIBERO 评测。",
         "en": "Co-train with a custom data configuration and evaluate on LIBERO."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/modelExtensions/NeuralVLA",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "franka": {
@@ -245,6 +422,13 @@
       "scope": {
         "zh": "核对 Franka 数据转换、训练与实机接口。",
         "en": "Check Franka data conversion, training and the robot interface."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/realRobots/Franka",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "realman": {
@@ -254,6 +438,13 @@
       "scope": {
         "zh": "按上游 Realman 数据配置训练策略。",
         "en": "Train a policy with the upstream Realman data configuration."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/realRobots/Realman",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "egovla": {
@@ -263,6 +454,13 @@
       "scope": {
         "zh": "验证 EgoVLA 训练与实机评测链路。",
         "en": "Exercise the EgoVLA training and robot evaluation workflow."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/realRobots/EgoVLA",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
       }
     },
     "robochallenge": {
@@ -272,6 +470,13 @@
       "scope": {
         "zh": "验证 Table30v2 数据转换与评测。",
         "en": "Check Table30v2 data conversion and evaluation."
+      },
+      "profile": {
+        "model": "Table30v2 / UR5",
+        "input": "synthetic camera observations and robot state",
+        "precision": "BF16",
+        "device": "CUDA",
+        "acceptance": "1 warmup + 3 measured runs, finite actions. Offline timing alone gives partial coverage"
       }
     },
     "unitree-g1": {
@@ -281,6 +486,45 @@
       "scope": {
         "zh": "核对遥操作采集、数据转换、训练与部署。",
         "en": "Check teleoperation data collection, conversion, training and deployment."
+      },
+      "profile": {
+        "model": "upstream recipe",
+        "input": "examples/realRobots/UnitreeG1_WholeBody",
+        "precision": "upstream config",
+        "device": "pending",
+        "acceptance": "define and review the exact workload before claiming support"
+      }
+    },
+    "roboscope": {
+      "upstream": [
+        "examples/modelExtensions/RoboScope-Kit"
+      ],
+      "scope": {
+        "zh": "LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另测。",
+        "en": "LIBERO, CALVIN, RoboTwin and RoboDojo policies and launchers. Evaluate rollouts separately."
+      },
+      "profile": {
+        "model": "RoboScope Kit 0.12.1",
+        "input": "four policy contracts + LIBERO 2x224x224 RGB",
+        "precision": "BF16 for policy",
+        "device": "CPU / CUDA",
+        "acceptance": "19 upstream tests plus a real LIBERO policy response. No simulator credit"
+      }
+    },
+    "openlambda": {
+      "upstream": [
+        "examples/modelExtensions/OpenLambda"
+      ],
+      "scope": {
+        "zh": "仅本地 λ₀ 小模型、数据契约与检查点。仿真与完整发布权重另测。",
+        "en": "Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and simulators are separate."
+      },
+      "profile": {
+        "model": "lambda0-vla 0.1.0",
+        "input": "official tiny fixtures, no released weights",
+        "precision": "fixture dtype",
+        "device": "CPU",
+        "acceptance": "all 35 parametrized cases without skips or fallback"
       }
     }
   }

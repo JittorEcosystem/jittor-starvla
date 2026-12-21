@@ -6,7 +6,7 @@
 
 ## RoboChallenge Table30v2
 
-默认执行上游 [local_self_test.py](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/realRobots/RoboChallenge_table30v2/eval_files/local_self_test.py)。脚本仅生成模拟相机图像和零关节状态，不连接真实机器人，不启动网络服务。准备该任务的本地策略文件、训练配置和 `dataset_statistics.json`，确保配置引用的底座可离线加载。LIBERO 策略的动作维度不匹配。
+默认执行上游 [local_self_test.py](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2/eval_files/local_self_test.py)。脚本仅生成模拟相机图像和零关节状态，不连接真实机器人，不启动网络服务。准备该任务的本地策略文件、训练配置和 `dataset_statistics.json`，确保配置引用的底座可离线加载。LIBERO 策略的动作维度不匹配。
 
 ```bash
 ckpt="$PWD/models/RoboChallenge/checkpoints/steps_100_pytorch_model.pt"
@@ -55,6 +55,6 @@ python run.py aggregate LIBERO-plus --input runs/parallel --parallel --output ou
 python run.py aggregate SimplerEnv --input runs/bridge --output outputs/bridge.json
 ```
 
-- **LIBERO-plus** 在临时副本运行[官方汇总脚本](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO-plus/eval_files/aggregate_results.py)。普通输入目录包含 `libero_10.json`、`libero_goal.json`、`libero_object.json`、`libero_spatial.json`。[并行模式](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/aggregate_results.py)从 `logs/<suite>/*.json` 读取四套分片。两者都按成功数和总次数合计。
-- **SimplerEnv WidowX** 从 `checkpoints/` 或直接指定的目录读取 `steps_*_pytorch_model_infer_*-v0.log.runN`。每个文件须包含一个 `Average success`。在已安装 pandas、matplotlib 的环境下运行[官方脚本](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/auto_collect_results/plot_widowx_results.py)，先按步数和任务对多次运行取平均，再对有记录的任务等权平均。结果以 JSON 返回。
-- **SimplerEnv JSON** 也可以传[官方评测器](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/SimplerEnv/eval_files/start_simpler_env.py)的 `--results-file` 输出或单独存放这些 JSON 的目录。此路径按回合数加权，核对逐回合标记和总数。请只放同一策略和检查点的非重复记录，避免和日志混放。
+- **LIBERO-plus** 在临时副本运行[官方汇总脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus/eval_files/aggregate_results.py)。普通输入目录包含 `libero_10.json`、`libero_goal.json`、`libero_object.json`、`libero_spatial.json`。[并行模式](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus/eval_files/parallel_eval/aggregate_results.py)从 `logs/<suite>/*.json` 读取四套分片。两者都按成功数和总次数合计。
+- **SimplerEnv WidowX** 从 `checkpoints/` 或直接指定的目录读取 `steps_*_pytorch_model_infer_*-v0.log.runN`。每个文件须包含一个 `Average success`。在已安装 pandas、matplotlib 的环境下运行[官方脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv/eval_files/auto_eval_scripts/auto_collect_results/plot_widowx_results.py)，先按步数和任务对多次运行取平均，再对有记录的任务等权平均。结果以 JSON 返回。
+- **SimplerEnv JSON** 也可以传[官方评测器](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv/eval_files/start_simpler_env.py)的 `--results-file` 输出或单独存放这些 JSON 的目录。此路径按回合数加权，核对逐回合标记和总数。请只放同一策略和检查点的非重复记录，避免和日志混放。

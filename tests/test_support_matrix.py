@@ -66,7 +66,8 @@ class SupportMatrixTests(unittest.TestCase):
             engine="jittor",
             hardware="synthetic host",
             raw_sha256="b" * 64,
-            passed_nodes=["synthetic"],
+            passed_nodes=sorted(matrix.unit_nodes()),
+            adapter_sha256=matrix.adapter_digest(),
             setup_ok=True,
             teardown_ok=True,
             device_resident=True,
@@ -79,8 +80,12 @@ class SupportMatrixTests(unittest.TestCase):
             full_scope=True,
         )
         self.assertIn(("unit-tests", "cpu"), matrix.check_runs({"sample": sample}, cases, pins))
+        for invalid in (["synthetic"], sample["passed_nodes"][:-1], sample["passed_nodes"] * 2):
+            with self.assertRaises(ValueError):
+                matrix.check_runs({"sample": dict(sample, passed_nodes=invalid)}, cases, pins)
         changes = dict(
             pins={},
+            adapter_sha256="e" * 64,
             scope_sha256="0" * 64,
             device="unknown",
             hardware="",

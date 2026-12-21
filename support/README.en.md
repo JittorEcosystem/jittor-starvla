@@ -24,3 +24,9 @@ python -m unittest discover -s tests -p "test_support*.py"
 3. For `verified` and `partial`, record `jittor` as `engine`, the measured `hardware`, nonempty `passed_nodes` and the raw artifact digest `raw_sha256`. The flags `setup_ok`, `teardown_ok`, `device_resident` and `reviewed` must be true. Counters `failed`, `skipped`, `xfail`, `collection_errors` and `fallback_delta` must all be zero. Track failures as findings. Never drop failed nodes to claim complete coverage.
 4. Use `verified` with `full_scope: true` only for full coverage of the declared case. Use `partial` with `full_scope: false` for a subset, `blocked` for an external blocker, or `n/a` for an inapplicable device. These last three require bilingual `limitations` describing the gap or prerequisites.
 5. Regenerate and check all four pages. Review the sources, cases, device and outcome. The tool checks consistency of summaries. Human review of raw evidence remains necessary. An official run does not establish numerical, gradient or training parity. Compare separately against native PyTorch on the same device.
+
+## Suite and evidence review
+
+Use the [case template](case.template.json) for model, input, precision, hardware and acceptance criteria. The [suite manifest](upstream-suites.json) selects pinned upstream tests. Run `--suite all` for the full selection or `--suite model-tools` for model tools. The runner isolates launcher variables such as `CKPT` from the upstream missing-argument tests.
+
+`python tools/review_evidence.py REPORT.json --hardware "CPU model"` checks the observed hardware, adapter digest, Jittor tensor probe, shim origin, fallback counters and all three pytest phases. It only prints an unreviewed candidate. Inspect both original reports before setting `reviewed` to `true` and updating [results.json](results.json). Retest after changing the implementation, revision or scope.

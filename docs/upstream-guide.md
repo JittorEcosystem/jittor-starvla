@@ -2,7 +2,7 @@
 
 [中文](upstream-guide.md) · [English](upstream-guide.en.md) · [文档目录](index.md) · [安装](quickstart.md) · [测试](testing.md) · [支持范围](support.md) · [验证记录](validation.md)
 
-本页使用 [StarVLA 1.0.1](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/README.md) 的固定提交 `fcb00759`。以下命令在 Linux 仓库根目录执行，使用 Bash 和 Python 3.10。推理和训练需要支持 BF16 的 NVIDIA GPU。
+本页使用 [StarVLA 1.0.1](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/README.md) 的固定提交 `db52b2ae`。以下命令在 Linux 仓库根目录执行，使用 Bash 和 Python 3.10。推理和训练需要支持 BF16 的 NVIDIA GPU。
 
 ## 1. 准备源码和环境
 
@@ -15,7 +15,7 @@ bash tools/setup_env.sh jittor
 python run.py tests --backend jittor
 ```
 
-最后一条运行 45 项上游 CPU 测试。只想看仓库内容可直接运行 `python tools/upstream_inventory.py`。需要原生 PyTorch 时单独执行 `bash tools/setup_env.sh pytorch`，再将模型命令的 `--backend` 换为 `pytorch`。`run.py` 会优先使用对应的本地虚拟环境。
+最后一条运行 64 项上游 CPU 测试。只想看仓库内容可直接运行 `python tools/upstream_inventory.py`。需要原生 PyTorch 时单独执行 `bash tools/setup_env.sh pytorch`，再将模型命令的 `--backend` 换为 `pytorch`。`run.py` 会优先使用对应的本地虚拟环境。
 
 ## 2. 用两张图片预测动作
 
@@ -43,20 +43,20 @@ python run.py sim LIBERO --check
 
 | 基准与官方说明 | `weights --variant` | 任务与额外要求 |
 |---|---|---|
-| [LIBERO](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/README.md) | `qwen3_oft_4in1` | 四套标准任务，以下提供单回合命令 |
-| [LIBERO-plus](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO-plus/README.md) | `qwen3_oft_4in1` | 鲁棒性评测，默认可复用 LIBERO 策略 |
-| [VLA-Arena](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLA-Arena/README.md) | `qwen3_oft` | 场景泛化，需独立策略和统计文件 |
-| [MetaWorld](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/MetaWorld/README.md) | `la_finetune` | MT50，服务端使用 `--mt50-vlm` 与 Qwen2.5-VL-3B |
-| [SimplerEnv](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/SimplerEnv/README.md) | `qwen3_oft` | 实物场景仿真，请求选 `oxe_bridge` 或 `oxe_rt1` |
-| [Robocasa_tabletop](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_tabletop/README.md) | `qwen3_oft` | 桌面操作，需 RoboCasa 物体与场景 |
-| [Robotwin](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robotwin/README.md) | `qwen3_oft` | 双臂任务，由外部 RoboTwin 评测器执行 |
-| [DOMINO](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/DOMINO/README.md) | `vlact_oft` | 动态物体，需 Action 词表底座和外部评测器 |
-| [calvin](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/calvin/README.md) | `gr00t_d_d_30000` | D 场景的连续语言指令 |
-| [Robocasa_365](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Robocasa_365/README.md) | `qwenpi_seen34_50k` | 厨房任务，示例选第三方 seen-34 的 50k 检查点 |
-| [Behavior](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/Behavior/README.md) | `qwendual_taskall` | 服务端另传 `--dino` 源码目录，客户端需 OmniGibson 及授权资产 |
-| [VLN-CE](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/VLN-CE/README.md) | `qwen3vl_navigation` | 传完整模型目录，另需外部导航评测器与 Matterport3D |
-| [RoboDojo](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/RoboDojo/README.md) | `oft` | 完整流程依赖外部 XPolicyLab 与 Isaac Sim |
-| [EvoDexBench](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/EvoDexBench/README.md) | `qwenoft-single` | 灵巧手，双手用 `qwenoft-dual`，外部评测依赖 PartNet-Mobility |
+| [LIBERO](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/README.md) | `qwen3_oft_4in1` | 四套标准任务，以下提供单回合命令 |
+| [LIBERO-plus](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus/README.md) | `qwen3_oft_4in1` | 鲁棒性评测，默认可复用 LIBERO 策略 |
+| [VLA-Arena](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena/README.md) | `qwen3_oft` | 场景泛化，需独立策略和统计文件 |
+| [MetaWorld](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld/README.md) | `la_finetune` | MT50，服务端使用 `--mt50-vlm` 与 Qwen2.5-VL-3B |
+| [SimplerEnv](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv/README.md) | `qwen3_oft` | 实物场景仿真，请求选 `oxe_bridge` 或 `oxe_rt1` |
+| [Robocasa_tabletop](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop/README.md) | `qwen3_oft` | 桌面操作，需 RoboCasa 物体与场景 |
+| [Robotwin](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin/README.md) | `qwen3_oft` | 双臂任务，由外部 RoboTwin 评测器执行 |
+| [DOMINO](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO/README.md) | `vlact_oft` | 动态物体，需 Action 词表底座和外部评测器 |
+| [calvin](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin/README.md) | `gr00t_d_d_30000` | D 场景的连续语言指令 |
+| [Robocasa_365](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365/README.md) | `qwenpi_seen34_50k` | 厨房任务，示例选第三方 seen-34 的 50k 检查点 |
+| [Behavior](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior/README.md) | `qwendual_taskall` | 服务端另传 `--dino` 源码目录，客户端需 OmniGibson 及授权资产 |
+| [VLN-CE](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE/README.md) | `qwen3vl_navigation` | 传完整模型目录，另需外部导航评测器与 Matterport3D |
+| [RoboDojo](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo/README.md) | `oft` | 完整流程依赖外部 XPolicyLab 与 Isaac Sim |
+| [EvoDexBench](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench/README.md) | `qwenoft-single` | 灵巧手，双手用 `qwenoft-dual`，外部评测依赖 PartNet-Mobility |
 
 ### LIBERO Goal 单回合示例
 
@@ -69,7 +69,7 @@ python run.py sim LIBERO --role server --backend jittor \
   --port 10093 --use_bf16
 ```
 
-在同机终端二进入仓库根目录，激活按照 [LIBERO 教程](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/README.md) 准备的仿真环境。若自定义了 `STARVLA_DIR`，两个终端需设置相同路径。
+在同机终端二进入仓库根目录，激活按照 [LIBERO 教程](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/README.md) 准备的仿真环境。若自定义了 `STARVLA_DIR`，两个终端需设置相同路径。
 
 ```bash
 python run.py sim LIBERO --role client -- \
@@ -78,7 +78,7 @@ python run.py sim LIBERO --role client -- \
   --args.video-out-path "$PWD/outputs/libero"
 ```
 
-评测全部 2,000 回合时，去掉 `--args.max-tasks 1`，将每任务回合数设为 50，分别运行 `libero_goal`、`libero_spatial`、`libero_object`、`libero_10` 四套。其他基准须按各自的[评测协议](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/eval_protocol.md)和相机、状态、动作归一化配置启动。
+评测全部 2,000 回合时，去掉 `--args.max-tasks 1`，将每任务回合数设为 50，分别运行 `libero_goal`、`libero_spatial`、`libero_object`、`libero_10` 四套。其他基准须按各自的[评测协议](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/eval_protocol.md)和相机、状态、动作归一化配置启动。
 
 ## 4. QwenPI 动作头训练
 
@@ -111,6 +111,6 @@ python run.py train --backend "$backend" --model "$model" --dataset-root "$data"
   --save-interval 10000 --output "$PWD/runs/$backend-80000steps" --dry-run
 ```
 
-两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。两步用于检查前向、反向、更新和最终保存。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
+两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。两步用于检查前向、反向、更新和最终保存。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
 
-[上游训练配置](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [训练器](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/training/train_starvla.py) · [全部示例目录](../upstream/catalog.json)
+[上游训练配置](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [训练器](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [全部示例目录](../upstream/catalog.json)

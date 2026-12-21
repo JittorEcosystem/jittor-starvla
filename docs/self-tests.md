@@ -2,7 +2,7 @@
 
 [English](self-tests.en.md) · [安装](quickstart.md) · [运行示例](upstream-guide.md) · [测试说明](testing.md)
 
-`python run.py tests` 运行上游 `tests/`。`selftest` 则每次运行[固定提交](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a)中一个独立脚本，直接执行其 `__main__`。下列命令在 Linux 仓库根目录执行，使用推理环境。每次启动一个新进程。两个后端可单独安装和运行。
+`python run.py tests` 运行上游 `tests/`。`selftest` 则每次运行[固定提交](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733)中一个独立脚本，直接执行其 `__main__`。下列命令在 Linux 仓库根目录执行，使用推理环境。每次启动一个新进程。两个后端可单独安装和运行。
 
 ```bash
 python tools/checkout.py
@@ -12,6 +12,16 @@ python run.py selftest --list
 ```
 
 已有对应提交的干净 Git 工作区时可传 `--source /path/to/starVLA`，或设置 `STARVLA_DIR`。`--dry-run` 只打印计划，跳过源码、资产与运行时检查。实际运行会关闭上游调试器等待和 Hugging Face 联网加载。为保留原始断言，请勿使用 Python `-O`。
+
+## 独立检查 UMI 数据获取工具
+
+在 Windows 或 Linux 上，准备好固定的 StarVLA 源码后即可用 Python 标准库运行。无需选择模型后端。
+
+```bash
+python -B -S tools/run_umi_pipeline_tests.py
+```
+
+可用 `--source /path/to/starVLA` 指向已有工作区。此命令独立运行[上游的 8 个用例](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining/tools/tests/test_umi_pipeline.py)，覆盖数据清单、递归路径、文件大小、下载命令参数、完成标记和断点文件恢复。测试使用临时文件并模拟下载命令，不下载数据。仅在 Windows 上，启动器让 `matches_exist` 使用正斜杠格式的相对路径，保证其能匹配 `task_001/**`。退出后恢复原函数，保留上游源码和断言。结果单独计数，不并入上游根目录的测试。
 
 ## CPU 自测
 
@@ -25,7 +35,7 @@ for backend in pytorch jittor; do
 done
 ```
 
-| 用例 | [UMI 上游入口](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/examples/human2robots/UMI4Pretraining/train_files) | 通过条件 |
+| 用例 | [UMI 上游入口](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining/train_files) | 通过条件 |
 |---|---|---|
 | `masked-l1` | `test_masked_l1.py` | 有掩码时 L1 为 2，无掩码时为 51。空掩码应抛异常。 |
 | `umi-registry` | `test_registry.py` | 发现 24 个 UMI 数据组合及 13 种机器人配置。 |
@@ -42,7 +52,7 @@ python run.py selftest --backend jittor --case lerobot \
 
 `--dataset-root` 指向 `libero_goal_no_noops_1.0.0_lerobot/` 的父目录。每份数据需有 `meta/`、`data/` 和 `videos/`。默认只读 Goal，`--data-mix libero_all` 还要求 Object、Spatial 和 10。使用可信的本地数据。Jittor 选择 PyAV，PyTorch 选择 torchvision 的 AV 接口。
 
-[上游 LeRobot 脚本](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/dataloader/lerobot_datasets.py#L119) 使用每批 2 个样本和 1 个工作进程，循环最多计入 4 批，可能预取更多。要求读到至少 1 批且统计文件非空。启动器复制元数据并排除 pickle 缓存，通过临时目录中的符号链接读取原始数据和视频。索引及统计缓存只在副本中重建，统计可能扫描多个数据文件。输出目录保留 `results/debug/dataset_statistics.json`，临时数据目录退出后移除。保存的 YAML 记录运行时路径，重跑时仍传原始数据根目录。
+[上游 LeRobot 脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/dataloader/lerobot_datasets.py#L119) 使用每批 2 个样本和 1 个工作进程，循环最多计入 4 批，可能预取更多。要求读到至少 1 批且统计文件非空。启动器复制元数据并排除 pickle 缓存，通过临时目录中的符号链接读取原始数据和视频。索引及统计缓存只在副本中重建，统计可能扫描多个数据文件。输出目录保留 `results/debug/dataset_statistics.json`，临时数据目录退出后移除。保存的 YAML 记录运行时路径，重跑时仍传原始数据根目录。
 
 ## CUDA 模型自测
 
@@ -56,7 +66,7 @@ python run.py selftest --backend jittor --case qwen-oft --vlm "$vlm"
 python run.py selftest --backend jittor --case qwen-gr00t --vlm "$vlm"
 ```
 
-[QwenOFT](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/model/framework/VLM4A/QwenOFT.py#L353) 和 [QwenGR00T](https://github.com/starVLA/starVLA/blob/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a/starVLA/model/framework/VLM4A/QwenGR00T.py#L281) 均用随机图像及动作标签做双样本前向和单样本动作预测。QwenOFT 还会去掉状态再跑一次。自测关闭梯度记录，无反向传播或参数更新。动作头在构造模型时初始化，无需 LIBERO 策略权重。执行成功要求损失和归一化动作均有限，动作形状为 `[1, action_horizon, action_dim]`，默认 `[1, 8, 7]`。随机样本和初始权重会影响结果，切换 `--backend pytorch` 分别通过也无法证明两端数值对齐。
+[QwenOFT](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/framework/VLM4A/QwenOFT.py#L353) 和 [QwenGR00T](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/framework/VLM4A/QwenGR00T.py#L281) 均用随机图像及动作标签做双样本前向和单样本动作预测。QwenOFT 还会去掉状态再跑一次。自测关闭梯度记录，无反向传播或参数更新。动作头在构造模型时初始化，无需 LIBERO 策略权重。执行成功要求损失和归一化动作均有限，动作形状为 `[1, action_horizon, action_dim]`，默认 `[1, 8, 7]`。随机样本和初始权重会影响结果，切换 `--backend pytorch` 分别通过也无法证明两端数值对齐。
 
 模型和 LeRobot 默认读 `examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml`，支持 `--config` 指定兼容的本地配置。启动器在输出目录写入应用覆盖项的副本。模型选择指定架构、本地底座和 SDPA。Jittor 复用项目的静态图像处理器、位置索引和视觉语言主干适配。
 

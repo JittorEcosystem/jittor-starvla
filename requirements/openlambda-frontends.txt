@@ -1,0 +1,3 @@
+# Install with --no-deps. The Jittor shim supplies the torch APIs.
+accelerate==1.14.0
+lambda0-vla @ https://codeload.github.com/LambdaHumanoid/openlambda/zip/7f7646937bd27245d56b9bc9be6b6cac6653ba1e

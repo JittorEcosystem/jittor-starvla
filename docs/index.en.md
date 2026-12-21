@@ -7,6 +7,9 @@
 - [Testing and acceptance](testing.en.md)
 - [Benchmarking](benchmarks.en.md)
 - [Upstream guide and examples](upstream-guide.en.md)
+- [Loss, data and model self-tests](self-tests.en.md)
+- [RoboScope Kit policies](roboscope.en.md)
+- [OpenLambda tests](openlambda.en.md)
 - [Development](development.en.md)
 - [Validation by task](validation.en.md)
 

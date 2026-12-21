@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package": "jittor-starvla",
   "module": "jittor_starvla",
-  "version": "2.0.0.dev1",
+  "version": "2.0.0.dev2",
   "entry_point": "jittor_starvla",
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
@@ -17,7 +17,7 @@
     "admitted_versions": [
       "1.0.1"
     ],
-    "source_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+    "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
     "source_ref": "starVLA_dev",
     "installation": "Pinned source checkout. The package version alone cannot distinguish the development revision from tag starVLA-v1.6."
   },

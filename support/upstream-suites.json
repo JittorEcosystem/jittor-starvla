@@ -1,14 +1,18 @@
 {
   "schema_version": 1,
-  "upstream_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+  "upstream_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
   "suites": {
     "all": [
+      "tests/test_calvin_roboscope_policy.py",
       "tests/test_config_overrides.py",
       "tests/test_gr00t_zmq_compat_server.py",
+      "tests/test_libero_roboscope_policy.py",
       "tests/test_minicpm_robotmanip.py",
       "tests/test_model_tools.py",
       "tests/test_openpi_gemma_transformers_compat.py",
       "tests/test_robocasa_tabletop_interface.py",
+      "tests/test_robodojo_roboscope_policy.py",
+      "tests/test_robotwin_roboscope_policy.py",
       "tests/test_simpler_env_evaluation_utils.py",
       "tests/test_single_process_dist_safety.py"
     ],
@@ -19,6 +23,22 @@
       "tests/test_gr00t_zmq_compat_server.py",
       "tests/test_robocasa_tabletop_interface.py",
       "tests/test_simpler_env_evaluation_utils.py"
+    ],
+    "baseline": [
+      "tests/test_config_overrides.py",
+      "tests/test_gr00t_zmq_compat_server.py",
+      "tests/test_minicpm_robotmanip.py",
+      "tests/test_model_tools.py",
+      "tests/test_openpi_gemma_transformers_compat.py",
+      "tests/test_robocasa_tabletop_interface.py",
+      "tests/test_simpler_env_evaluation_utils.py",
+      "tests/test_single_process_dist_safety.py"
+    ],
+    "roboscope": [
+      "tests/test_calvin_roboscope_policy.py",
+      "tests/test_libero_roboscope_policy.py",
+      "tests/test_robodojo_roboscope_policy.py",
+      "tests/test_robotwin_roboscope_policy.py"
     ]
   }
 }

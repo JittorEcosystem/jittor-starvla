@@ -58,6 +58,19 @@ def case_hash(case):
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
+def unit_nodes():
+    index = read(ROOT / "upstream/catalog.json")
+    return {node for item in index["entries"] for node in item.get("nodes", [])}
+
+
+def adapter_digest():
+    if __package__:
+        from .run_upstream_tests import adapter_hash
+    else:
+        from run_upstream_tests import adapter_hash
+    return adapter_hash()
+
+
 def check_runs(runs, cases, current):
     """Only explicit reviewed L1 runs may affect status. History has no input here."""
     by_device = {}
@@ -83,6 +96,19 @@ def check_runs(runs, cases, current):
                 isinstance(nodes, list) and nodes and all(isinstance(n, str) and n.strip() for n in nodes),
                 f"missing official nodes: {run_id}",
             )
+            require(run["adapter_sha256"] == adapter_digest(), f"adapter changed: {run_id}")
+            require(len(set(nodes)) == len(nodes), f"duplicate nodes: {run_id}")
+            if key[0] == "unit-tests":
+                expected = unit_nodes()
+                require(set(nodes) <= expected, f"unknown test nodes: {run_id}")
+                require((set(nodes) == expected) == (status == "verified"), f"test coverage mismatch: {run_id}")
+            else:
+                require(cases[key[0]]["profile"]["device"] != "pending", f"missing device plan: {run_id}")
+                for node in nodes:
+                    file = node.split("::", 1)[0]
+                    require(".." not in PurePosixPath(file).parts and any(
+                        file == src or file.startswith(src + "/") for src in cases[key[0]]["upstream"]
+                    ), f"unrelated upstream target: {node}")
             for field in ("setup_ok", "teardown_ok", "device_resident", "reviewed"):
                 require(run[field] is True, f"{field} required: {run_id}")
             for field in ("failed", "skipped", "xfail", "collection_errors", "fallback_delta"):
@@ -113,6 +139,9 @@ def load_data(root):
             f"invalid task or translation: {task}",
         )
         require(isinstance(case["upstream"], list) and case["upstream"], f"missing upstream: {task}")
+        for field in ("model", "input", "precision", "device", "acceptance"):
+            require(isinstance(case["profile"].get(field), str) and case["profile"][field].strip(),
+                    f"missing profile field {field}: {task}")
         for path in case["upstream"]:
             require(
                 re.fullmatch(r"(tests|(?:examples|deployment|starVLA)/[A-Za-z0-9_./+-]+)", path)
@@ -243,6 +272,11 @@ def render(data, lang):
                 "",
             ]
         )
+        profile = case["profile"]
+        if profile["device"] != "pending":
+            details.extend([tr("计划配置（尚需按设备验收）", "Planned configuration, subject to device validation"),
+                            "", f"- {profile['model']} · {profile['device']} · {profile['precision']}",
+                            f"- {profile['input']}", f"- {profile['acceptance']}", ""])
         devices = [d for d in DEVICES if d != "cpu" or task in scope["cpu_cases"] or (task, d) in runs]
         details.extend([" · ".join(f"{DEVICES[d]} **{status(task, d)}**" for d in devices), ""])
         for d in devices:

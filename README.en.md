@@ -8,11 +8,11 @@ Run a pinned **StarVLA** revision with **Jittor + jittor.compat**. Select Jittor
 
 | Component | Paired version |
 |---|---|
-| StarVLA | 1.0.1 at [fcb0075](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a) |
+| StarVLA | 1.0.1 at [db52b2a](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) |
 | Jittor / jittor-compat | 2.0.2 at [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
-| This adapter | 2.0.0.dev1 (development) |
+| This adapter | 2.0.0.dev2 (development) |
 
-Both backends previously passed **45 official CPU tests**. Earlier work included simulation and short training runs on RTX 4090. This release requires fresh validation for each task. See [feature and device support](docs/support.en.md) and [historical experiments](docs/validation.en.md#history) for coverage across the 14 simulation benchmarks.
+Jittor and native PyTorch each passed **64 upstream CPU tests** on Linux, including 19 RoboScope cases. See [RoboScope Kit](docs/roboscope.en.md) and [OpenLambda](docs/openlambda.en.md) for the new entry points. Of 16 upstream simulation benchmarks, `sim` exposes 14. HUMANO and SIMPLE are pending. See [support](docs/support.en.md) and [validation](docs/validation.en.md) for measured coverage.
 
 ## Getting started
 

@@ -8,11 +8,11 @@
 
 | 组件 | 配套版本 |
 |---|---|
-| StarVLA | 1.0.1，固定在 [fcb0075](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a) |
+| StarVLA | 1.0.1，固定在 [db52b2a](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) |
 | Jittor / jittor-compat | 2.0.2，固定在 [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
-| 本 adapter | 2.0.0.dev1（开发版） |
+| 本 adapter | 2.0.0.dev2（开发版） |
 
-历史基线中，两个后端各通过 **45 项官方 CPU 测试**。此前还在 RTX 4090 上进行了仿真评测和短程训练。新包按任务重新验收，14 个仿真基准的入口与实际验证范围见[功能与芯片支持](docs/support.md)和[历史实验](docs/validation.md#history)。
+当前版本在 Linux 上用 Jittor 和原生 PyTorch 分别通过 **64 项上游 CPU 测试**，含 19 项 RoboScope 用例。已接入 [RoboScope Kit](docs/roboscope.md) 和 [OpenLambda](docs/openlambda.md) 入口。上游收录 16 个仿真基准，`sim` 提供其中 14 个基准的入口。HUMANO 和 SIMPLE 尚未接入。实测边界见[功能与芯片支持](docs/support.md)和[验证记录](docs/validation.md)。
 
 ## 开始使用
 

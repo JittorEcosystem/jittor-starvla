@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jittor-starvla"
-version = "2.0.0.dev1"
+version = "2.0.0.dev2"
 description = "Version-pinned StarVLA integration for Jittor and jittor-compat"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # The repository tools use a full checkout for the upstream scripts and YAML files.
-upstream = ["starVLA @ https://codeload.github.com/starVLA/starVLA/tar.gz/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a"]
+upstream = ["starVLA @ https://codeload.github.com/starVLA/starVLA/tar.gz/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733"]
 test = ["pytest>=9,<10", "numpy>=1.26,<2", "pillow>=10,<12", "build>=1,<2", "tomli>=2; python_version < '3.11'"]
 
 [project.urls]

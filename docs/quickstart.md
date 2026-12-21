@@ -18,7 +18,7 @@ bash tools/setup_env.sh jittor --dry-run
 | 变量 | 默认值 | 用途 |
 |---|---|---|
 | `STARVLA_PYTHON` | `python3.10` | 创建环境的解释器 |
-| `STARVLA_DIR` | `.sources/starVLA` | [StarVLA 固定提交](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a) 的干净 Git 工作区 |
+| `STARVLA_DIR` | `.sources/starVLA` | [StarVLA 固定提交](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) 的干净 Git 工作区 |
 | `JITTOR_SOURCE` | 当前后端虚拟环境的 `src/jittor` | [Jittor 5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) 工作区，包含 `compat/` |
 
 未设置路径时，安装脚本会按[版本清单](../compatibility.json)拉取源码。指定已有源码时请使用绝对路径。启动器需要完整源码，以便找到上游脚本和配置。`upstream/starVLA/` 仅保存核验所需的原件。

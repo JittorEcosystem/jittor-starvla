@@ -27,7 +27,7 @@ Inventory and path checks establish source availability only. Some benchmarks ne
 
 ## 2. Run upstream tests
 
-Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 45 CPU tests from eight files.
+Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 64 CPU tests from twelve files.
 
 ```bash
 python run.py tests --backend pytorch
@@ -37,6 +37,12 @@ python run.py tests --backend jittor
 Each invocation creates a separate JSON record in `.runtime/upstream-tests/`. Use `--report` for an explicit new file. Inspect `source_verified`, `backend`, `probe_type`, `passed` and `full_suite_passed`. Acceptance requires successful setup, execution and teardown of the full expected set. Use `-k` to select a subset.
 
 Passing upstream assertions establishes their stated behavior. Numerical comparisons require identical inputs and weights. Closed-loop success also depends on subsequent observations. See [validation](validation.en.md) for the distinction. Remove local paths and review evidence before [updating support](../support/README.en.md).
+
+### Additional upstream entry points
+
+Run [loss, data and model self-tests](self-tests.en.md) independently. UMI acquisition checks require no model. See [benchmarks](benchmarks.en.md) for two aggregation formats and [evidence review](../support/README.en.md) for suite selection and report checks.
+
+`python run.py tests --backend jittor --suite roboscope` selects the 19 new tests and `--suite baseline` selects the original 45. Together they form the 64-test root suite. The 35 [OpenLambda](openlambda.en.md) cases use a separate environment. [RoboScope](roboscope.en.md) policy inference requires the SDK and weights.
 
 ## 3. Check release archives
 

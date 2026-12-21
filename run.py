@@ -8,6 +8,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 COMMANDS = {
+    "roboscope": ("run_roboscope.py", "Serve RoboScope Kit policies or run one LIBERO observation"),
+    "openlambda": ("run_openlambda.py", "Run the official Lambda0 checks or a local checkpoint"),
     "selftest": ("run_self_tests.py", "Exercise upstream model, loss and data paths"),
     "benchmark": ("benchmark.py", "Measure resident prediction latency on local inputs"),
     "aggregate": ("aggregate_results.py", "Summarize LIBERO-plus or SimplerEnv outputs"),
@@ -32,6 +34,8 @@ def model_environment(command, args):
     if not backend:
         return
     profile = backend + ("-train" if command == "train" else "")
+    if command == "openlambda":
+        profile += "-openlambda"
     venv = ROOT / (".venv-" + profile)
     if not (venv / "pyvenv.cfg").is_file() or Path(sys.prefix).resolve() == venv.resolve():
         return

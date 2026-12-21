@@ -1,0 +1,31 @@
+{
+  "id": "replace-me",
+  "title": {
+    "zh": "填写任务名称",
+    "en": "Task name"
+  },
+  "upstream": [
+    "examples/group/workload"
+  ],
+  "scope": {
+    "zh": "说明执行边界",
+    "en": "Describe workload boundaries"
+  },
+  "profile": {
+    "model": "name and revision",
+    "input": "input shape, task split and seed",
+    "precision": "dtype",
+    "device": "pending",
+    "acceptance": "required nodes, metrics, and tolerances"
+  },
+  "status": "unverified",
+  "evidence": {
+    "source_commit": null,
+    "adapter_sha256": null,
+    "framework_commit": null,
+    "hardware": null,
+    "passed_nodes": [],
+    "fallback_delta": null,
+    "raw_sha256": null
+  }
+}

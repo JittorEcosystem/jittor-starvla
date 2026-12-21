@@ -60,7 +60,11 @@ def prepare(source):
         OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2",
         STARVLA_DIR=str(source), PYTHONDONTWRITEBYTECODE="1",
     )
-    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+    # The upstream launcher suite checks its own defaults and missing-CKPT errors.
+    # Do not let a surrounding evaluation shell choose weights for those tests.
+    for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "CKPT", "ROBOSCOPE_BIN", "STARVLA_PYTHON",
+                "TASK_SUITE_NAME", "NUM_TRIALS_PER_TASK", "CALVIN_SUITE", "NUM_SEQUENCES",
+                "AUTOTUNE", "CONFIG_OVERRIDE", "USE_CANONICAL_FORWARD"):
         os.environ.pop(key, None)
     sys.dont_write_bytecode = True
     os.chdir(source)
@@ -133,6 +137,8 @@ def activate(backend, source, record):
     record["torch_file"] = str(getattr(torch, "__file__", ""))
     record["torch_version"] = str(getattr(torch, "__version__", ""))
     record["probe_type"] = verify_backend(backend, torch, jt)
+    record["native_tensor_verified"] = jt is None
+    record["jittor_var_verified"] = jt is not None and isinstance(torch.tensor([1]), jt.Var)
     record["hardware"] = cpu_name()
     record["device"] = str(torch.tensor([1]).device).split(":")[0]
     if record["device"] != "cpu":

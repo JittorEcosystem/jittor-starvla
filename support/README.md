@@ -24,3 +24,9 @@ python -m unittest discover -s tests -p "test_support*.py"
 3. `verified` 与 `partial` 需要 `engine` 为 `jittor`、具体 `hardware`、非空 `passed_nodes`、原始证据摘要 `raw_sha256`。仅当 `setup_ok`、`teardown_ok`、`device_resident`、`reviewed` 全为真，且 `failed`、`skipped`、`xfail`、`collection_errors`、`fallback_delta` 全为零时才接受。失败记录应保留在问题跟踪中，不能只删去失败节点再报告全量通过。
 4. 只有完整覆盖所列范围时才填 `full_scope: true` 和 `verified`。覆盖子集用 `full_scope: false` 和 `partial`。外部条件阻塞用 `blocked`，设备确实不适用才用 `n/a`。后三种均须填写中英文 `limitations`，注明缺口或解除条件。
 5. 重新生成并检查四个页面，复核来源、任务、设备和结果。工具只核对记录一致性，原始证据须人工复核。官方场景能运行不代表数值、梯度或训练轨迹一致。跨框架对照须另用同设备的独立原生 PyTorch 环境。
+
+## 测试套件与验收
+
+[场景模板](case.template.json)用于整理模型、输入、精度、设备及验收条件。[套件清单](upstream-suites.json)只选择固定提交的原始测试。`--suite all` 执行全量，`--suite model-tools` 仅执行模型工具测试。运行器隔离启动器相关变量，防止外层 `CKPT` 干扰上游缺少参数的用例。
+
+`python tools/review_evidence.py REPORT.json --hardware "CPU 型号"` 对照真实设备名、适配器摘要、Jittor 张量类型探针、兼容层来源、回退计数和每项测试的三个阶段。工具仅输出待审核候选。人工核对两端原始报告后，才可将 `reviewed` 置为 `true` 并更新 [results.json](results.json)。切换后端代码、版本或验收范围后重新测试。

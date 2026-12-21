@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "upstream_commit": "fcb00759f3b0fcc02aae71cc67aa7a3306317d5a",
+  "upstream_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
   "path_base": "upstream/starVLA",
   "bench_root": "examples/simBenchmarks",
   "scope": "静态评测清单，按单策略、单后端计数。plans 列标准或明确指定的附加评测，defaults 列脚本初值。空路径数组表示该角色在此提交内无独立入口，外部评测另见 external_entries。",

@@ -18,7 +18,7 @@ These commands require no weights and perform no downloads or installations. Ini
 | Variable | Default | Purpose |
 |---|---|---|
 | `STARVLA_PYTHON` | `python3.10` | Interpreter for environment creation |
-| `STARVLA_DIR` | `.sources/starVLA` | Clean Git checkout of the [pinned StarVLA revision](https://github.com/starVLA/starVLA/tree/fcb00759f3b0fcc02aae71cc67aa7a3306317d5a) |
+| `STARVLA_DIR` | `.sources/starVLA` | Clean Git checkout of the [pinned StarVLA revision](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) |
 | `JITTOR_SOURCE` | `src/jittor` under the selected environment | [Jittor 5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) checkout including `compat/` |
 
 Setup fetches missing defaults using the [version manifest](../compatibility.json). Use absolute paths for existing trees. Launchers require complete sources for upstream scripts and configuration. The `upstream/starVLA/` snapshot contains selected originals for verification.

@@ -27,7 +27,7 @@ python tools/run_host_tests.py
 
 ## 2. 验证官方用例
 
-按[安装说明](quickstart.md)单独准备两个模型环境。以下命令各自运行固定版本的 8 个文件、45 个 CPU 用例。
+按[安装说明](quickstart.md)单独准备两个模型环境。以下命令各自运行固定版本的 12 个文件、64 个 CPU 用例。
 
 ```bash
 python run.py tests --backend pytorch
@@ -37,6 +37,12 @@ python run.py tests --backend jittor
 默认在 `.runtime/upstream-tests/` 写入独立 JSON 记录。也可用 `--report` 指定一个新文件。核对 `source_verified`、`backend`、`probe_type`、`passed` 与 `full_suite_passed`。仅当完整集合的准备、执行和清理都成功，才记为整套通过。`-k` 可筛选用例。
 
 官方断言只覆盖上游规定的行为。数值一致性需要在相同输入和权重下另做对照，闭环成功率还取决于后续观测。按[验证记录](validation.md)区分这些结果。记录可能包含本机路径，请先脱敏、复核后再[更新支持状态](../support/README.md)。
+
+### 其他上游入口
+
+[损失、数据和模型自测](self-tests.md)独立运行。UMI 数据获取检查不依赖模型。在 [评测和计时](benchmarks.md) 中可以检查两类汇总文件。命名套件、报告复核见[记录规范](../support/README.md)。
+
+`python run.py tests --backend jittor --suite roboscope` 只执行新加的 19 个用例，`--suite baseline` 只执行此前的 45 个。两者合计 64 个。[OpenLambda](openlambda.md) 的 35 个参数化用例在单独的环境中运行，独立计数。[RoboScope](roboscope.md) 的真实策略调用还需 SDK 和权重。
 
 ## 3. 检查发布包
 
