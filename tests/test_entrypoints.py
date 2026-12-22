@@ -36,7 +36,7 @@ class Entrypoints(unittest.TestCase):
 
     @unittest.skipUnless((sim.DEFAULT_STAR / ".git").exists(), "Requires a pinned StarVLA checkout")
     def test_pinned_catalog(self):
-        self.assertIn("14 benchmarks", self.cli("sim", "--check"))
+        self.assertIn("16 benchmarks", self.cli("sim", "--check"))
 
     def test_weight_profiles(self):
         for name, variant in (("LIBERO", "qwen3_oft_4in1"), ("LIBERO-plus", "qwen3_oft_4in1"),
@@ -88,6 +88,17 @@ class Entrypoints(unittest.TestCase):
                 self.assertEqual(execute.call_args.args[0], env / "bin/python")
                 execute.reset_mock()
                 run.model_environment("sim", ["LIBERO", "--role", "client", "--", "--backend", "jittor"])
+                env = root / ".venv-jittor"
+                (env / "bin").mkdir(parents=True)
+                (env / "bin/python").touch()
+                (env / "pyvenv.cfg").touch()
+                for name in ("SIMPLE", "HUMANO"):
+                    for role in ("client", "server"):
+                        run.model_environment("sim", [name, "--role", role, "--backend=jittor"])
+                execute.assert_not_called()
+                run.model_environment("sim", ["HUMANO", "--role=server", "--variant", "gr00t", "--backend=jittor"])
+                self.assertEqual(execute.call_args.args[0], env / "bin/python")
+                execute.reset_mock()
                 execute.assert_not_called()
 
     @unittest.skipUnless((sim.DEFAULT_STAR / ".git").exists(), "Requires a pinned StarVLA checkout")

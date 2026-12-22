@@ -26,9 +26,9 @@ class LocalModels(unittest.TestCase):
     def test_local_routes(self):
         _, catalog = sim.catalog()
         self.assertEqual(set(catalog) - set(SCHEMAS),
-                         {"calvin", "Behavior", "VLN-CE", "Robocasa_365", "MetaWorld"})
+                         {"calvin", "Behavior", "VLN-CE", "Robocasa_365", "MetaWorld", "SIMPLE", "HUMANO"})
         for backend in ("jittor", "pytorch"):
-            for bench in set(catalog) - {"MetaWorld"}:
+            for bench in set(catalog) - {"MetaWorld", "SIMPLE", "HUMANO"}:
                 with self.subTest(backend=backend, bench=bench), patch.object(sim, "launch") as launch:
                     args = [bench, "--role", "server", "--backend", backend, "--checkpoint"]
                     if bench == "VLN-CE":

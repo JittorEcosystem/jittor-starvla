@@ -34,6 +34,8 @@ The default uses the [two sample images](../examples/libero/) and a text instruc
 
 ## 3. Choose a simulation benchmark
 
+For SIMPLE and HUMANO, use the [Lambda0 environment and evaluator instructions](lambda-sim.en.md). The OpenLambda interpreter is separate from the Python 3.10 model environment.
+
 ```bash
 python run.py sim --list
 python run.py sim LIBERO --check
@@ -57,6 +59,8 @@ python run.py sim LIBERO --check
 | [VLN-CE](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE/README.md) | `qwen3vl_navigation` | Use a complete model directory, external navigation evaluator and Matterport3D |
 | [RoboDojo](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo/README.md) | `oft` | Full workflow requires external XPolicyLab and Isaac Sim |
 | [EvoDexBench](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench/README.md) | `qwenoft-single` | Dexterous manipulation. Dual-hand variant `qwenoft-dual`. External evaluation needs PartNet-Mobility |
+| [SIMPLE](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE/README.md) | [Manual](lambda-sim.en.md) · `xmove_pick` | OpenLambda client with task-specific weights and scenes |
+| [HUMANO](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO/README.md) | [Manual](lambda-sim.en.md) · `basic` | External HUMANO suite with matching data and simulation environment |
 
 ### Example with one LIBERO Goal episode
 

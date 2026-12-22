@@ -7,9 +7,12 @@
 
   python run.py sim Robotwin --role server --backend jittor --checkpoint /abs/model.pt --vlm /abs/Qwen3-VL-4B-Instruct -- --port 5694
 
+  python run.py sim SIMPLE --role client --dry-run -- --task xmove_pick --level level-0 --data-root /path/to/level-0 --output /path/to/new-output
+  python run.py sim HUMANO --role client --backend jittor --dry-run -- basic id
+
 Options after -- belong to the selected server or evaluator, including --help.
 Use the simulator's Python for the client and the model environment for the server.
-The client does not select the server backend. LIBERO-plus in-process runs both.
+Select a client backend only for HUMANO managed runs or LIBERO-plus in-process.
 Without an explicit --port, the server uses the corresponding client port.
 The launcher does not execute the upstream shell scripts or install dependencies.
 """
@@ -33,7 +36,8 @@ else:
 CATALOG = ROOT / "configs" / "catalog.json"
 DEFAULT_STAR = checkout.location()
 PATH_KEYS = ("clients", "evaluators", "launchers", "servers", "server_launchers", "sources")
-VARIANTS = {"LIBERO": "openpi", "LIBERO-plus": "in-process"}
+VARIANTS = {"LIBERO": "openpi", "LIBERO-plus": "in-process", "HUMANO": "gr00t"}
+HUMANOIDS = {"SIMPLE", "HUMANO"}
 CLIENT_ADAPTERS = {"LIBERO-plus", "calvin", "Robocasa_365"}
 # These defaults match the Python evaluators. Shell wrappers can specify other ports.
 SERVER_PORTS = {"MetaWorld": 10095, "calvin": 8000, "Robocasa_tabletop": 5678,
@@ -90,6 +94,8 @@ def select_entry(b, role, variant):
                          + ", ".join(b["dependencies"]))
     if variant == "default":
         return entries[0]
+    if variant == "gr00t":
+        return entries[1]
     suffix = "/openpi/" if variant == "openpi" else "/parallel_eval/"
     matches = [p for p in entries if suffix in p]
     if len(matches) != 1:
@@ -155,6 +161,11 @@ def local_server(args, flags, jt, torch):
 
 
 def launch(args, script, flags):
+    if args.benchmark in HUMANOIDS:
+        with patch.object(sys, "path", [str(ROOT), *sys.path]):
+            from tools import humanoid_clients
+
+            return humanoid_clients.launch(args, script, flags)
     is_server = args.role == "server"
     if is_server and args.variant == "default" and not has_flag(flags, "--port"):
         if args.benchmark in SERVER_PORTS:
@@ -194,17 +205,21 @@ def main(argv=None):
                                      allow_abbrev=False)
     parser.add_argument("benchmark", nargs="?", choices=tuple(by_name))
     action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--list", action="store_true", help="show primary Python routes and external entry points")
+    action.add_argument("--list", action="store_true", help="show primary routes and external entry points")
     action.add_argument("--check", action="store_true", help="check local catalog paths, Python syntax and counts only")
     action.add_argument("--role", choices=("server", "client"))
-    parser.add_argument("--variant", choices=("default", "openpi", "in-process"), default="default",
-                        help="LIBERO supports openpi. LIBERO-plus supports in-process.")
+    parser.add_argument("--variant", choices=("default", *VARIANTS.values()), default="default",
+                        help="LIBERO supports openpi. LIBERO-plus supports in-process. "
+                             "SIMPLE and HUMANO default to Lambda0. HUMANO also supports gr00t.")
+    parser.add_argument("--probe", action="store_true", help="check the SIMPLE or HUMANO Lambda0 policy with a tiny CPU fixture")
+    parser.add_argument("--dry-run", action="store_true", help="preview a SIMPLE or HUMANO launch without simulation")
     parser.add_argument("--source", "--star", dest="star", type=Path, default=checkout.location(),
                         help="Clean StarVLA checkout (STARVLA_DIR or .sources/starVLA)")
-    parser.add_argument("--backend", choices=("jittor", "pytorch"), help="required for a server or in-process policy")
+    parser.add_argument("--backend", choices=("jittor", "pytorch"),
+                        help="required for servers, in-process policies and managed HUMANO clients")
     parser.add_argument("--runtime", type=Path, help="Jittor compatibility runtime directory")
     parser.add_argument("--bind", help="server listen address (default: 127.0.0.1)")
-    parser.add_argument("--checkpoint", type=Path, help="Local BF16 policy server: complete policy file or VLN model folder")
+    parser.add_argument("--checkpoint", type=Path, help="Local model file or folder for the selected policy")
     parser.add_argument("--vlm", type=Path, help="Local processor and config folder for --checkpoint")
     parser.add_argument("--dino", type=Path, help="DINOv2 source directory for Behavior")
     parser.add_argument("--mt50-vlm", type=Path, help="Local Qwen2.5-VL-3B configs for MT50 LA full checkpoint")
@@ -214,12 +229,24 @@ def main(argv=None):
     args = parser.parse_args(argv[:split])
     flags = argv[split+1:]
     args.star = args.star.expanduser().resolve()
-    model_process = args.role == "server" or args.variant == "in-process"
+    humanoid = args.benchmark in HUMANOIDS
+    managed = args.benchmark == "HUMANO" and args.role == "client"
+    if args.probe and (not humanoid or args.role != "server" or args.variant != "default"
+                       or args.checkpoint or args.bind or flags):
+        parser.error("--probe checks a SIMPLE or HUMANO Lambda0 server without checkpoints, hosts or policy flags")
+    if args.dry_run and not (humanoid and args.role):
+        parser.error("--dry-run requires SIMPLE or HUMANO with --role")
+    if humanoid:
+        if args.vlm or args.dino or args.mt50_vlm or args.oft_vlm:
+            parser.error("Use --checkpoint for a humanoid policy and pass its model options after --")
+        if (args.checkpoint or args.runtime) and not (args.role == "server" or managed):
+            parser.error("Only servers and managed HUMANO clients accept model options")
+    model_process = args.role == "server" or args.variant == "in-process" or managed
     if model_process and not args.backend:
         parser.error("Select --backend jittor or --backend pytorch for the model")
     if not model_process and args.backend:
         parser.error("Select --backend on the server, not a simulator-only client")
-    if args.checkpoint:
+    if args.checkpoint and not humanoid:
         if (not args.benchmark or args.role != "server" or args.variant != "default" or
                 args.mt50_vlm or args.oft_vlm or args.benchmark == "MetaWorld"):
             parser.error("--checkpoint requires a default server. Use --mt50-vlm for MetaWorld.")
@@ -279,14 +306,20 @@ def main(argv=None):
         if not args.benchmark:
             parser.error("--role requires a benchmark name")
         # A local policy may exist even when the evaluator lives in another project.
-        checkout.validate(args.star)
-        source = ("deployment/model_server/server_policy.py" if args.checkpoint
+        if not args.dry_run:
+            checkout.validate(args.star)
+        source = ("deployment/model_server/server_policy.py" if args.checkpoint and not humanoid
                   else select_entry(by_name[args.benchmark], args.role, args.variant))
-        script = local_file(args.star, source)
+        script = args.star / source if args.dry_run else local_file(args.star, source)
     except (ValueError, FileNotFoundError, SyntaxError) as exc:
         parser.error(str(exc))
     runtime = args.runtime or ROOT / ".runtime" / "sim" / args.benchmark / args.variant / (args.backend or "client")
     args.runtime = runtime.expanduser().resolve()
+    if humanoid:
+        try:
+            return launch(args, script, flags)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
     launch(args, script, flags)
 
 

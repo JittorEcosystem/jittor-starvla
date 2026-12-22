@@ -27,7 +27,7 @@ class SupportMatrixTests(unittest.TestCase):
                     if re.fullmatch("examples/simBenchmarks/[^/]+", c["upstream"][0])
                 ]
             ),
-            14,
+            16,
         )
         for lang, suffix in (("zh", ".md"), ("en", ".en.md")):
             pages = matrix.render(self.data, lang)

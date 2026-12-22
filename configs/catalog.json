@@ -1455,6 +1455,116 @@
         "num_video_frames": 8,
         "attn_implementation": "flash_attention_2"
       }
+    },
+    {
+      "name": "SIMPLE",
+      "clients": [],
+      "evaluators": [
+        "examples/simBenchmarks/SIMPLE/eval_files/evaluate_lambda0.sh"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/SIMPLE/eval_files/evaluate_lambda0.sh"
+      ],
+      "servers": [
+        "examples/simBenchmarks/SIMPLE/eval_files/serve_lambda0.sh"
+      ],
+      "server_launchers": [
+        "examples/simBenchmarks/SIMPLE/eval_files/serve_lambda0.sh"
+      ],
+      "plans": [
+        {
+          "name": "xmove_pick/level-0",
+          "tasks": 1,
+          "episodes_per_task": 10,
+          "repetitions": 1,
+          "episodes": 10,
+          "count_basis": "upstream_example"
+        }
+      ],
+      "dependencies": [
+        "OpenLambda 7f76469",
+        "SIMPLE simulation environment and task assets",
+        "λ₀ task checkpoint and statistics"
+      ],
+      "notes": [
+        "示例为 xmove_pick 的 level-0，共 10 个回合。完整 SIMPLE 涵盖 6 项任务，难度为 level-0 至 level-2。",
+        "仿真与模型使用独立环境，保留上游 /health 和 /act 协议。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/SIMPLE/README.md",
+        "examples/modelExtensions/OpenLambda/README.md",
+        "https://github.com/LambdaHumanoid/openlambda/blob/7f7646937bd27245d56b9bc9be6b6cac6653ba1e/docs/simple_evaluation.md"
+      ],
+      "external_entries": [
+        "OpenLambda/scripts/eval_simple.py",
+        "OpenLambda/scripts/serve.py"
+      ],
+      "defaults": {
+        "port": 8000,
+        "num_episodes": 10,
+        "inference_steps": 10,
+        "action_space_id": 3,
+        "embodiment_id": 7
+      }
+    },
+    {
+      "name": "HUMANO",
+      "clients": [],
+      "evaluators": [
+        "examples/simBenchmarks/HUMANO/eval_files/evaluate_lambda0_suite.sh",
+        "examples/simBenchmarks/HUMANO/eval_files/evaluate_suite.sh"
+      ],
+      "launchers": [
+        "examples/simBenchmarks/HUMANO/eval_files/evaluate_lambda0_suite.sh",
+        "examples/simBenchmarks/HUMANO/eval_files/evaluate_suite.sh"
+      ],
+      "servers": [
+        "examples/simBenchmarks/HUMANO/eval_files/serve_lambda0.py",
+        "examples/simBenchmarks/HUMANO/eval_files/serve_policy.py"
+      ],
+      "server_launchers": [],
+      "plans": [
+        {
+          "name": "ID",
+          "tasks": 100,
+          "episodes_per_task": 25,
+          "repetitions": 1,
+          "episodes": 2500,
+          "count_basis": "single_seed_all_suites"
+        },
+        {
+          "name": "OOD",
+          "tasks": 100,
+          "episodes_per_task": 25,
+          "repetitions": 7,
+          "episodes": 17500,
+          "count_basis": "single_seed_all_suites_seven_conditions"
+        }
+      ],
+      "dependencies": [
+        "HUMANO and simulation assets",
+        "MuJoCo and Isaac Sim",
+        "OpenLambda λ₀ or Cosmos GR00T N1.7 checkpoint"
+      ],
+      "notes": [
+        "每次选择一个套件和一种条件。计划按全部八个套件、每个任务每种条件 25 回合、一个种子汇总。",
+        "客户端通过 HUMANO 启动器管理独立模型进程。"
+      ],
+      "sources": [
+        "examples/simBenchmarks/HUMANO/README.md",
+        "examples/modelExtensions/OpenLambda/README.md",
+        "examples/simBenchmarks/HUMANO/train_files/gr00t/README.md",
+        "examples/simBenchmarks/HUMANO/train_files/gr00t/suite_checkpoints.yaml",
+        "examples/simBenchmarks/HUMANO/train_files/gr00t/select_checkpoint.py"
+      ],
+      "external_entries": [
+        "HUMANO/scripts/run/launch_evaluation.py"
+      ],
+      "defaults": {
+        "num_episodes": 25,
+        "seed": 42,
+        "condition": "id"
+      }
     }
   ]
 }

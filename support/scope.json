@@ -526,6 +526,38 @@
         "device": "CPU",
         "acceptance": "all 35 parametrized cases without skips or fallback"
       }
+    },
+    "simple": {
+      "upstream": [
+        "examples/simBenchmarks/SIMPLE"
+      ],
+      "scope": {
+        "zh": "Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。",
+        "en": "Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs."
+      },
+      "profile": {
+        "model": "Lambda0 / xmove_pick",
+        "input": "SIMPLE observations",
+        "precision": "checkpoint dtype",
+        "device": "NVIDIA CUDA",
+        "acceptance": "paired checkpoint prediction (50 x 36) and evaluator episode"
+      }
+    },
+    "humano": {
+      "upstream": [
+        "examples/simBenchmarks/HUMANO"
+      ],
+      "scope": {
+        "zh": "Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。",
+        "en": "Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs."
+      },
+      "profile": {
+        "model": "Lambda0 / basic",
+        "input": "HUMANO observations",
+        "precision": "checkpoint dtype",
+        "device": "NVIDIA CUDA",
+        "acceptance": "paired checkpoint prediction (40 x 78) and evaluator episode"
+      }
     }
   }
 }

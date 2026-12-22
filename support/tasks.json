@@ -126,5 +126,13 @@
   "openlambda": {
     "zh": "OpenLambda 小模型测试",
     "en": "OpenLambda small-model tests"
+  },
+  "simple": {
+    "zh": "SIMPLE 人形机器人操作",
+    "en": "SIMPLE humanoid manipulation"
+  },
+  "humano": {
+    "zh": "HUMANO 人形机器人操作",
+    "en": "HUMANO humanoid manipulation"
   }
 }

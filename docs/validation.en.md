@@ -564,6 +564,38 @@ CPU **Verified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** ·
   - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[HUMANO]`
   - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[SIMPLE]`
 
+<a id="simple"></a>
+
+## SIMPLE humanoid manipulation
+
+Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
+
+[`examples/simBenchmarks/SIMPLE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE)
+
+Planned configuration, subject to device validation
+
+- Lambda0 / xmove_pick · NVIDIA CUDA · checkpoint dtype
+- SIMPLE observations
+- paired checkpoint prediction (50 x 36) and evaluator episode
+
+NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
+<a id="humano"></a>
+
+## HUMANO humanoid manipulation
+
+Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
+
+[`examples/simBenchmarks/HUMANO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO)
+
+Planned configuration, subject to device validation
+
+- Lambda0 / basic · NVIDIA CUDA · checkpoint dtype
+- HUMANO observations
+- paired checkpoint prediction (40 x 78) and evaluator episode
+
+NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
 <a id="history"></a>
 
 ## Earlier project experiments

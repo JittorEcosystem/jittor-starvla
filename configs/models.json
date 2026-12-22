@@ -14,7 +14,8 @@
       "missing": "未找到可用于指定计划的配套公开权重。",
       "candidate": "已核对公开文件和配置，使用前需核对环境与模型契约。",
       "requires_review": "存在特定适配依赖或兼容性疑点，需先验证。",
-      "partial_only": "仅用于局部实验，不能据此复现完整计划。"
+      "partial_only": "仅用于局部实验，不能据此复现完整计划。",
+      "manual": "需要手动准备权重目录和专用运行环境，详见对应的基准文档。"
     },
     "tokenizer_files": "已按固定提交核对 Qwen3-VL-4B-Instruct、Qwen2.5-VL-3B-Instruct、两个 -Action 处理器和 VLN-CE 导航模型的分词器与辅助文件。"
   },
@@ -2354,6 +2355,34 @@
         }
       ],
       "unresolved": []
+    },
+    "SIMPLE": {
+      "status": "manual",
+      "sources": [
+        "examples/simBenchmarks/SIMPLE/README.md",
+        "https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints"
+      ],
+      "notes": [
+        "使用独立的 Lambda0 环境，手动准备 xmove_pick 完整权重目录。详见 docs/lambda-sim.md。"
+      ],
+      "checkpoints": [],
+      "unresolved": [
+        "Lambda0 的文件布局与 StarVLA .pt 变体不同，未纳入自动下载。"
+      ]
+    },
+    "HUMANO": {
+      "status": "manual",
+      "sources": [
+        "examples/simBenchmarks/HUMANO/README.md",
+        "https://huggingface.co/lambda-humanoid/lambda0-humano-checkpoints"
+      ],
+      "notes": [
+        "使用独立的 Lambda0 环境，手动准备 basic 完整权重目录。详见 docs/lambda-sim.md。"
+      ],
+      "checkpoints": [],
+      "unresolved": [
+        "Lambda0 的文件布局与 StarVLA .pt 变体不同，未纳入自动下载。"
+      ]
     }
   }
 }

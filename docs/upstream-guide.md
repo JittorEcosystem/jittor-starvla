@@ -34,6 +34,8 @@ python run.py predict --backend jittor --output outputs/jittor-actions.json
 
 ## 3. 选择仿真基准
 
+SIMPLE 与 HUMANO 使用独立的 OpenLambda 解释器，环境和命令见 [Lambda0 策略与评测器](lambda-sim.md)。
+
 ```bash
 python run.py sim --list
 python run.py sim LIBERO --check
@@ -57,6 +59,8 @@ python run.py sim LIBERO --check
 | [VLN-CE](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE/README.md) | `qwen3vl_navigation` | 传完整模型目录，另需外部导航评测器与 Matterport3D |
 | [RoboDojo](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo/README.md) | `oft` | 完整流程依赖外部 XPolicyLab 与 Isaac Sim |
 | [EvoDexBench](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench/README.md) | `qwenoft-single` | 灵巧手，双手用 `qwenoft-dual`，外部评测依赖 PartNet-Mobility |
+| [SIMPLE](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE/README.md) | [手动准备](lambda-sim.md) · `xmove_pick` | OpenLambda 客户端，按任务选择权重和场景 |
+| [HUMANO](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO/README.md) | [手动准备](lambda-sim.md) · `basic` | 外部 HUMANO 套件，需要匹配的数据与仿真环境 |
 
 ### LIBERO Goal 单回合示例
 

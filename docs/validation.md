@@ -564,6 +564,38 @@ CPU **已验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · 
   - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[HUMANO]`
   - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[SIMPLE]`
 
+<a id="simple"></a>
+
+## SIMPLE 人形机器人操作
+
+Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
+
+[`examples/simBenchmarks/SIMPLE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE)
+
+计划配置（尚需按设备验收）
+
+- Lambda0 / xmove_pick · NVIDIA CUDA · checkpoint dtype
+- SIMPLE observations
+- paired checkpoint prediction (50 x 36) and evaluator episode
+
+NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+
+<a id="humano"></a>
+
+## HUMANO 人形机器人操作
+
+Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
+
+[`examples/simBenchmarks/HUMANO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO)
+
+计划配置（尚需按设备验收）
+
+- Lambda0 / basic · NVIDIA CUDA · checkpoint dtype
+- HUMANO observations
+- paired checkpoint prediction (40 x 78) and evaluator episode
+
+NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+
 <a id="history"></a>
 
 ## 早期项目实验

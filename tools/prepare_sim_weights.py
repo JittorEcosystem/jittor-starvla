@@ -87,6 +87,9 @@ def select(args, db, catalog):
             or set(db["benches"]) != {b["name"] for b in catalog["benches"]}):
         raise ValueError("Checkpoint inventory does not match the benchmark catalog")
     bench = db["benches"][args.benchmark]
+    if bench["status"] == "manual" and not bench["checkpoints"]:
+        raise ValueError(f"{args.benchmark} requires a full Lambda0 directory. "
+                         f"See docs/lambda-sim.md and {bench['sources'][-1]}")
     matches = [c for c in bench["checkpoints"] if c["variant"] == args.variant]
     if len(matches) != 1:
         names = ", ".join(c["variant"] for c in bench["checkpoints"])

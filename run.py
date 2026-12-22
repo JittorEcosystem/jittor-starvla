@@ -11,6 +11,7 @@ COMMANDS = {
     "roboscope": ("run_roboscope.py", "Serve RoboScope Kit policies or run one LIBERO observation"),
     "openlambda": ("run_openlambda.py", "Run the official Lambda0 checks or a local checkpoint"),
     "selftest": ("run_self_tests.py", "Exercise upstream model, loss and data paths"),
+    "models": ("model_inventory.py", "List upstream models or check CPU imports and registration"),
     "benchmark": ("benchmark.py", "Measure resident prediction latency on local inputs"),
     "aggregate": ("aggregate_results.py", "Summarize LIBERO-plus or SimplerEnv outputs"),
     "predict": ("predict.py", "Predict actions from a pair of LIBERO images"),
@@ -30,7 +31,14 @@ def model_environment(command, args):
         return
     selector = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     selector.add_argument("--backend", choices=("pytorch", "jittor"))
-    backend = selector.parse_known_args(flags)[0].backend
+    selector.add_argument("--role")
+    selector.add_argument("--variant")
+    selected = selector.parse_known_args(flags)[0]
+    if command == "sim" and any(name in flags for name in ("SIMPLE", "HUMANO")):
+        # Lambda0 and its evaluation clients select separate interpreters.
+        if not ("HUMANO" in flags and selected.role == "server" and selected.variant == "gr00t"):
+            return
+    backend = selected.backend
     if not backend:
         return
     profile = backend + ("-train" if command == "train" else "")
