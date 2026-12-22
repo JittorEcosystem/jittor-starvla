@@ -8,6 +8,8 @@ Target workflows for jittor-starvla 2.0.0.dev2 in priority order. Open a task fo
 
 Only reviewed upstream scenarios executed with this package on the specified device count toward support. Earlier project experiments are listed separately.
 
+CPU verification passed for Unit tests (64), OpenLambda small-model tests (35). The table covers accelerators separately.
+
 [Validation records](validation.en.md) · [Earlier experiments](validation.en.md#history)
 
 | Task | NVIDIA / CUDA | AMD / ROCm | Ascend |

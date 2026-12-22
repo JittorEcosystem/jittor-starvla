@@ -8,6 +8,8 @@
 
 仅本集成包在对应设备上实际执行并经复核的官方场景计入支持状态。早期项目的实验单独列出。
 
+已在 CPU 上通过 64 项单元测试、35 项OpenLambda 小模型测试。下表单列加速卡状态。
+
 [验证记录](validation.md) · [历史实验](validation.md#history)
 
 | 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |

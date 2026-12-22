@@ -12,7 +12,7 @@ Run a pinned **StarVLA** revision with **Jittor + jittor.compat**. Select Jittor
 | Jittor / jittor-compat | 2.0.2 at [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | This adapter | 2.0.0.dev2 (development) |
 
-Jittor and native PyTorch each passed **64 upstream CPU tests** on Linux, including 19 RoboScope cases. See [RoboScope Kit](docs/roboscope.en.md) and [OpenLambda](docs/openlambda.en.md) for the new entry points. Of 16 upstream simulation benchmarks, `sim` exposes 14. HUMANO and SIMPLE are pending. See [support](docs/support.en.md) and [validation](docs/validation.en.md) for measured coverage.
+On Linux CPUs, Jittor and native PyTorch each passed **64/64 upstream root tests** (including 19 [RoboScope Kit](docs/roboscope.en.md) cases) and **35/35 [OpenLambda small-model tests](docs/openlambda.en.md)**. Of 16 upstream simulation benchmarks, `sim` exposes 14. HUMANO and SIMPLE are pending. See [support](docs/support.en.md) and [validation](docs/validation.en.md) for measured coverage.
 
 ## Getting started
 

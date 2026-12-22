@@ -110,6 +110,17 @@ class SupportMatrixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             matrix.check_runs({"sample": sample, "copy": sample}, cases, pins)
 
+    def test_openlambda_rejects_stale_code_and_incomplete_full_runs(self):
+        _, scope, pins, runs, _ = self.data
+        record = runs.get(("openlambda", "cpu"))
+        if record is None:
+            self.skipTest("No current OpenLambda CPU evidence")
+        name, row = record
+        for changes in ({"launcher_sha256": {}}, {"passed_nodes": row["passed_nodes"][:-1]},
+                        {"device": "cuda"}, {"fallback_delta": 1}):
+            with self.subTest(field=next(iter(changes))), self.assertRaises(ValueError):
+                matrix.check_runs({name: dict(row, **changes)}, scope["cases"], pins)
+
     def test_drift_and_stale_lock_are_rejected_offline(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -30,3 +30,5 @@ python -m unittest discover -s tests -p "test_support*.py"
 Use the [case template](case.template.json) for model, input, precision, hardware and acceptance criteria. The [suite manifest](upstream-suites.json) selects pinned upstream tests. Run `--suite all` for the full selection or `--suite model-tools` for model tools. The runner isolates launcher variables such as `CKPT` from the upstream missing-argument tests.
 
 `python tools/review_evidence.py REPORT.json --hardware "CPU model"` checks the observed hardware, adapter digest, Jittor tensor probe, shim origin, fallback counters and all three pytest phases. It only prints an unreviewed candidate. Inspect both original reports before setting `reviewed` to `true` and updating [results.json](results.json). Retest after changing the implementation, revision or scope.
+
+The OpenLambda CPU record covers 35 test nodes. Use `tools.support_matrix.openlambda_launchers()` to obtain the launcher and adapter file hashes. Compare each hash with the file used in the run before storing the mapping as `launcher_sha256`. Revalidate after changes or remove the outdated record.

@@ -30,3 +30,5 @@ python -m unittest discover -s tests -p "test_support*.py"
 [场景模板](case.template.json)用于整理模型、输入、精度、设备及验收条件。[套件清单](upstream-suites.json)只选择固定提交的原始测试。`--suite all` 执行全量，`--suite model-tools` 仅执行模型工具测试。运行器隔离启动器相关变量，防止外层 `CKPT` 干扰上游缺少参数的用例。
 
 `python tools/review_evidence.py REPORT.json --hardware "CPU 型号"` 对照真实设备名、适配器摘要、Jittor 张量类型探针、兼容层来源、回退计数和每项测试的三个阶段。工具仅输出待审核候选。人工核对两端原始报告后，才可将 `reviewed` 置为 `true` 并更新 [results.json](results.json)。切换后端代码、版本或验收范围后重新测试。
+
+OpenLambda 小模型测试的 CPU 记录单独核对 35 个测试节点。用 `tools.support_matrix.openlambda_launchers()` 取得启动器与适配文件的 SHA-256，逐一核对实际运行的文件后写入 `launcher_sha256`。后续修改这些文件须重新验证，或移除已过期的记录。

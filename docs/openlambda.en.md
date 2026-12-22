@@ -68,3 +68,25 @@ Set `CHECKPOINT` to a local directory containing configuration, weights and proc
 ```
 
 The first command calls upstream `build_framework` with an explicit `Lambda0Framework` module and loads the model. The second also calls `predict_action` and writes the 50-step normalized action output to the report. Set `OBSERVATION` to a pickle-free NPZ file containing `images` (uint8 RGB, views × height × width × 3), `state` (a flat FP32 vector normalized using the dataset statistics) and scalar `lang`, `action_space_id`, `embodiment_id` and `normalization`. Set the latter to `lambda0_q01_q99`. State width and identifiers must match the policy. To use PyTorch, switch to `"$PT"` and `--backend pytorch`.
+
+## 4. Jittor compatibility
+
+The initial tiny CPU run passed 35 cases on PyTorch and 29 on Jittor. The table groups failures by the first exception. The [OpenLambda runner](../tools/run_openlambda.py) installs these bindings after verifying the Jittor backend. The Jittor, StarVLA and OpenLambda source files remain unchanged.
+
+| Initial failure | Cases | Cause and adapter behavior |
+|---|---:|---|
+| [Auxiliary image projection](../tools/lambda_projection.py) | 3 | Without auxiliary images the sequence has zero tokens. The batched matrix product uses `-1` to restore the output width, which cannot be inferred from zero elements. Apply the same Jittor Linear to a two-dimensional empty matrix and restore the known output width from the weight. Nonempty inputs keep the original path. |
+| [HUMANO image augmentation](../tools/lambda_crop.py) | 1 | The frontend lacks `RandomCrop.get_params`. Sample crop offsets with Jittor and delegate PIL cropping, resizing and rotation to Jittor. Only the OpenLambda image module receives the new bindings. |
+| [Tiny model training](../tools/lambda_attention.py) | 2 | The trainer requests CUDA BF16 autocast on CPU. CPU-only PyTorch disables it, whereas the shared precision setting in Jittor can leave attention inputs with different dtypes. Temporarily disable the outer CUDA autocast for the λ₀ CPU forward and keep the original attention operator. |
+
+Run these six cases first for diagnosis. Remove `-k` and its argument to run all 35 cases.
+
+```bash
+"$JT" run.py openlambda --backend jittor -k 'forward_gradients_and_upstream_prediction or seed_reset_and_single_normalization or humano_parquet_video_to_training_batch or native_trainer_step_and_artifacts'
+```
+
+### Retest
+
+All six previously failing cases passed in a focused run. In separate full runs, Jittor and PyTorch each passed **35/35** with no skips. Jittor reported zero new backend fallbacks. The native PyTorch training cases still warn about unavailable CUDA autocast on CPU and the order of scheduler and optimizer calls. The upstream trainer and assertions are unchanged.
+
+For an input of shape `[1, 0, 24]` and an output width of 16, the original matrix product gave `[1, 0, 0]`. Adding a bias of shape `[16]` failed. The same layer on the two-dimensional input restored the intended `[1, 0, 16]` shape. The full suite includes single training steps on small HUMANO and SIMPLE fixtures. Closed-loop simulation, full-size checkpoints and layer-by-layer comparisons across backends remain outside this check.

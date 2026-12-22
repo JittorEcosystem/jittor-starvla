@@ -68,3 +68,25 @@ git -C "$JT_SRC" diff --quiet HEAD -- &&
 ```
 
 第一条通过上游 `build_framework` 显式选择 `Lambda0Framework`，只加载模型。第二条还调用 `predict_action`，将 50 步归一化动作写入报告。`OBSERVATION` 是无 pickle 的 NPZ 文件，包含 `images`（uint8 RGB，视角数 × 高 × 宽 × 3）、`state`（按该数据集统计量归一化的 FP32 一维向量）以及标量 `lang`、`action_space_id`、`embodiment_id`、`normalization`。最后一项须为 `lambda0_q01_q99`。状态宽度和标识符须与模型匹配。使用 PyTorch 时将解释器改为 `"$PT"`，后端改为 `pytorch`。
+
+## 4. Jittor 兼容处理
+
+在固定版本的 CPU 小模型测试里，PyTorch 首轮通过 35 项，Jittor 通过 29 项。下表按最先出现异常的位置归类。以下适配由 [OpenLambda 启动器](../tools/run_openlambda.py) 在 Jittor 后端验证完成后加载，不改动 Jittor、StarVLA 或 OpenLambda 的源文件。
+
+| 首轮失败位置 | 用例数 | 原因与处理 |
+|---|---:|---|
+| [辅助图像投影](../tools/lambda_projection.py) | 3 | 没有辅助图像时，序列长度为零。Jittor 的批量矩阵乘法用 `-1` 恢复输出宽度，无法从零个元素推断宽度。用同一个 `Linear` 处理二维空矩阵，再按权重的输出通道数恢复形状。非空序列走原路径。 |
+| [HUMANO 图像增强](../tools/lambda_crop.py) | 1 | 兼容层没有提供上游使用的 `RandomCrop.get_params`。通过 Jittor 随机数接口选取裁剪坐标，调用 Jittor 的 PIL 裁剪、缩放和旋转，仅替换此模块使用的图像接口。 |
+| [小模型训练](../tools/lambda_attention.py) | 2 | 训练器在 CPU 上也请求 CUDA BF16 自动混合精度。原生 CPU 版 PyTorch 会禁用它，而 Jittor 的共享精度设置可能使注意力输入类型不一致。在 λ₀ 的 CPU 前向中临时关闭外层 CUDA 自动混合精度，保留原始注意力算子。 |
+
+可先复跑受影响的 6 项，再去掉 `-k` 运行全部 35 项。筛选运行只用于定位故障。
+
+```bash
+"$JT" run.py openlambda --backend jittor -k 'forward_gradients_and_upstream_prediction or seed_reset_and_single_normalization or humano_parquet_video_to_training_batch or native_trainer_step_and_artifacts'
+```
+
+### 复测结果
+
+原先失败的 6 项单独复测全部通过，随后在独立进程中运行完整套件。Jittor 和 PyTorch 均通过 **35/35**，无跳过。Jittor 后端回退计数增量为 0。原生 PyTorch 训练用例仍会提示 CPU 不启用 CUDA 自动混合精度，以及学习率调度与优化器的调用顺序。上游训练器和测试断言均保留原样。
+
+在最小复现中，输入形状为 `[1, 0, 24]`，输出宽度为 16。原路径的矩阵乘法产生 `[1, 0, 0]`，与 `[16]` 的偏置相加时报错。使用同一层的二维路径后，输出恢复为 `[1, 0, 16]`。这个测试检查空序列的形状语义。完整套件另有两项单步训练检查，覆盖 HUMANO 和 SIMPLE 的小型样例。闭环仿真、全尺寸权重和跨框架逐层对比不在本次范围内。

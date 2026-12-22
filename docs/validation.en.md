@@ -21,7 +21,7 @@ Upstream root tests/ only. Tests embedded in examples/ have separate scopes.
 
 [`tests`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/tests)
 
-Planned configuration, subject to device validation
+Verified configuration
 
 - StarVLA tests/ · CPU · fixture dtype
 - 64 pytest nodes
@@ -518,13 +518,51 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 [`examples/modelExtensions/OpenLambda`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda)
 
-Planned configuration, subject to device validation
+Verified configuration
 
 - lambda0-vla 0.1.0 · CPU · fixture dtype
 - official tiny fixtures, no released weights
 - all 35 parametrized cases without skips or fallback
 
-CPU **Unverified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+CPU **Verified** · NVIDIA / CUDA **Unverified** · AMD / ROCm **Unverified** · Ascend **Unverified**
+
+- CPU [`openlambda-cpu-db52b2a`](../support/results.json)
+  - AMD EPYC 7763 64-Core Processor · SHA-256 `6baf241bc732e55bb1c8b60d334e84de511acbc1ecf8b23bad3696061865e9c0`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[False]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[True]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_embodiment_mismatch_fails_at_startup`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_roundtrip_strict_and_portable`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_duplicate_training_datasets_are_rejected`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_explicit_module_avoids_unrelated_optional_imports`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[3-3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[5-5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[False]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[True]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_parquet_video_to_training_batch`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_bundle_requires_explicit_embodiment`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_shared_suite_requires_and_checks_embodiment`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_legacy_namespace_uses_auto_discovery`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_checkpoint_is_explicit`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_midtrain_action_head_has_actionable_error`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[5]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_normalization_roundtrip_no_clipping`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_rgb_and_framework_import_without_lambda`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_seed_reset_and_single_normalization`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_shared_suite_normalization_is_checked`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simple_parquet_video_to_training_batch[3]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simulation_launchers_forward_arguments`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_state_order_and_wire_horizon`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[HUMANO]`
+  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[SIMPLE]`
 
 <a id="history"></a>
 

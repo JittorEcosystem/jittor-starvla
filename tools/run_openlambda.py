@@ -92,6 +92,13 @@ def execute(args, record):
     import lambda0
 
     openlambda.check_files(Path(lambda0.__file__).resolve().parent, openlambda.LAMBDA_FILES)
+    if args.backend == "jittor":
+        from tools import lambda_attention, lambda_crop, lambda_projection
+
+        lambda_projection.install()
+        lambda_attention.install()
+        if args.checkpoint is None:
+            lambda_crop.install()
     if args.checkpoint is None:
         return run_tests(args, record)
     record["phase"] = "model"

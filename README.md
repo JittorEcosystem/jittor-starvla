@@ -12,7 +12,7 @@
 | Jittor / jittor-compat | 2.0.2，固定在 [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | 本 adapter | 2.0.0.dev2（开发版） |
 
-当前版本在 Linux 上用 Jittor 和原生 PyTorch 分别通过 **64 项上游 CPU 测试**，含 19 项 RoboScope 用例。已接入 [RoboScope Kit](docs/roboscope.md) 和 [OpenLambda](docs/openlambda.md) 入口。上游收录 16 个仿真基准，`sim` 提供其中 14 个基准的入口。HUMANO 和 SIMPLE 尚未接入。实测边界见[功能与芯片支持](docs/support.md)和[验证记录](docs/validation.md)。
+在 Linux CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游根目录测试**（含 19 项 [RoboScope Kit](docs/roboscope.md) 用例）和 **35/35 项 [OpenLambda 小模型测试](docs/openlambda.md)**。上游收录 16 个仿真基准，`sim` 提供其中 14 个基准的入口。HUMANO 和 SIMPLE 尚未接入。实测边界见[功能与芯片支持](docs/support.md)和[验证记录](docs/validation.md)。
 
 ## 开始使用
 
