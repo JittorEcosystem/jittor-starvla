@@ -15,7 +15,7 @@ bash tools/setup_env.sh jittor
 python run.py tests --backend jittor
 ```
 
-最后一条运行 64 项上游 CPU 测试。只想看仓库内容可直接运行 `python tools/upstream_inventory.py`。需要原生 PyTorch 时单独执行 `bash tools/setup_env.sh pytorch`，再将模型命令的 `--backend` 换为 `pytorch`。`run.py` 会优先使用对应的本地虚拟环境。
+最后一条在 CPU 上运行 64 项上游单元测试。只想看仓库内容可直接运行 `python tools/upstream_inventory.py`。需要原生 PyTorch 时单独执行 `bash tools/setup_env.sh pytorch`，再将模型命令的 `--backend` 换为 `pytorch`。`run.py` 会优先使用对应的本地虚拟环境。
 
 ## 2. 用两张图片预测动作
 

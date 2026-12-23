@@ -16,7 +16,7 @@
 
 ## 开始使用
 
-1. 按[安装与运行](docs/quickstart.md)启用 Jittor 前端，运行无需模型权重的官方 CPU 测试。
+1. 按[安装与运行](docs/quickstart.md)启用 Jittor 前端，在 CPU 上运行 StarVLA 单元测试，无需下载模型权重。
 2. 按[官方教程与运行示例](docs/upstream-guide.md)准备模型，使用两张样例图预测动作。
 3. 按[测速指南](docs/benchmarks.md)记录推理时间、动作输出与仿真表现。
 

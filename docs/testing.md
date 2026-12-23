@@ -41,7 +41,9 @@ RTX 4090 上的配对测试使用独立进程，二者加载同一套 CUDA 数�
 
 ## 2. 验证官方用例
 
-按[安装说明](quickstart.md)单独准备两个模型环境。以下命令各自运行固定版本的 12 个文件、64 个 CPU 用例。
+按[安装说明](quickstart.md)单独准备两个模型环境。以下命令分别运行 StarVLA 上游 `tests/` 中 12 个文件的全部 64 项用例。
+
+测试用例和断言来自 StarVLA。本仓的[测试启动器](../tools/run_upstream_tests.py)为两个后端统一关闭 CUDA，在 CPU 上运行这些用例。单测成绩只计入 CPU，GPU 推理结果见[验证记录](validation.md#libero)。
 
 ```bash
 python run.py tests --backend pytorch

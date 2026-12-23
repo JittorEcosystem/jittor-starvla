@@ -4,7 +4,7 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-**Same-input checks passed** for 1,851/1,851 tensor checkpoints across 12 benchmarks. Of these, 1,835 were identical and 16 differed within tolerance.
+**Inference checks passed** for 1,851/1,851 sampled tensor checkpoints across 12 benchmarks. Of these, 1,835 were identical and 16 differed within tolerance.
 
 Each section starts with test results, followed by device acceptance. Output agreement, rollout success and training convergence are assessed separately.
 
@@ -20,7 +20,7 @@ Upstream root tests/ only. Tests embedded in examples/ have separate scopes.
 
 [`tests`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/tests)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 64 nodes · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-official-cpu-db52b2a) | — |
 | NVIDIA / CUDA | — | Unverified | — | — |
@@ -43,7 +43,7 @@ Run the policy and simulator on the Spatial, Object, Goal and 10 suites. LIBERO-
 
 [`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-cuda) | The four rollout suites are separate. The sample client reported an EGL cleanup error at exit. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -65,7 +65,7 @@ Compare closed-loop performance on four perturbed suites and check the first ima
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-plus-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -87,7 +87,7 @@ Evaluate safety, distractors, extrapolation and long-horizon tasks by task, diff
 
 [`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vla-arena-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -107,7 +107,7 @@ Evaluate 50 manipulation tasks. Track image, instruction and noise by episode an
 
 [`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -125,7 +125,7 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 
 [`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Weights passed, forward mismatch | Unverified | — | Full acceptance criteria not met. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -147,7 +147,7 @@ Check action denormalization, service responses and closed-loop tasks for each r
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-simplerenv-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -169,7 +169,7 @@ Check tabletop tasks and scene settings, including any fixture or robot changes.
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-tabletop-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -191,7 +191,7 @@ Evaluate bimanual tasks with seen and unseen instructions separately.
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robotwin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -213,7 +213,7 @@ Run simulation by task template, instruction and policy configuration.
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-domino-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -235,7 +235,7 @@ Execute instruction sequences and identify the data split and any debug settings
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 205/205 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-calvin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -257,7 +257,7 @@ Evaluate household tasks by checkpoint and scene split.
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 319/319 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-365-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -277,7 +277,7 @@ Closed-loop evaluation requires OmniGibson and authorized scene assets.
 
 [`examples/simBenchmarks/Behavior`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 227/227 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-behavior-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -297,7 +297,7 @@ Single-hand and bimanual simulation require access to PartNet-Mobility assets.
 
 [`examples/simBenchmarks/EvoDexBench`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 220/220 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-evodexbench-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -317,7 +317,7 @@ Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment.
 
 [`examples/simBenchmarks/RoboDojo`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robodojo-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -335,7 +335,7 @@ Navigation episodes require Matterport3D scenes. Decoding from fixed images only
 
 [`examples/simBenchmarks/VLN-CE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -353,7 +353,7 @@ Launch the model server and check observation and response formats with a matchi
 
 [`deployment/readme-deployment.md`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | WebSocket request and response · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-policy-serving-cuda) | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -371,7 +371,7 @@ Prepare handheld demonstrations and run pretraining.
 
 [`examples/human2robots/UMI4Pretraining`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | Loss, registry and loader · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-umi-pretraining-cpu) | — |
 | NVIDIA / CUDA | — | Unverified | — | — |
@@ -386,7 +386,7 @@ Train on a mix of vision-language and robot action data.
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -400,7 +400,7 @@ Exercise the training loop on vision-language data.
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -414,7 +414,7 @@ Train and validate a policy on navigation sequences.
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -428,7 +428,7 @@ Run the local LIBERO examples for Gemma4 and MiniCPM.
 
 [`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -446,7 +446,7 @@ Run the upstream discrete diffusion example.
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) · [`starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 1 nodes · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-discrete-head-cpu) | Head only, with deterministic synthetic FP32 weights. No VLM backbone or rollouts. |
 | NVIDIA / CUDA | — | Unverified | — | — |
@@ -461,7 +461,7 @@ Run the RobotManip data configuration for MiniCPM.
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -475,7 +475,7 @@ Co-train with a custom data configuration and evaluate on LIBERO.
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -489,7 +489,7 @@ Check Franka data conversion, training and the robot interface.
 
 [`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -503,7 +503,7 @@ Train a policy with the upstream Realman data configuration.
 
 [`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -517,7 +517,7 @@ Exercise the EgoVLA training and robot evaluation workflow.
 
 [`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -531,7 +531,7 @@ Check Table30v2 data conversion and evaluation.
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -545,7 +545,7 @@ Check teleoperation data collection, conversion, training and deployment.
 
 [`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | — | Unverified | — | — |
 | AMD / ROCm | — | Unverified | — | — |
@@ -563,7 +563,7 @@ LIBERO, CALVIN, RoboTwin and RoboDojo policies and launchers. Evaluate rollouts 
 
 [`examples/modelExtensions/RoboScope-Kit`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 19 nodes · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-roboscope-cpu) | Four policy interfaces, already counted in the 64 upstream tests. The live action call is listed separately. |
 | NVIDIA / CUDA | 19 CPU contracts and one live policy call · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-roboscope-cuda) | — |
@@ -578,7 +578,7 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 [`examples/modelExtensions/OpenLambda`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 35 nodes · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-openlambda-cpu-db52b2a) | — |
 | NVIDIA / CUDA | — | Unverified | — | — |
@@ -597,7 +597,7 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 [`examples/simBenchmarks/SIMPLE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
 | AMD / ROCm | — | Unverified | — | — |
@@ -615,7 +615,7 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 [`examples/simBenchmarks/HUMANO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO)
 
-| Device | Selected scope | Result | Evidence | Not covered |
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
 | AMD / ROCm | — | Unverified | — | — |
