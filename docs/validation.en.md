@@ -4,9 +4,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-Alignment counts paired episodes using the same inputs. Each backend controls its own rollout for task success. Post-reorganization regression checks are recorded separately and add no episodes. No validation records for AMD / ROCm, Ascend.
+Alignment counts paired episodes using the same inputs. Each backend controls its own rollout for task success. Post-reorganization regression checks are recorded separately and add no episodes.
 
-[Feature and hardware support](support.en.md) · [Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template) · [Rollouts and additional tests](#history)
+[Feature and hardware support](support.en.md) · [Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template) · [Rollout results](#history)
 
 <a id="unit-tests"></a>
 
@@ -115,11 +115,11 @@ Evaluate 50 manipulation tasks. Track image, instruction and noise by episode an
 
 <a id="qwenpi-training"></a>
 
-## QwenPI training
+## LIBERO · QwenPI training
 
-**Weights passed, forward mismatch**
+**Two-step check passed for weights, forward outputs exceeded tolerance**
 
-Both backends updated and saved the frozen-backbone model after two steps. All 834 weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed.
+The upstream script sets 80,000 steps and an empty freeze list. This check covered two steps with a frozen backbone. All 834 saved weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed.
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -127,7 +127,7 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Weights passed, forward mismatch | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Two-step check passed for weights, forward outputs exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
 
 <a id="simplerenv"></a>
 
@@ -413,7 +413,7 @@ No device results recorded.
 
 <a id="local-libero"></a>
 
-## Local LIBERO evaluation with alternative backbones
+## LIBERO evaluation with Gemma4 and MiniCPM
 
 Run the local LIBERO examples for Gemma4 and MiniCPM.
 
@@ -425,23 +425,17 @@ No device results recorded.
 
 ## Discrete diffusion for actions
 
-**Action head passed**
-
-All 28 action values matched exactly. All 7,168 logits met tolerance, with maximum absolute error 1.43 × 10⁻⁶.
-
 Run the upstream discrete diffusion example.
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) · [`starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| CPU | 1 cases · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-discrete-head-cpu) | Head only, with deterministic synthetic FP32 weights. No VLM backbone or rollouts. |
+No device results recorded.
 
 <a id="robotmanip"></a>
 
-## RobotManip training
+## MiniCPM-RobotManip · LIBERO fine-tuning
 
-Run the RobotManip data configuration for MiniCPM.
+Fine-tune the released MiniCPM-RobotManip model on LIBERO.
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
@@ -449,9 +443,9 @@ No device results recorded.
 
 <a id="neural-vla"></a>
 
-## NeuralVLA co-training and evaluation
+## NeuroVLA historical state support
 
-Co-train with a custom data configuration and evaluate on LIBERO.
+Use the same robot state history window in the training data loader and in LIBERO evaluation for NeuroVLA.
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
@@ -513,7 +507,7 @@ No device results recorded.
 
 **Action checks passed 56/56**
 
-All 19 contracts for four policies passed. One live LIBERO call returned 8 × 7 actions, maximum absolute error 2.38e-07. No simulator was used.
+The 64 unit tests include 19 interface tests for four policies. A separate LIBERO policy call returned 8 × 7 actions with maximum absolute error 2.38e-07. No simulator was used.
 
 LIBERO, CALVIN, RoboTwin and RoboDojo policies and launchers. Evaluate rollouts separately.
 
@@ -951,27 +945,6 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 </details>
 
-<a id="execution-discrete-head-cpu"></a>
-
-### [Discrete diffusion for actions](#discrete-diffusion) · CPU
-
-| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
-|---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
-
-- AMD EPYC 7763 64-Core Processor · QwenDiscreteDiffusion · FP32
-- fixed two-layer features, state and masked tokens
-- Full acceptance target · action head and end-to-end inference against PyTorch
-- Jittor SHA-256 `4f306e46113d1346880b2bd6fd49f6b6ad609429d9f94bf1d99f12ce154bc35f`
-- PyTorch SHA-256 `b4a3a8a28a58239ec93d7608dee007206260a25539552f5271a318d51423937e`
-
-<details>
-<summary>Passed nodes</summary>
-
-- `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead`
-
-</details>
-
 <a id="execution-roboscope-cpu"></a>
 
 ### [RoboScope Kit policies](#roboscope) · CPU
@@ -1089,9 +1062,7 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 <a id="history"></a>
 
-## Rollouts and additional tests
-
-These totals summarize the original experiments. Only regression samples were rerun after reorganization.
+## Rollout results
 
 Each pair consists of two independent rollouts of the same case, one per backend. CALVIN counts sequences. LIBERO, LIBERO-plus, VLA-Arena and MT50 covered 14,230 pairs. The other six benchmarks were small pilots.
 
@@ -1110,14 +1081,4 @@ Each pair consists of two independent rollouts of the same case, one per backend
 
 Across the six pilots, all 30 pairs had matching initial inputs. All 1,566 same-input action chunks passed. Layer checks covered a sample of requests. All 14,130 sampled checks passed. A check can cover an entire tensor.
 
-A separate fixed-input regression covered 11 checkpoints across 10 benchmarks. Of 2,054 output checks, 2,044 matched exactly and 10 were within tolerance. These checks do not count as rollouts.
-
 Observation points vary by benchmark. Independent trajectories and task outcomes can differ even when same-input checks pass.
-
-- **[Unit tests](#unit-tests)** The previous project ran the root tests in two isolated CPU environments. PyTorch and Jittor each passed 45/45.
-- **[QwenPI training](#qwenpi-training)** One GPU, batch size one and a frozen backbone. A controlled 20-step run and three held-out forward checks passed. In a separate two-step DeepSpeed comparison, 834 saved tensors matched. A later two-step entry-point test only confirmed that both backends saved models. The 80,000-step run, unfrozen training, multi-GPU execution, resume and post-training simulation remain untested.
-- **[BEHAVIOR household tasks](#behavior)** Model only. All 227 fixed-input checks matched for QwenDual, including wrist images and R1Pro denormalization. No closed-loop run.
-- **[EvoDexBench dexterous manipulation](#evodexbench)** OFT single-hand and bimanual model checks only. Of 220 checks, 218 matched exactly and two were within tolerance. No closed-loop run.
-- **[RoboDojo robot evaluation](#robodojo)** OFT action prediction only. All 110 fixed-input checks matched. No closed-loop run.
-- **[VLN-CE vision-language navigation](#vln-ce)** Qwen3-VL decoded eight text steps from fixed images. All 533 checks matched. No navigation episode.
-- **[Policy serving and client communication](#policy-serving)** Both backends returned 16 × 7 actions for oxe_bridge and oxe_rt1 in a local SimplerEnv WebSocket test. External deployment was not checked.

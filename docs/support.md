@@ -4,43 +4,43 @@
 
 [中文](support.md) · [English](support.en.md)
 
-同输入对齐按正式实验的配对回合统计。点击结果查看仿真成功数及验证范围。“—”表示该设备没有测试记录。AMD / ROCm、Ascend 尚未验证。
+按 StarVLA 上游任务列出实测结果。点击结果可查看同输入对齐、仿真成功数及验证范围。
 
 [验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)
 
-| 项目 | CPU | NVIDIA / CUDA |
-|---|---|---|
-| [单元测试](testing.md) | [测试通过 64/64](validation.md#unit-tests) | — |
-| [LIBERO 物体操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | — | [同输入数值对齐 2,000/2,000 回合](validation.md#libero) |
-| [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | — | [同输入数值对齐 10,030/10,030 回合](validation.md#libero-plus) |
-| [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | — | [同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
-| [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | — | [预处理未通过](validation.md#metaworld) |
-| [QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | — | [两步权重通过，前向超差](validation.md#qwenpi-training) |
-| [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | — | [同输入动作对齐 5/5 回合](validation.md#simplerenv) |
-| [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | — | [同输入动作对齐 5/5 回合](validation.md#robocasa-tabletop) |
-| [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | — | [同输入动作对齐 5/5 回合](validation.md#robotwin) |
-| [DOMINO 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | — | [同输入动作对齐 5/5 回合](validation.md#domino) |
-| [CALVIN 长程序列](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | — | [同输入动作对齐 5/5 序列](validation.md#calvin) |
-| [RoboCasa 365 家庭操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365) | — | [同输入动作对齐 5/5 回合](validation.md#robocasa-365) |
-| [BEHAVIOR 家庭任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | — | [固定输入推理验证通过](validation.md#behavior) |
-| [EvoDexBench 灵巧操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | — | [固定输入推理验证通过](validation.md#evodexbench) |
-| [RoboDojo 机器人评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo) | — | [固定输入推理验证通过](validation.md#robodojo) |
-| [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | — | [预处理未通过](validation.md#vln-ce) |
-| [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | — | [收发测试通过 56/56](validation.md#policy-serving) |
-| [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [官方自测通过 3/3](validation.md#umi-pretraining) | — |
-| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM)<br>[未验证](validation.md#cotrain) | — | — |
-| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)<br>[未验证](validation.md#vlm-training) | — | — |
-| [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)<br>[未验证](validation.md#vln-training) | — | — |
-| [扩展主干的本地 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4)<br>[未验证](validation.md#local-libero) | — | — |
-| [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [动作头测试通过](validation.md#discrete-diffusion) | — |
-| [机器人操作数据训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)<br>[未验证](validation.md#robotmanip) | — | — |
-| [NeuralVLA 联合训练与评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)<br>[未验证](validation.md#neural-vla) | — | — |
-| [Franka 实机操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)<br>[未验证](validation.md#franka) | — | — |
-| [Realman 训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)<br>[未验证](validation.md#realman) | — | — |
-| [EgoVLA 实机评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)<br>[未验证](validation.md#egovla) | — | — |
-| [RoboChallenge 桌面任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)<br>[未验证](validation.md#robochallenge) | — | — |
-| [Unitree G1 全身控制](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)<br>[未验证](validation.md#unitree-g1) | — | — |
-| [RoboScope Kit 策略接入](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [部分验证](validation.md#roboscope) | [动作对比通过 56/56](validation.md#roboscope) |
-| [OpenLambda 小模型测试](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [测试通过 35/35](validation.md#openlambda) | — |
-| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | — | [原版运行失败](validation.md#simple) |
-| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | — | [原版运行失败](validation.md#humano) |
+| 项目 | 实测设备与结果 |
+|---|---|
+| [单元测试](testing.md) | [CPU · 测试通过 64/64](validation.md#unit-tests) |
+| [LIBERO 物体操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | [NVIDIA / CUDA · 同输入数值对齐 2,000/2,000 回合](validation.md#libero) |
+| [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合](validation.md#libero-plus) |
+| [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
+| [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 预处理未通过](validation.md#metaworld) |
+| [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 两步短测中权重通过，前向超差](validation.md#qwenpi-training) |
+| [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#simplerenv) |
+| [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-tabletop) |
+| [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robotwin) |
+| [DOMINO 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#domino) |
+| [CALVIN 长程序列](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 序列](validation.md#calvin) |
+| [RoboCasa 365 家庭操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-365) |
+| [BEHAVIOR 家庭任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#behavior) |
+| [EvoDexBench 灵巧操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#evodexbench) |
+| [RoboDojo 机器人评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#robodojo) |
+| [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 预处理未通过](validation.md#vln-ce) |
+| [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · 收发测试通过 56/56](validation.md#policy-serving) |
+| [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · 官方自测通过 3/3](validation.md#umi-pretraining) |
+| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [未验证](validation.md#cotrain) |
+| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [未验证](validation.md#vlm-training) |
+| [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [未验证](validation.md#vln-training) |
+| [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
+| [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [未验证](validation.md#discrete-diffusion) |
+| [MiniCPM-RobotManip · LIBERO 微调](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip) | [未验证](validation.md#robotmanip) |
+| [NeuroVLA 历史状态支持](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) | [未验证](validation.md#neural-vla) |
+| [Franka 实机操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka) | [未验证](validation.md#franka) |
+| [Realman 训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman) | [未验证](validation.md#realman) |
+| [EgoVLA 实机评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA) | [未验证](validation.md#egovla) |
+| [RoboChallenge 桌面任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2) | [未验证](validation.md#robochallenge) |
+| [Unitree G1 全身控制](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody) | [未验证](validation.md#unitree-g1) |
+| [RoboScope Kit 策略接入](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [CPU · 已计入单测的 19 项接口测试通过](validation.md#roboscope)<br>[NVIDIA / CUDA · 动作对比通过 56/56](validation.md#roboscope) |
+| [OpenLambda 小模型测试](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [CPU · 测试通过 35/35](validation.md#openlambda) |
+| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · 原版运行失败](validation.md#simple) |
+| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · 原版运行失败](validation.md#humano) |

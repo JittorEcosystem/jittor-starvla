@@ -11,7 +11,6 @@
 - [RoboScope Kit policies](roboscope.en.md)
 - [OpenLambda tests](openlambda.en.md)
 - [SIMPLE and HUMANO policies](lambda-sim.en.md)
-- [Model registry and CPU predictions](model-smoke.en.md)
 - [Development](development.en.md)
 - [Validation by task](validation.en.md)
 

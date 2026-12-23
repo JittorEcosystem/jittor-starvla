@@ -34,7 +34,7 @@ class SupportMatrixTests(unittest.TestCase):
         for task in tasks:
             for device in matrix.DEVICES:
                 run_id, run = runs.get((task, device), (None, {}))
-                if run.get("status") in ("partial", "verified"):
+                if run.get("status") in ("partial", "verified") and not run.get("diagnostic_only"):
                     executions.append(run_id)
         for lang, suffix in (("zh", ".md"), ("en", ".en.md")):
             pages = matrix.render(self.data, lang)
@@ -53,9 +53,13 @@ class SupportMatrixTests(unittest.TestCase):
             self.assertNotIn("support/results.json", detail)
             self.assertIn(history["overview"][lang], detail.split('<a id="history"></a>')[1])
             rows = [line for line in support.splitlines() if line.startswith("| ")]
-            measured = set(runs) | {(task, probe["device"]) for task, probe in scope["checks"].items()}
-            columns = [d for d in matrix.DEVICES if any(key[1] == d for key in measured)]
-            self.assertEqual(rows[0].strip("| ").split(" | ")[1:], [matrix.DEVICES[d] for d in columns])
+            measured = {key for key, (_, run) in runs.items() if not run.get("diagnostic_only")}
+            measured.update((task, probe["device"]) for task, probe in scope["checks"].items()
+                            if not probe.get("diagnostic_only"))
+            self.assertEqual(rows[0], "| 项目 | 实测设备与结果 |" if lang == "zh" else "| Item | Device and result |")
+            for d, label in matrix.DEVICES.items():
+                if not any(device == d for _, device in measured):
+                    self.assertNotIn(label, support + detail)
             self.assertEqual(len(rows), len(tasks) + 1)
             for row, task in zip(rows[1:], tasks):
                 section = detail.split(f'<a id="{task}"></a>', 1)[1].split('<a id="', 1)[0]
@@ -65,19 +69,18 @@ class SupportMatrixTests(unittest.TestCase):
                     self.assertIn(matrix.official(path, pins["upstream"]["source_commit"]), section)
                 target = (f"testing{suffix}" if task == "unit-tests"
                           else matrix.official(paths[0], pins["upstream"]["source_commit"]))
-                item, *devices = row.strip("| ").split(" | ")
-                source = f"[{tasks[task][lang]}]({target})"
-                observed = [d for d in columns if (task, d) in measured]
+                item, results = row.strip("| ").split(" | ")
+                self.assertEqual(item, f"[{tasks[task][lang]}]({target})")
+                observed = [d for d in matrix.DEVICES if (task, d) in measured]
                 if not observed:
                     label = "未验证" if lang == "zh" else "Unverified"
-                    source += f"<br>[{label}](validation{suffix}#{task})"
-                self.assertEqual(item, source)
-                self.assertEqual(len(devices), len(columns))
-                for d, cell in zip(columns, devices):
-                    if d in observed:
-                        self.assertIn(f"(validation{suffix}#{task})", cell)
-                    else:
-                        self.assertEqual(cell, "—")
+                    self.assertEqual(results, f"[{label}](validation{suffix}#{task})")
+                else:
+                    cells = results.split("<br>")
+                    self.assertEqual(len(cells), len(observed))
+                    for d, cell in zip(observed, cells):
+                        self.assertTrue(cell.startswith(f"[{matrix.DEVICES[d]} · "))
+                        self.assertTrue(cell.endswith(f"](validation{suffix}#{task})"))
                 heading = ("| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |" if lang == "zh"
                            else "| Device | Selected scope | Full acceptance | Evidence | Not covered |")
                 self.assertEqual(section.count(heading), int(bool(observed)))
@@ -105,10 +108,17 @@ class SupportMatrixTests(unittest.TestCase):
             detail = "\n".join(pages["validation" + suffix])
             unit = next(row for row in rows if f"(validation{suffix}#unit-tests)" in row)
             self.assertIn("64/64", unit)
-            self.assertTrue(unit.endswith(" | — |"))
+            self.assertIn("[CPU · ", unit)
+            self.assertNotIn("NVIDIA", unit)
+            self.assertNotIn("45/45", detail)
+            self.assertNotIn("2,054", detail)
             self.assertNotIn("NVIDIA", detail.split('<a id="unit-tests"></a>')[1].split('<a id="')[0])
             for task, probe in scope["checks"].items():
                 row = next(line for line in rows if f"(validation{suffix}#{task})" in line)
+                if probe.get("diagnostic_only"):
+                    self.assertNotIn(probe["summary"][lang], row + detail)
+                    self.assertNotIn("execution-discrete-head-cpu", detail)
+                    continue
                 if "points" not in probe:
                     self.assertIn(probe["summary"][lang], row)
                     continue
@@ -145,9 +155,9 @@ class SupportMatrixTests(unittest.TestCase):
         for field in ("points", "exact"):
             more["libero"].pop(field)
         pages = matrix.render((tasks, dict(scope, checks=more), pins, runs, history), "en")
-        self.assertIn("| Item | CPU | NVIDIA / CUDA | AMD / ROCm |", pages["support.en.md"])
         row = next(line for line in pages["support.en.md"] if "(validation.en.md#libero)" in line)
-        self.assertIn("Launch failed", row)
+        self.assertIn("[AMD / ROCm · Launch failed]", row)
+        self.assertEqual(sum("AMD / ROCm" in line for line in pages["support.en.md"]), 1)
         self.assertNotIn("2,000/2,000", row)
 
     def test_invalid_names_and_ambiguous_task_anchors_are_rejected(self):
@@ -205,6 +215,24 @@ class SupportMatrixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unresolved failure"):
                 matrix.load_data(root)
 
+    def test_local_diagnostics_must_have_matching_evidence_and_cannot_hide_failures(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
+            shutil.copytree(matrix.ROOT / "support", root / "support")
+            path = root / "support/results.json"
+            original = matrix.read(path)
+            for change in ({"outcome": "error"}, {"outcome": "mismatch"}, {"diagnostic_only": False},
+                           {"evidence": ["a" * 64, "b" * 64]}, None):
+                data = copy.deepcopy(original)
+                if change is None:
+                    del data["checks"]["discrete-diffusion"]
+                else:
+                    data["checks"]["discrete-diffusion"].update(change)
+                path.write_text(json.dumps(data), encoding="utf-8")
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "diagnostic"):
+                    matrix.load_data(root)
+
     def test_bad_episode_counts_cannot_replace_the_alignment_result(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -230,7 +258,7 @@ class SupportMatrixTests(unittest.TestCase):
         local = dict(scope, checks={task: check})
         matrix.check_probes(local["checks"], scope["cases"])
         pages = matrix.render((tasks, local, pins, {}, history), "en")
-        self.assertIn("[1/1 rollout passed](validation.en.md#libero)", "\n".join(pages["support.en.md"]))
+        self.assertIn("[NVIDIA / CUDA · 1/1 rollout passed](validation.en.md#libero)", "\n".join(pages["support.en.md"]))
         section = "\n".join(pages["validation.en.md"]).split('<a id="libero"></a>')[1].split('<a id="')[0]
         self.assertIn("One task only.", section)
         self.assertIn("| NVIDIA / CUDA | 1/1 rollout passed | Unverified |", section)

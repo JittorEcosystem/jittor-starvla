@@ -20,8 +20,8 @@
     "en": "MetaWorld MT50 manipulation"
   },
   "qwenpi-training": {
-    "zh": "QwenPI 训练",
-    "en": "QwenPI training"
+    "zh": "LIBERO · QwenPI 训练",
+    "en": "LIBERO · QwenPI training"
   },
   "simplerenv": {
     "zh": "SimplerEnv 策略评测",
@@ -84,20 +84,20 @@
     "en": "Vision-language navigation training"
   },
   "local-libero": {
-    "zh": "扩展主干的本地 LIBERO 评测",
-    "en": "Local LIBERO evaluation with alternative backbones"
+    "zh": "Gemma4 与 MiniCPM 的 LIBERO 评测",
+    "en": "LIBERO evaluation with Gemma4 and MiniCPM"
   },
   "discrete-diffusion": {
     "zh": "离散扩散动作建模",
     "en": "Discrete diffusion for actions"
   },
   "robotmanip": {
-    "zh": "机器人操作数据训练",
-    "en": "RobotManip training"
+    "zh": "MiniCPM-RobotManip · LIBERO 微调",
+    "en": "MiniCPM-RobotManip · LIBERO fine-tuning"
   },
   "neural-vla": {
-    "zh": "NeuralVLA 联合训练与评测",
-    "en": "NeuralVLA co-training and evaluation"
+    "zh": "NeuroVLA 历史状态支持",
+    "en": "NeuroVLA historical state support"
   },
   "franka": {
     "zh": "Franka 实机操作",

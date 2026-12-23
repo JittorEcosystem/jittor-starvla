@@ -16,7 +16,7 @@
 
 在 RTX 4090 上，[LIBERO](docs/validation.md#libero) 的 **2,000/2,000 个配对回合通过同输入数值对齐检查**。两端独立控制时，PyTorch 完成 1,967 回合，Jittor 完成 1,963 回合，两端都完成的有 1,947 回合。[LIBERO-plus](docs/validation.md#libero-plus) 的 10,030 回合和 [VLA-Arena](docs/validation.md#vla-arena) 的 1,700 回合也通过了同输入检查。
 
-以上为正式实验结果，仓库整理后另做回归抽查。QwenPI 两步训练的权重通过，前向输出仍有超差。详见[功能与芯片支持](docs/support.md)。
+以上为正式实验结果，仓库整理后另做回归抽查。QwenPI 两步训练的权重通过，前向输出仍有超差。验证结论仅限[功能与芯片支持](docs/support.md)列出的设备和场景。
 
 ## 开始使用
 

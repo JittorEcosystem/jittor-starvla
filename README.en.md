@@ -16,7 +16,7 @@ On CPU, Jittor and native PyTorch each passed **64/64 StarVLA unit tests** and *
 
 On an RTX 4090, **2,000/2,000 paired [LIBERO](docs/validation.en.md#libero) episodes passed same-input numerical checks**. In independent rollouts, PyTorch completed the task in 1,967 episodes, Jittor in 1,963 and both in 1,947. Same-input checks also passed across 10,030 [LIBERO-plus](docs/validation.en.md#libero-plus) episodes and 1,700 [VLA-Arena](docs/validation.en.md#vla-arena) episodes.
 
-These counts come from the original evaluations. We ran separate regression samples after reorganizing the repository. After two QwenPI training steps, saved weights met tolerance but some forward outputs did not. See [feature and device support](docs/support.en.md).
+These counts come from the original evaluations. We ran separate regression samples after reorganizing the repository. After two QwenPI training steps, saved weights met tolerance but some forward outputs did not. Results apply only to the devices and scenarios listed in [feature and device support](docs/support.en.md).
 
 ## Getting started
 
