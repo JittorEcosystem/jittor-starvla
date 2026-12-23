@@ -12,7 +12,7 @@
 | Jittor / jittor-compat | 2.0.2，固定在 [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | 本 adapter | 2.0.0.dev2（开发版） |
 
-在 Linux x86_64 的 AMD EPYC 7763 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游测试**和 **35/35 项 OpenLambda 小模型测试**。目录列出 16 个仿真基准。完整仿真、训练和性能需按设备分别验收。详见[功能与芯片支持](docs/support.md)。
+在 Linux x86_64 的 AMD EPYC 7763 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游测试**和 **35/35 项 OpenLambda 小模型测试**。在 RTX 4090 上抽测了 12 个仿真基准的策略推理，**1,851/1,851 个同输入检查点通过**。LIBERO 另做了闭环抽测。QwenPI 两步训练的权重通过，前向输出仍有超差。详见[功能与芯片支持](docs/support.md)。
 
 ## 开始使用
 

@@ -1,6 +1,7 @@
 """Offline checks for matrix provenance, evidence gates and bilingual rendering."""
 
 import copy
+import json
 import re
 import shutil
 import tempfile
@@ -49,7 +50,7 @@ class SupportMatrixTests(unittest.TestCase):
                 target = (matrix.ROOT / (page + suffix)).read_text(encoding="utf-8")
                 self.assertEqual(target.count(f'<a id="{anchor}"></a>'), 1)
             self.assertNotIn("#history", support)
-            self.assertNotIn("CPU", support)
+            self.assertFalse(any("CPU" in line for line in support.splitlines() if line.startswith("| ")))
             self.assertNotIn("support/results.json", detail)
             self.assertIn(history["overview"][lang], detail.split('<a id="history"></a>')[1])
             rows = [line for line in support.splitlines() if line.startswith("| ")]
@@ -116,7 +117,61 @@ class SupportMatrixTests(unittest.TestCase):
             revised = matrix.render((tasks, scope, pins, {}, changed), lang)[file]
             self.assertEqual(baseline, revised)
             label = matrix.STATUS["unverified"][int(lang == "en")]
-            self.assertEqual("\n".join(baseline).count(f"[{label}]"), len(tasks) * 3)
+            no_checks = dict(scope, checks={})
+            without_runs = matrix.render((tasks, no_checks, pins, {}, changed), lang)[file]
+            self.assertEqual("\n".join(without_runs).count(f"[{label}]"), len(tasks) * 3)
+
+    def test_failing_or_uncounted_comparisons_cannot_certify_a_device(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
+            shutil.copytree(matrix.ROOT / "support", root / "support")
+            path = root / "support/results.json"
+            results = matrix.read(path)
+            check = results["checks"]["libero"]
+            self.assertGreater(check["points"], 0)
+            removed = results["runs"].pop("libero-cuda")
+            path.write_text(json.dumps(results), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unreviewed device comparison"):
+                matrix.load_data(root)
+            results["runs"]["libero-cuda"] = removed
+            results["checks"]["roboscope"]["outcome"] = "mismatch"
+            path.write_text(json.dumps(results), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unresolved failure"):
+                matrix.load_data(root)
+
+    def test_scoped_results_never_promote_the_device(self):
+        tasks, scope, pins, _, history = self.data
+        task = "libero"
+        check = dict(summary={"en": "1/1 rollout passed", "zh": "闭环通过 1/1"},
+                     detail={"en": "One task only.", "zh": "仅一个任务。"},
+                     scope_sha256=matrix.case_hash(scope["cases"][task]),
+                     adapter_sha256=matrix.adapter_digest(), outcome="passed", device="cuda",
+                     evidence=["a" * 64, "b" * 64])
+        local = dict(scope, checks={task: check})
+        matrix.check_probes(local["checks"], scope["cases"])
+        pages = matrix.render((tasks, local, pins, {}, history), "en")
+        self.assertIn("[1/1 rollout passed](validation.en.md#libero)", "\n".join(pages["support.en.md"]))
+        section = "\n".join(pages["validation.en.md"]).split('<a id="libero"></a>')[1].split('<a id="')[0]
+        self.assertIn("One task only.", section)
+        self.assertIn("| NVIDIA / CUDA | 1/1 rollout passed | Unverified |", section)
+        self.assertNotIn("execution-", section)
+        for changes in ({"evidence": []}, {"evidence": ["a" * 64]}, {"evidence": ["invalid"]},
+                        {"scope_sha256": "0" * 64}, {"adapter_sha256": "0" * 64},
+                        {"device": "unknown"}, {"outcome": "verified"}, {"points": -1},
+                        {"points": 1, "exact": 2}, {"points": 1, "exact": 0, "outcome": "mismatch"}, {"detail": {"zh": "只有中文"}}):
+            with self.subTest(field=next(iter(changes))), self.assertRaises(ValueError):
+                matrix.check_probes({task: dict(check, **changes)}, scope["cases"])
+
+    def test_roboscope_cpu_contracts_belong_to_the_named_suite(self):
+        _, scope, pins, runs, _ = self.data
+        name, record = runs["roboscope", "cpu"]
+        self.assertEqual(set(record["passed_nodes"]), matrix.selected_nodes("roboscope"))
+        self.assertEqual(record["status"], "partial")
+        outside = next(iter(matrix.unit_nodes() - matrix.selected_nodes("roboscope")))
+        for mutation in (dict(status="verified", full_scope=True), dict(passed_nodes=[outside])):
+            with self.assertRaises(ValueError):
+                matrix.check_runs({name: dict(record, **mutation)}, scope["cases"], pins)
 
     def test_missing_or_dirty_evidence_is_rejected(self):
         _, scope, pins, _, _ = self.data

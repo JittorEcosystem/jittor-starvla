@@ -29,6 +29,12 @@ Follow the [JittorEcosystem support matrix specification](https://github.com/Jit
 - `SUPPORT_DEVICES` controls the public CUDA, ROCm and Ascend columns. Each status links to a stable task anchor in the validation page. The tools retain CPU coverage and display CPU rows only for recorded cases. Accelerator validation may start directly on the target device.
 - Each task has one table showing the device, selected scope, result, evidence and uncovered scope. Executed configurations link to generated summaries with nodes, hardware, configuration and evidence digests. Earlier experiments appear separately at the end of the validation page.
 
+## Recording sample checks and findings
+
+Key `checks` in `results.json` by task ID. Supply the device, outcome, bilingual summary and scope. Use `passed` for the stated check, `mismatch` for an out-of-tolerance result and `error` for interrupted execution. Include adapter and scope digests and the ordered list of report hashes. For a combined digest, concatenate the hexadecimal SHA-256 values in record order, ending each line with LF, then hash the result with SHA-256.
+
+Sample text and device acceptance are independent. Set `points` (total checkpoints) and `exact` (exact matches) only for reviewed, same-input device comparisons. Use `selection` on a run to describe the actual scope. RoboScope CPU contracts come from the upstream suite and real policy responses are checked separately.
+
 ## Recording a device run
 
 1. Install the pinned sources and integration in isolation. Record actual hardware, official nodes or examples, residency, fallback counts and exit results. Keep raw artifacts outside Git. Repeat validation after revision or configuration changes.

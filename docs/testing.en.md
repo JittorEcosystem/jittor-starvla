@@ -31,6 +31,14 @@ Inventory and path checks establish source availability only. Some benchmarks ne
 
 An upstream suite passes when every expected case is collected and passes setup, execution and teardown with zero skips, failures and backend fallbacks. For numerical comparisons, use the same device, weights and inputs in two independent environments. Match shapes and dtypes, require finite outputs and check each value against the PyTorch reference `p` using `abs(j - p) <= atol + rtol * abs(p)`. For FP32 use `atol=1e-5` and `rtol=1.3e-6`. For BF16 use `atol=1e-5` and `rtol=0.016`. Compare integer and Boolean outputs exactly. Record simulation success separately.
 
+### Reading the sample results
+
+Each checkpoint compares one entire tensor. An 8 × 7 action chunk counts as one checkpoint and passes only if all 56 values meet tolerance. LIBERO gripper decisions are also checked at its 0.5 threshold. Same-input predictions and independently controlled rollouts are assessed separately.
+
+The RTX 4090 comparisons used separate processes with shared cuBLAS and cuBLASLt libraries from the PyTorch environment and `CUBLAS_WORKSPACE_CONFIG=:4096:8`. Stochastic policies received matched input noise. Check weights and inputs before comparison, then check parameter residency and the Jittor fallback counter. Repeat the sample if the math library or algorithm changes. Counts cover the observed tensors, not every internal operator.
+
+**Passed** describes the named output or test. **Partial** means the device has passed a subset while other requirements, such as a full task suite or simulator runs, remain open. Training reports forward agreement and saved weights independently.
+
 ## 2. Run upstream tests
 
 Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 64 CPU tests from twelve files.
