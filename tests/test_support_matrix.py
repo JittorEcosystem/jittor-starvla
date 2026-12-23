@@ -220,6 +220,14 @@ class SupportMatrixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unresolved failure"):
                 matrix.load_data(root)
 
+    def test_discrete_diffusion_requires_the_full_path_and_unchanged_launcher(self):
+        _, scope, pins, runs, _ = self.data
+        key, record = runs["discrete-diffusion", "cuda"]
+        self.assertEqual(record["status"], "verified")
+        for mutation in (dict(launcher_sha256="b" * 64), dict(passed_nodes=record["passed_nodes"][:1])):
+            with self.assertRaises(ValueError):
+                matrix.check_runs({key: dict(record, **mutation)}, scope["cases"], pins)
+
     def test_local_diagnostics_must_have_matching_evidence_and_cannot_hide_failures(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -227,6 +235,17 @@ class SupportMatrixTests(unittest.TestCase):
             shutil.copytree(matrix.ROOT / "support", root / "support")
             path = root / "support/results.json"
             original = matrix.read(path)
+            # Recreate a head-only diagnostic without depending on the active evidence.
+            probe = original["checks"]["discrete-diffusion"]
+            probe["diagnostic_only"] = True
+            record = original["runs"]["discrete-diffusion-cuda"]
+            record.update(diagnostic_only=True, status="partial", full_scope=False,
+                          passed_nodes=record["passed_nodes"][-1:],
+                          limitations={"zh": "仅动作头", "en": "Head only"})
+            path.write_text(json.dumps(original), encoding="utf-8")
+            data = matrix.load_data(root)
+            self.assertNotIn("execution-discrete-diffusion-cuda",
+                             "\n".join(matrix.render(data, "en")["validation.en.md"]))
             for change in ({"outcome": "error"}, {"outcome": "mismatch"}, {"diagnostic_only": False},
                            {"evidence": ["a" * 64, "b" * 64]}, None):
                 data = copy.deepcopy(original)

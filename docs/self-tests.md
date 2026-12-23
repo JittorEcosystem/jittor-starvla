@@ -85,6 +85,25 @@ python run.py selftest --backend jittor --case qwen-gr00t --vlm "$vlm"
 
 模型和 LeRobot 默认读 `examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml`，支持 `--config` 指定兼容的本地配置。启动器在输出目录写入应用覆盖项的副本。模型选择指定架构、本地底座和 SDPA。Jittor 复用项目的静态图像处理器、位置索引和视觉语言主干适配。
 
+## 离散扩散推理对照
+
+使用[上游 RoboTwin 仿真配置](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion)。需要两个推理环境、一张支持 BF16 的 NVIDIA GPU 和约 20 GB 的额外存储。将自己的一组 RoboTwin 观测保存为 `observation.npz`。用 `np.savez("observation.npz", image=views, lang=instruction)` 写入三张按模型顺序排列的 RGB 图像和一条非空指令。`views` 为形状 `(3, 224, 224, 3)` 的 uint8 数组，`instruction` 为字符串。
+
+```bash
+out="$(mktemp -d)"
+vlm="$PWD/models/Qwen2.5-VL-3B-Instruct"
+mt="$PWD/models/mt50-la"
+python run.py weights --benchmark MetaWorld --variant la_finetune --base --assets-only --directory "$vlm" --download
+python run.py weights --benchmark MetaWorld --variant la_finetune --directory "$mt" --download
+for backend in pytorch jittor; do
+  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" \
+    --vlm "$vlm" --checkpoint "$mt/checkpoints/steps_60000_pytorch_model.pt" \
+    --input "$PWD/observation.npz" --output "$out" || break
+done
+```
+
+仅从 MT50 策略载入视觉语言主干。PyTorch 以种子 42 初始化离散动作头，Jittor 读取同一份初始权重。两端都在动作头入口将特征转成 FP32，使用零温度完成 8 轮 MaskGIT 解码。`jittor.json` 中的 `aligned` 要求输入、权重一致，224 个归一化动作值逐值相同且回退为零。动作头没有经过训练，输出只用于数值检查，不能用于控制机器人。
+
 ## 查看结果
 
 运行时会打印一个 `outputs/selftests/` 下的新目录，也可用 `--output` 指定尚不存在的目录。请放在源码、模型和数据目录之外。`stdout.log` 保存脚本输出，`report.json` 记录入口指纹、后端、设备和结果。运行阶段异常会将状态记为 `failed` 并向上抛出。参数或源码预检失败时可能尚未创建目录。

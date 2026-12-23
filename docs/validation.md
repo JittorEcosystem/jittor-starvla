@@ -375,6 +375,10 @@
 
 [独立仿真成功](#history) · PyTorch 377/500 · Jittor 381/500 · 两端均成功 375/500
 
+**单独补测 · MT50 全部 50 项补测通过**
+
+每项各跑 1 回合，环境种子 4042。两端遇到的 1,493 个去重输入均双向回放。每份比对 356 个张量摘要及一个 8 × 4 动作块，533,001 项全部相同。独立仿真成功数为 PyTorch 37/50、Jittor 38/50，两端均成功 37/50。仅 handle-pull-v3 的结果不同，PyTorch 到 400 步未完成，Jittor 在第 291 步成功。各任务噪声种子和动作块数量见执行摘要。
+
 评测 50 个操作任务，按回合和动作块记录图像、语言与噪声。
 
 [`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld)
@@ -446,7 +450,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-metaworld-cuda) | 第 4 号任务首帧及噪声对照通过。50 项任务的正式仿真另列。 |
+| NVIDIA / CUDA | MT50 全部 50 项补测通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-metaworld-cuda) | — |
 
 </details>
 
@@ -456,7 +460,7 @@
 
 **冻结主干两步训练数值对齐通过**
 
-LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)
+LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。对照时还固定了每步的 dropout 掩码。公开 Jittor 入口另用一条 112 帧轨迹独立完成两步和最终保存，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)
 
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
@@ -507,6 +511,10 @@ LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处
 
 [独立仿真成功](#history) · PyTorch 2/5 · Jittor 3/5 · 两端均成功 2/5
 
+**单独补测 · GR1 三个场景验证通过**
+
+GR1 单视角输入，使用 gr1 反归一化统计。两端都完成杯子入抽屉，均未完成土豆、牛奶入微波炉，各成功 1/3。仿真环境按旧版物体包围盒补齐定位点，按路径补充缺失的外观资源，保留原碰撞几何。回放 PyTorch 轨迹，180/180 个动作块及 990/990 个抽查张量在容差内，动作最大绝对差 2.86 × 10⁻⁶。
+
 验证桌面任务及场景配置，注明夹具和机器人差异。
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
@@ -516,7 +524,7 @@ LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-tabletop-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | GR1 三个场景验证通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-robocasa-tabletop-cuda) | — |
 
 </details>
 
@@ -619,6 +627,10 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 [独立仿真成功](#history) · PyTorch 0/5 · Jittor 0/5 · 两端均成功 0/5
 
+**单独补测 · Atomic-Seen 三个场景验证通过**
+
+采用第三方 seen-34 第 50,000 步策略。OpenDrawer、OpenCabinet、TurnOnSinkFaucet 的种子分别为 13、14、15，两个后端均完成评测，任务成功数各为 0/3。客户端使用左视图和 32 维状态。回放 PyTorch 轨迹，189/189 个动作块、2,871/2,871 个抽查张量在容差内，动作最大绝对差 0。未覆盖组合任务。
+
 按策略权重和场景划分评测家庭任务。
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
@@ -628,7 +640,7 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-365-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | Atomic-Seen 三个场景验证通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-robocasa-365-cuda) | — |
 
 </details>
 
@@ -780,11 +792,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 离散扩散动作建模
 
+**未训练动作头单帧推理对齐 224/224**
+
+真实 RoboTwin 三视角图像和指令，MT50 第 60,000 步 Qwen2.5-VL-3B 主干，两个后端共用种子 42 初始化的 36 层动作头。核对了 1,381 个状态张量。常规 MaskGIT 解码 8 轮，16 × 14 个归一化动作值逐值相同，回退 0 次。另一次带中间输出采集的对照中，462 个检查点全部相同。这里验证模型计算路径，不含训练后策略表现或实时分块解码。[复现步骤](self-tests.md)
+
 运行上游离散扩散模型示例。
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) · [`starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | 单帧确定性推理，未训练动作头 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-discrete-diffusion-cuda) | — |
 
 <a id="robotmanip"></a>
 
@@ -846,11 +864,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## RoboChallenge 桌面任务
 
+**UR5 数据转换通过，自测动作超差**
+
+Table30v2 第 188 条轨迹的 954 帧转换为 953 条记录，6,671 个状态值和 7,624 个动作值完全一致。采用第三方 Travor278 的 100 步碎纸任务权重和相同构造输入，预热一次后测三次。归一化动作仅 1/192 在容差内，实际动作 4/192，最大绝对差 0.010634。两个本地模拟请求都返回 HTTP 200，输入不同，仅验证通信。未使用真机。
+
 验证 Table30v2 数据转换与评测。
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | UR5 数据转换通过，自测动作超差 | 未验证 | — | 未达到整项验收条件。 |
 
 <a id="unitree-g1"></a>
 
@@ -1082,18 +1106,67 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 50 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · la_finetune · checkpoint config
 - image + instruction + fixed policy noise
 - 整项验收目标 · all MT50 tasks with seed and per-task counts
-- Jittor SHA-256 `e61f1a790c9171454d8c02f28c79b9250f32a08535b55863924fa72c5fe3bd73`
-- PyTorch SHA-256 `f734bbe16c8ea47d39b283fa4683ce3277525a35b407ef7c22eb0b12ee0ac5e9`
+- Jittor SHA-256 `79de8b23b479698a1eb5c5c6c5082a6a127b45fbf0f5430414baec810b51d172`
+- PyTorch SHA-256 `d6726d19fd3ab7648760617e23b624b149dbb8a01d949647936ae16a870bde08`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
+- `examples/simBenchmarks/MetaWorld::nut-assembly-v3::noise_seed_4042::chunks_19::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::basketball-v3::noise_seed_5042::chunks_95::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::bin-picking-v3::noise_seed_6042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::box-close-v3::noise_seed_7042::chunks_98::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::noise_seed_4042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-wall-v3::noise_seed_9042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-v3::noise_seed_10042::chunks_8::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-wall-v3::noise_seed_11042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-button-v3::noise_seed_12042::chunks_5::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-pull-v3::noise_seed_13042::chunks_18::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-push-v3::noise_seed_14042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::dial-turn-v3::noise_seed_15042::chunks_94::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::nut-disassemble-v3::noise_seed_16042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-close-v3::noise_seed_17042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-lock-v3::noise_seed_18042::chunks_89::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::door-v3::noise_seed_19042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-unlock-v3::noise_seed_20042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::hand-insert-v3::noise_seed_21042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::drawer-close-v3::noise_seed_22042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::drawer-open-v3::noise_seed_23042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::faucet-open-v3::noise_seed_24042::chunks_11::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::faucet-close-v3::noise_seed_25042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::hammer-v3::noise_seed_26042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-press-side-v3::noise_seed_27042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-press-v3::noise_seed_28042::chunks_5::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-pull-side-v3::noise_seed_29042::chunks_97::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::handle-pull-v3::noise_seed_30042::chunks_78::PT_0_JT_1`
+- `examples/simBenchmarks/MetaWorld::lever-pull-v3::noise_seed_31042::chunks_18::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::pick-place-wall-v3::noise_seed_32042::chunks_71::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::pick-out-of-hole-v3::noise_seed_33042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::pick-place-v3::noise_seed_34042::chunks_96::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::plate-slide-v3::noise_seed_35042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-side-v3::noise_seed_36042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-back-v3::noise_seed_37042::chunks_8::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-back-side-v3::noise_seed_38042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::peg-insertion-side-v3::noise_seed_39042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::peg-unplug-side-v3::noise_seed_40042::chunks_35::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::soccer-v3::noise_seed_41042::chunks_94::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::stick-push-v3::noise_seed_42042::chunks_17::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::stick-pull-v3::noise_seed_43042::chunks_21::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-v3::noise_seed_44042::chunks_16::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-wall-v3::noise_seed_45042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-back-v3::noise_seed_46042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::reach-v3::noise_seed_47042::chunks_93::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::reach-wall-v3::noise_seed_48042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::shelf-place-v3::noise_seed_49042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::sweep-into-goal-v3::noise_seed_50042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::sweep-v3::noise_seed_51042::chunks_23::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::window-open-v3::noise_seed_52042::chunks_11::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::window-close-v3::noise_seed_53042::chunks_17::PT_1_JT_1`
 
 </details>
 
@@ -1148,18 +1221,20 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + instruction -> 16x29
 - 整项验收目标 · check gr1 statistics, per-scene outcomes
-- Jittor SHA-256 `89843bdc52f9494aff3a0d614c6d21ffb0ca339cf1f9c56ea6a534adfcd77b3f`
-- PyTorch SHA-256 `9f123667a82784eeda619be37f506e3062d0780d80a7fb3abaa06e6177a0782b`
+- Jittor SHA-256 `1eefacb86d01573888808dc5da0f0c9c54e6ef70caf1f9579198bc00c8248762`
+- PyTorch SHA-256 `6903439ef800fbb5fb8141f92d9b477453284e1c8d7d3c289ec424cda7b6feee`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/Robocasa_tabletop::Robocasa_tabletop-qwen3_oft::gr1::predict_action`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPCupToDrawerClose_GR1ArmsAndWaistFourierHands_Env`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPPotatoToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPMilkToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env`
 
 </details>
 
@@ -1238,18 +1313,20 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwenpi_seen34_50k · checkpoint config
 - RGB, state and instruction
 - 整项验收目标 · report per scene and seen task split
-- Jittor SHA-256 `09038b798509cc2e8c8a2facfa9cd6cc1fccdba4f96055707940494e7c17442f`
-- PyTorch SHA-256 `5a4038311ab8f97d9a4b3e0333421e2abccec48b3dbce37bc0ae0abcc297ffe5`
+- Jittor SHA-256 `6aea14e231e1fb334ee0bc91519cdeeddaaa418c907bf481320149316bcb3c47`
+- PyTorch SHA-256 `c196cd5f52da9cbfdf4c16193e4831b3d2930bd9f44df4f14c7c418daab05ae5`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/Robocasa_365::Robocasa_365-qwenpi_seen34_50k::predict_action`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::OpenDrawer::seed_13`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::OpenCabinet::seed_14`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::TurnOnSinkFaucet::seed_15`
 
 </details>
 
@@ -1379,6 +1456,28 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 - `examples/human2robots/UMI4Pretraining/train_files/test_masked_l1.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_registry.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_umi_dataloader.py`
+
+</details>
+
+<a id="execution-discrete-diffusion-cuda"></a>
+
+### [离散扩散动作建模](#discrete-diffusion) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · QwenDiscreteDiffusion · BF16 MT50 backbone, FP32 head
+- RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds
+- 整项验收目标 · action head and end-to-end inference against PyTorch
+- Jittor SHA-256 `82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a`
+- PyTorch SHA-256 `650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
+- `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
 
 </details>
 

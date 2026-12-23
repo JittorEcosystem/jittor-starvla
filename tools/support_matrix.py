@@ -215,6 +215,12 @@ def check_runs(runs, cases, current):
                     require(".." not in PurePosixPath(file).parts and any(
                         file == src or file.startswith(src + "/") for src in cases[key[0]]["upstream"]
                     ), f"unrelated upstream target: {node}")
+            if key == ("discrete-diffusion", "cuda") and status == "verified":
+                launcher = ROOT / "tools/check_discrete.py"
+                require(run.get("launcher_sha256") == hashlib.sha256(launcher.read_bytes()).hexdigest(),
+                        "Discrete diffusion launcher changed")
+                require({node.split("::")[-1] for node in nodes} == {"predict_action", "MaskGIT"},
+                        "Missing end-to-end or action-head check")
             if key[0] == "openlambda":
                 require(run.get("launcher_sha256") == openlambda_launchers(), f"OpenLambda code changed: {run_id}")
                 prefix = "examples/modelExtensions/OpenLambda/test_lambda0.py::test_"

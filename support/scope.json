@@ -11,7 +11,6 @@
     "unit-tests",
     "roboscope",
     "openlambda",
-    "discrete-diffusion",
     "umi-pretraining",
     "neural-vla"
   ],
@@ -381,9 +380,9 @@
       },
       "profile": {
         "model": "QwenDiscreteDiffusion",
-        "input": "fixed two-layer features, state and masked tokens",
-        "precision": "FP32",
-        "device": "CPU",
+        "input": "RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds",
+        "precision": "BF16 MT50 backbone, FP32 head",
+        "device": "CUDA",
         "acceptance": "action head and end-to-end inference against PyTorch"
       }
     },

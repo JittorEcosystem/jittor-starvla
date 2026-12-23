@@ -375,6 +375,10 @@ Ten episodes on each of 50 tasks, excluding the pilot. All 356 digests and the a
 
 [Task success](#history) · PyTorch 377/500 · Jittor 381/500 · Both 375/500
 
+**Separate follow-up · Follow-up passed on all 50 MT50 tasks**
+
+One episode per task, environment seed 4042. Bidirectional replay covered all 1,493 distinct inputs encountered by either backend. Each comparison included 356 tensor digests and an 8 × 4 action chunk. All 533,001 checks matched exactly. Independent success was 37/50 for PyTorch and 38/50 for Jittor, with 37 shared successes. Only handle-pull-v3 differed. PyTorch timed out at 400 steps and Jittor succeeded at step 291. The execution summary lists per-task noise seeds and action chunk counts.
+
 Evaluate 50 manipulation tasks. Track image, instruction and noise by episode and action chunk.
 
 [`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld)
@@ -446,7 +450,7 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-metaworld-cuda) | Task 4 passed on the first frame with shared noise. The original 50-task rollouts are listed separately. |
+| NVIDIA / CUDA | Follow-up passed on all 50 MT50 tasks · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-metaworld-cuda) | — |
 
 </details>
 
@@ -456,7 +460,7 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 **Two frozen-backbone training steps passed parity checks**
 
-LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
+LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. Dropout masks were also fixed for parity. In a separate run, the public Jittor launcher completed two steps and saved a checkpoint on a 112-frame trajectory without injecting comparison inputs. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -507,6 +511,10 @@ Compared 300 action chunks and sampled 1,650 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 2/5 · Jittor 3/5 · Both 2/5
 
+**Separate follow-up · Three GR1 scene checks passed**
+
+Single-view GR1 with gr1 denormalization statistics. Both backends put the cup in the drawer. Neither completed the potato or milk microwave task, giving 1/3 each. The simulator used bounding boxes for missing placement sites and legacy visuals for missing assets, keeping collision geometry intact. On PyTorch observations, 180/180 action chunks and 990/990 sampled tensors met tolerance. Maximum absolute action difference was 2.86 × 10⁻⁶.
+
 Check tabletop tasks and scene settings, including any fixture or robot changes.
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
@@ -516,7 +524,7 @@ Check tabletop tasks and scene settings, including any fixture or robot changes.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-tabletop-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Three GR1 scene checks passed · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-robocasa-tabletop-cuda) | — |
 
 </details>
 
@@ -619,6 +627,10 @@ Compared 315 action chunks and sampled 4,785 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 0/5 · Jittor 0/5 · Both 0/5
 
+**Separate follow-up · Three Atomic-Seen scene checks passed**
+
+Third-party seen-34 checkpoint at step 50,000. OpenDrawer, OpenCabinet and TurnOnSinkFaucet ran with seeds 13, 14 and 15 respectively. Both backends finished evaluation with 0/3 task successes. The client supplied the left view and a 32-dimensional state. On PyTorch observations, 189/189 action chunks and 2,871/2,871 sampled tensors met tolerance. Maximum absolute action difference was zero. Composite tasks are outside this run.
+
 Evaluate household tasks by checkpoint and scene split.
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
@@ -628,7 +640,7 @@ Evaluate household tasks by checkpoint and scene split.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-365-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Three Atomic-Seen scene checks passed · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-robocasa-365-cuda) | — |
 
 </details>
 
@@ -780,11 +792,17 @@ No device results recorded.
 
 ## Discrete diffusion for actions
 
+**Single-frame inference with untrained head matched 224/224**
+
+One real three-view RoboTwin observation and instruction, a Qwen2.5-VL-3B backbone from MT50 step 60,000 and a shared 36-block head initialized with seed 42. The two backends matched 1,381 state tensors. After eight standard MaskGIT rounds all 16 × 14 normalized actions matched exactly with zero fallbacks. A separate instrumented comparison matched all 462 checkpoints. This checks model execution only. Trained policy performance and real-time chunking are outside this result. [Reproduction](self-tests.en.md)
+
 Run the upstream discrete diffusion example.
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) · [`starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | Single-frame deterministic inference with an untrained head · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-discrete-diffusion-cuda) | — |
 
 <a id="robotmanip"></a>
 
@@ -846,11 +864,17 @@ No device results recorded.
 
 ## RoboChallenge tabletop tasks
 
+**UR5 conversion passed, self-test actions exceeded tolerance**
+
+Table30v2 episode 188 yielded 953 records from 954 frames. All 6,671 state and 7,624 action values matched exactly. Using a third-party Travor278 100-step paper-shredding checkpoint and identical synthetic inputs, one warmup preceded three measured requests. Only 1/192 normalized and 4/192 physical action values met tolerance. Maximum absolute physical action difference was 0.010634. Both local mock requests returned HTTP 200 with different inputs, testing communication only. No robot was involved.
+
 Check Table30v2 data conversion and evaluation.
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | UR5 conversion passed, self-test actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
 
 <a id="unitree-g1"></a>
 
@@ -1082,18 +1106,67 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 50 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · la_finetune · checkpoint config
 - image + instruction + fixed policy noise
 - Full acceptance target · all MT50 tasks with seed and per-task counts
-- Jittor SHA-256 `e61f1a790c9171454d8c02f28c79b9250f32a08535b55863924fa72c5fe3bd73`
-- PyTorch SHA-256 `f734bbe16c8ea47d39b283fa4683ce3277525a35b407ef7c22eb0b12ee0ac5e9`
+- Jittor SHA-256 `79de8b23b479698a1eb5c5c6c5082a6a127b45fbf0f5430414baec810b51d172`
+- PyTorch SHA-256 `d6726d19fd3ab7648760617e23b624b149dbb8a01d949647936ae16a870bde08`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
+- `examples/simBenchmarks/MetaWorld::nut-assembly-v3::noise_seed_4042::chunks_19::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::basketball-v3::noise_seed_5042::chunks_95::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::bin-picking-v3::noise_seed_6042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::box-close-v3::noise_seed_7042::chunks_98::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::noise_seed_4042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-wall-v3::noise_seed_9042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-v3::noise_seed_10042::chunks_8::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::button-press-wall-v3::noise_seed_11042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-button-v3::noise_seed_12042::chunks_5::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-pull-v3::noise_seed_13042::chunks_18::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::coffee-push-v3::noise_seed_14042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::dial-turn-v3::noise_seed_15042::chunks_94::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::nut-disassemble-v3::noise_seed_16042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-close-v3::noise_seed_17042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-lock-v3::noise_seed_18042::chunks_89::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::door-v3::noise_seed_19042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::door-unlock-v3::noise_seed_20042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::hand-insert-v3::noise_seed_21042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::drawer-close-v3::noise_seed_22042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::drawer-open-v3::noise_seed_23042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::faucet-open-v3::noise_seed_24042::chunks_11::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::faucet-close-v3::noise_seed_25042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::hammer-v3::noise_seed_26042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-press-side-v3::noise_seed_27042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-press-v3::noise_seed_28042::chunks_5::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::handle-pull-side-v3::noise_seed_29042::chunks_97::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::handle-pull-v3::noise_seed_30042::chunks_78::PT_0_JT_1`
+- `examples/simBenchmarks/MetaWorld::lever-pull-v3::noise_seed_31042::chunks_18::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::pick-place-wall-v3::noise_seed_32042::chunks_71::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::pick-out-of-hole-v3::noise_seed_33042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::pick-place-v3::noise_seed_34042::chunks_96::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::plate-slide-v3::noise_seed_35042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-side-v3::noise_seed_36042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-back-v3::noise_seed_37042::chunks_8::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::plate-slide-back-side-v3::noise_seed_38042::chunks_6::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::peg-insertion-side-v3::noise_seed_39042::chunks_14::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::peg-unplug-side-v3::noise_seed_40042::chunks_35::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::soccer-v3::noise_seed_41042::chunks_94::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::stick-push-v3::noise_seed_42042::chunks_17::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::stick-pull-v3::noise_seed_43042::chunks_21::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-v3::noise_seed_44042::chunks_16::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-wall-v3::noise_seed_45042::chunks_9::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::push-back-v3::noise_seed_46042::chunks_50::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::reach-v3::noise_seed_47042::chunks_93::PT_0_JT_0`
+- `examples/simBenchmarks/MetaWorld::reach-wall-v3::noise_seed_48042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::shelf-place-v3::noise_seed_49042::chunks_10::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::sweep-into-goal-v3::noise_seed_50042::chunks_7::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::sweep-v3::noise_seed_51042::chunks_23::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::window-open-v3::noise_seed_52042::chunks_11::PT_1_JT_1`
+- `examples/simBenchmarks/MetaWorld::window-close-v3::noise_seed_53042::chunks_17::PT_1_JT_1`
 
 </details>
 
@@ -1148,18 +1221,20 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + instruction -> 16x29
 - Full acceptance target · check gr1 statistics, per-scene outcomes
-- Jittor SHA-256 `89843bdc52f9494aff3a0d614c6d21ffb0ca339cf1f9c56ea6a534adfcd77b3f`
-- PyTorch SHA-256 `9f123667a82784eeda619be37f506e3062d0780d80a7fb3abaa06e6177a0782b`
+- Jittor SHA-256 `1eefacb86d01573888808dc5da0f0c9c54e6ef70caf1f9579198bc00c8248762`
+- PyTorch SHA-256 `6903439ef800fbb5fb8141f92d9b477453284e1c8d7d3c289ec424cda7b6feee`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/Robocasa_tabletop::Robocasa_tabletop-qwen3_oft::gr1::predict_action`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPCupToDrawerClose_GR1ArmsAndWaistFourierHands_Env`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPPotatoToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env`
+- `examples/simBenchmarks/Robocasa_tabletop::gr1_unified/PnPMilkToMicrowaveClose_GR1ArmsAndWaistFourierHands_Env`
 
 </details>
 
@@ -1238,18 +1313,20 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwenpi_seen34_50k · checkpoint config
 - RGB, state and instruction
 - Full acceptance target · report per scene and seen task split
-- Jittor SHA-256 `09038b798509cc2e8c8a2facfa9cd6cc1fccdba4f96055707940494e7c17442f`
-- PyTorch SHA-256 `5a4038311ab8f97d9a4b3e0333421e2abccec48b3dbce37bc0ae0abcc297ffe5`
+- Jittor SHA-256 `6aea14e231e1fb334ee0bc91519cdeeddaaa418c907bf481320149316bcb3c47`
+- PyTorch SHA-256 `c196cd5f52da9cbfdf4c16193e4831b3d2930bd9f44df4f14c7c418daab05ae5`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/Robocasa_365::Robocasa_365-qwenpi_seen34_50k::predict_action`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::OpenDrawer::seed_13`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::OpenCabinet::seed_14`
+- `examples/simBenchmarks/Robocasa_365::Atomic-Seen::TurnOnSinkFaucet::seed_15`
 
 </details>
 
@@ -1379,6 +1456,28 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 - `examples/human2robots/UMI4Pretraining/train_files/test_masked_l1.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_registry.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_umi_dataloader.py`
+
+</details>
+
+<a id="execution-discrete-diffusion-cuda"></a>
+
+### [Discrete diffusion for actions](#discrete-diffusion) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · QwenDiscreteDiffusion · BF16 MT50 backbone, FP32 head
+- RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds
+- Full acceptance target · action head and end-to-end inference against PyTorch
+- Jittor SHA-256 `82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a`
+- PyTorch SHA-256 `650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
+- `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
 
 </details>
 
