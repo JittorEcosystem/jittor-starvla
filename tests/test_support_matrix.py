@@ -247,6 +247,19 @@ class SupportMatrixTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "invalid paired alignment"):
                     matrix.load_data(root)
 
+    def test_rollout_breakdowns_reconcile_with_outcomes(self):
+        history = self.data[-1]
+        for key, change in (
+            ("libero", lambda rows: rows.pop()),
+            ("libero-plus", lambda rows: rows[0].__setitem__(1, rows[0][1] + 1)),
+            ("metaworld", lambda rows: rows[0].__setitem__(0, rows[1][0])),
+            ("vla-arena", lambda rows: rows[0].__setitem__(-1, float("nan"))),
+        ):
+            batch = copy.deepcopy(history["rollouts"])
+            change(batch[key]["rows"])
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                matrix.check_rollouts(batch, history["paired"])
+
     def test_scoped_results_never_promote_the_device(self):
         tasks, scope, pins, _, history = self.data
         task = "libero"

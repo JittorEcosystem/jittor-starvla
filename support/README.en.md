@@ -16,6 +16,7 @@ python -m unittest discover -s tests -p "test_support*.py"
 | [scope.json](scope.json) | Upstream paths, scope, devices and planned CPU tasks. |
 | [results.json](results.json) | Current integration runs bound to [compatibility.json](../compatibility.json). Unlisted combinations are unverified. |
 | [history.json](history.json) | Paired numerical checks, rollout outcomes and additional experiments. They do not change full device acceptance. |
+| [rollouts.json](rollouts.json) | Per-task, perturbation or difficulty counts for the four original batches and combined report digests. The generator reconciles episode counts, each backend's successes and joint successes with the totals. |
 
 <a id="validation-template"></a>
 
