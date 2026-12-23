@@ -108,6 +108,18 @@ def has_flag(argv, name):
 
 
 @contextmanager
+def server_vision(benchmark, jt):
+    """Expose the Jittor torchvision facade before Transformers caches its availability."""
+    if jt is None or benchmark not in {"MetaWorld", "VLN-CE"}:
+        yield
+        return
+    from jittor_starvla.oft.processor import vision_support
+
+    with vision_support():
+        yield
+
+
+@contextmanager
 def local_server(args, flags, jt, torch):
     # The standard, OpenPI and EvoDexBench programs all hard-code 0.0.0.0.
     # Scope the change to creation of their shared WebsocketPolicyServer.
@@ -160,6 +172,22 @@ def local_server(args, flags, jt, torch):
         yield
 
 
+@contextmanager
+def libero_renderers(envs):
+    """Release each task's renderer while the EGL display is still alive."""
+    factory = envs.OffScreenRenderEnv
+    with ExitStack() as active:
+        def create(*args, **kwargs):
+            # The default evaluator runs tasks sequentially and never calls close().
+            active.close()
+            env = factory(*args, **kwargs)
+            active.callback(env.close)
+            return env
+
+        with patch.object(envs, "OffScreenRenderEnv", create):
+            yield
+
+
 def launch(args, script, flags):
     if args.benchmark in HUMANOIDS:
         with patch.object(sys, "path", [str(ROOT), *sys.path]):
@@ -180,12 +208,18 @@ def launch(args, script, flags):
             from jittor_starvla.sim_eval.backend import activate
             jt, torch = activate(args)
             if is_server:
-                if args.checkpoint:
-                    from jittor_starvla.sim_eval.serve import serve
-                    return serve(args, flags, jt, torch)
-                with local_server(args, flags, jt, torch):
-                    runpy.run_path(str(script), run_name="__main__")
+                with server_vision(args.benchmark, jt):
+                    if args.checkpoint:
+                        from jittor_starvla.sim_eval.serve import serve
+                        return serve(args, flags, jt, torch)
+                    with local_server(args, flags, jt, torch):
+                        runpy.run_path(str(script), run_name="__main__")
                 return
+        if args.benchmark == "LIBERO" and args.role == "client" and args.variant == "default":
+            from libero.libero import envs
+            with libero_renderers(envs):
+                runpy.run_path(str(script), run_name="__main__")
+            return
         if args.benchmark == "Behavior" and args.role == "client":
             from jittor_starvla.simbench_protocols import PACKAGE, behavior
             with behavior(args.star):

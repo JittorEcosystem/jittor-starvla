@@ -14,7 +14,7 @@
 | [LIBERO 物体操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | [NVIDIA / CUDA · 同输入数值对齐 2,000/2,000 回合](validation.md#libero) |
 | [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合](validation.md#libero-plus) |
 | [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
-| [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 预处理未通过](validation.md#metaworld) |
+| [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 同输入数值对齐 500/500 回合](validation.md#metaworld) |
 | [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 两步短测中权重通过，前向超差](validation.md#qwenpi-training) |
 | [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#simplerenv) |
 | [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-tabletop) |
@@ -25,7 +25,7 @@
 | [BEHAVIOR 家庭任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#behavior) |
 | [EvoDexBench 灵巧操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#evodexbench) |
 | [RoboDojo 机器人评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#robodojo) |
-| [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 预处理未通过](validation.md#vln-ce) |
+| [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#vln-ce) |
 | [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · 收发测试通过 56/56](validation.md#policy-serving) |
 | [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · 官方自测通过 3/3](validation.md#umi-pretraining) |
 | [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [未验证](validation.md#cotrain) |
@@ -42,5 +42,5 @@
 | [Unitree G1 全身控制](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody) | [未验证](validation.md#unitree-g1) |
 | [RoboScope Kit 策略接入](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [CPU · 已计入单测的 19 项接口测试通过](validation.md#roboscope)<br>[NVIDIA / CUDA · 动作对比通过 56/56](validation.md#roboscope) |
 | [OpenLambda 小模型测试](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [CPU · 测试通过 35/35](validation.md#openlambda) |
-| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · 原版运行失败](validation.md#simple) |
-| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · 原版运行失败](validation.md#humano) |
+| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · 真实权重推理完成，动作超差](validation.md#simple) |
+| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · 真实权重推理完成，动作超差](validation.md#humano) |

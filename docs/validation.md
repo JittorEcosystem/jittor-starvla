@@ -93,7 +93,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-cuda) | 完整四套闭环单独统计。抽测回合退出时出现 EGL 清理异常。 |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-cuda) | 四套各抽 1 回合，8 次客户端退出均未再出现 EGL 异常。独立完成数为 PyTorch 4/4、Jittor 3/4，LIBERO-10 的结果不同。抽查不加入正式统计。 |
 
 </details>
 
@@ -369,11 +369,7 @@
 
 ## MetaWorld MT50 操作
 
-**整理后回归检查 · 预处理未通过**
-
-Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作输出。
-
-**正式实验 · 同输入数值对齐 500/500 回合**
+**同输入数值对齐 500/500 回合**
 
 50 项任务各 10 回合，未重复计入预筛。15,740 份去重输入各核对 356 个摘要及动作数组，全部一致。39 对首图各有三个通道值相差 1。
 
@@ -445,9 +441,14 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 </details>
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 预处理未通过 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-metaworld-cuda) | 第 4 号任务首帧及噪声对照通过。50 项任务的正式仿真另列。 |
+
+</details>
 
 <a id="qwenpi-training"></a>
 
@@ -673,9 +674,11 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 ## VLN-CE 视觉语言导航
 
-**预处理未通过**
+**固定输入推理验证通过**
 
-Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航结果。
+加载模型前启用 Jittor 视觉兼容层后，图像处理器可正常加载。用同一图像检查 24 个视觉块、36 个语言块及 8 步解码，最终文本一致。
+
+共检查 533 个张量，533 个完全相同，0 个有差异但在容差内，超差 0 个。
 
 导航回合需要 Matterport3D 场景，固定图像解码仅检查模型。
 
@@ -683,7 +686,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 预处理未通过 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 固定输入推理验证通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vln-ce-cuda) | 未使用 Matterport3D 场景评测 R2R 或 RxR 路线。 |
 
 <a id="policy-serving"></a>
 
@@ -870,9 +873,9 @@ LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另�
 
 ## SIMPLE 人形机器人操作
 
-**原版运行失败**
+**真实权重推理完成，动作超差**
 
-实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。
+改用 CUDA BF16 后，两个后端均完成 xmove_pick 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 50 × 36 个 FP32 动作值中 588/1,800 符合容差，最大绝对差 0.00615228。尚未运行外部仿真器。
 
 Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
 
@@ -880,15 +883,15 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 原版运行失败 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 真实权重推理完成，动作超差 | 未验证 | — | 未达到整项验收条件。 |
 
 <a id="humano"></a>
 
 ## HUMANO 人形机器人操作
 
-**原版运行失败**
+**真实权重推理完成，动作超差**
 
-实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。
+改用 CUDA BF16 后，两个后端均完成 basic 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 40 × 78 个 FP32 动作值中 57/3,120 符合容差，最大绝对差 0.01171875。尚未运行外部仿真器。
 
 Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
 
@@ -896,7 +899,7 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 原版运行失败 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 真实权重推理完成，动作超差 | 未验证 | — | 未达到整项验收条件。 |
 
 ## 执行摘要
 
@@ -990,18 +993,22 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft_4in1 · BF16 + FP32 head
 - 2 x RGB 224x224 + text -> 8x7
 - 整项验收目标 · 4 x 10 x 50 episodes, seed 7, record all outcomes
-- Jittor SHA-256 `8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f`
-- PyTorch SHA-256 `6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6`
+- Jittor SHA-256 `3f84083e242bafd2181b4b80cf82c8c3412da71782bc4c3b86be6314a8a7b7c7`
+- PyTorch SHA-256 `351b7ba0e70402d03e8b7c15f85d58b90f6edafb25dcfa1e857d3381ae453821`
 
 <details>
 <summary>已通过节点</summary>
 
 - `examples/simBenchmarks/LIBERO::LIBERO::predict_action`
+- `examples/simBenchmarks/LIBERO::libero_goal::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_spatial::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_object::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_10::client_teardown`
 
 </details>
 
@@ -1044,6 +1051,27 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 <summary>已通过节点</summary>
 
 - `examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action`
+
+</details>
+
+<a id="execution-metaworld-cuda"></a>
+
+### [MetaWorld MT50 操作](#metaworld) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · la_finetune · checkpoint config
+- image + instruction + fixed policy noise
+- 整项验收目标 · all MT50 tasks with seed and per-task counts
+- Jittor SHA-256 `e61f1a790c9171454d8c02f28c79b9250f32a08535b55863924fa72c5fe3bd73`
+- PyTorch SHA-256 `f734bbe16c8ea47d39b283fa4683ce3277525a35b407ef7c22eb0b12ee0ac5e9`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
 
 </details>
 
@@ -1234,6 +1262,27 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 <summary>已通过节点</summary>
 
 - `examples/simBenchmarks/RoboDojo::RoboDojo-oft::arx_x5::predict_action`
+
+</details>
+
+<a id="execution-vln-ce-cuda"></a>
+
+### [VLN-CE 视觉语言导航](#vln-ce) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · qwen3vl_navigation · checkpoint config
+- images + navigation instructions
+- 整项验收目标 · report R2R or RxR split and completed routes
+- Jittor SHA-256 `20afbc73bb2d1a29a76363759f6e32675350b8bb841e36f1e971275bbfb81e68`
+- PyTorch SHA-256 `27a07853e53717c6520da66455d22f1967e0a702bd1e88688929d67fcf19b576`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/simBenchmarks/VLN-CE::fixed_image::decode`
 
 </details>
 

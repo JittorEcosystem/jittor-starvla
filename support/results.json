@@ -308,15 +308,19 @@
         }
       },
       "scope_sha256": "617210191f851f8ed489437c16b006e0501e9264ea4a61e6de602fd20ad2b454",
-      "raw_sha256": "8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f",
-      "reference_sha256": "6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6",
+      "raw_sha256": "3f84083e242bafd2181b4b80cf82c8c3412da71782bc4c3b86be6314a8a7b7c7",
+      "reference_sha256": "351b7ba0e70402d03e8b7c15f85d58b90f6edafb25dcfa1e857d3381ae453821",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
       "selection": {
-        "zh": "策略推理通过 110/110",
-        "en": "Policy checks passed 110/110"
+        "zh": "四套回归正常退出",
+        "en": "All four suite samples exited cleanly"
       },
       "passed_nodes": [
-        "examples/simBenchmarks/LIBERO::LIBERO::predict_action"
+        "examples/simBenchmarks/LIBERO::LIBERO::predict_action",
+        "examples/simBenchmarks/LIBERO::libero_goal::client_teardown",
+        "examples/simBenchmarks/LIBERO::libero_spatial::client_teardown",
+        "examples/simBenchmarks/LIBERO::libero_object::client_teardown",
+        "examples/simBenchmarks/LIBERO::libero_10::client_teardown"
       ],
       "setup_ok": true,
       "teardown_ok": true,
@@ -328,8 +332,8 @@
       "fallback_delta": 0,
       "reviewed": true,
       "limitations": {
-        "zh": "完整四套闭环单独统计。抽测回合退出时出现 EGL 清理异常。",
-        "en": "The four rollout suites are separate. The sample client reported an EGL cleanup error at exit."
+        "zh": "四套各抽 1 回合，8 次客户端退出均未再出现 EGL 异常。独立完成数为 PyTorch 4/4、Jittor 3/4，LIBERO-10 的结果不同。抽查不加入正式统计。",
+        "en": "One sample per suite. All eight clients exited without EGL errors. PyTorch succeeded in 4/4 and Jittor in 3/4, with differing outcomes on LIBERO-10. These samples are excluded from the original counts."
       }
     },
     "libero-plus-cuda": {
@@ -938,6 +942,94 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true
+    },
+    "metaworld-cuda": {
+      "case": "metaworld",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "177dbcbc54b4cb9fa00f10eadcfdb3e12c82f164e4fa1606d74d8318b487922c",
+      "raw_sha256": "e61f1a790c9171454d8c02f28c79b9250f32a08535b55863924fa72c5fe3bd73",
+      "reference_sha256": "f734bbe16c8ea47d39b283fa4683ce3277525a35b407ef7c22eb0b12ee0ac5e9",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "首帧推理对齐",
+        "en": "First-frame inference passed"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "第 4 号任务首帧及噪声对照通过。50 项任务的正式仿真另列。",
+        "en": "Task 4 passed on the first frame with shared noise. The original 50-task rollouts are listed separately."
+      }
+    },
+    "vln-ce-cuda": {
+      "case": "vln-ce",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "b2f678abe77b3f2b8def4b2790bcc01b58caf31793273149569a0496cf6434c4",
+      "raw_sha256": "20afbc73bb2d1a29a76363759f6e32675350b8bb841e36f1e971275bbfb81e68",
+      "reference_sha256": "27a07853e53717c6520da66455d22f1967e0a702bd1e88688929d67fcf19b576",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "固定图像导航推理通过",
+        "en": "Fixed-image navigation inference passed"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/VLN-CE::fixed_image::decode"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "未使用 Matterport3D 场景评测 R2R 或 RxR 路线。",
+        "en": "R2R and RxR route evaluation on Matterport3D scenes remains untested."
+      }
     }
   },
   "checks": {
@@ -964,12 +1056,12 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "推理 110/110、闭环 1/1 通过",
-        "en": "110/110 policy checks and 1/1 rollout passed"
+        "zh": "四套回归正常退出",
+        "en": "All four suite samples exited cleanly"
       },
       "detail": {
-        "zh": "LIBERO-Goal 第一个任务，两端各完成 1 个回合。另用相同的双相机输入比对 8 × 7 个动作值，56/56 合格，最大绝对差 2.38 × 10⁻⁷，夹爪开合指令一致。两端各返回 16 组动作。两端退出时均报告 EGL 资源清理异常。",
-        "en": "Both backends completed one episode of the first LIBERO-Goal task. A separate identical two-camera input passed 56/56 action checks (8 × 7), with maximum absolute error 2.38 × 10⁻⁷ and identical gripper commands. Each server returned 16 action chunks. Both clients reported an EGL cleanup error on exit."
+        "zh": "显式关闭渲染环境后，两端各在四套任务中运行第一个任务的初态 0。八次客户端均正常退出，无 EGL 清理异常。独立仿真 PyTorch 完成 4/4，Jittor 完成 3/4，差异出现在 LIBERO-10。本次抽查未交叉回放完整轨迹。",
+        "en": "After explicit renderer cleanup, both backends ran task 0, initial state 0 of each suite. All eight clients exited without EGL errors. PyTorch succeeded in 4/4 independent rollouts and Jittor in 3/4. The outcomes differed on LIBERO-10. This cleanup test did not cross-replay entire trajectories."
       },
       "scope_sha256": "617210191f851f8ed489437c16b006e0501e9264ea4a61e6de602fd20ad2b454",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
@@ -985,7 +1077,19 @@
         "2c690791fc9c92843108ea14c1ed888a6020226c55006be57d2286b59cbda0b4",
         "d698f7cfd34d5093b52e38c23767e33b298712505f7b478fb47a58c1bbf6d52e",
         "54b7a25b3dde5206245e4d9dc57973158c8df5da37e2c01497c16cc4b485ac64",
-        "d5e908d6895420a1befa145a12f1e52d473812fa0310163576bca028318bac74"
+        "d5e908d6895420a1befa145a12f1e52d473812fa0310163576bca028318bac74",
+        "d95fa420595fbc658963ef65486253cc524e50d2c30d6cd0f8b05afa022a982d",
+        "52437089135f18906d8209ff722985292a91fc227fdefb3605379c053e62a9f8",
+        "4aeb2b62f2c753856bdb392bc505c14a33ad38413f63966aee6fcfbf9d482706",
+        "c16d0e58c56eaab25f5d92edf0a0c535ea28e3f24aa9ad7856f8fe175581f5a0",
+        "23ab77b3889b432522618e2387efef80b093f010e6ce064befbe12920517f2be",
+        "21bc18ea59a0020aafd51f541ad58603988510a21960c56e1d18352d53b2ad9c",
+        "2d9b9918cdaab9dbe78a4d7349be017bb57645de52a9e2782e3ad23a358dd399",
+        "b3b700476cf5fcd284fd6d35b2506b4433a480c3222c27472395fc6f79637656",
+        "6658fe317c34a05231a68a00628a41bd4b3cee5ec5ced98f90d948646fc7f01b",
+        "20e9a0ad48317b5069541dd1aa6297400587ad5ede0a39187f43a6ce7fa3b480",
+        "a12b155738343be57489f959214f0adbce3a686654263dca4fd2e970a719c717",
+        "f996c9fd803ba8c62f9f8a841d65d33248f4723167f793a9641a116756ffa3b5"
       ],
       "points": 110,
       "exact": 108
@@ -1301,70 +1405,90 @@
     },
     "metaworld": {
       "device": "cuda",
-      "outcome": "error",
+      "outcome": "passed",
       "summary": {
-        "zh": "预处理未通过",
-        "en": "Preprocessing failed"
+        "zh": "首帧推理对齐",
+        "en": "First-frame inference passed"
       },
       "detail": {
-        "zh": "Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作输出。",
-        "en": "AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared."
+        "zh": "在加载模型前启用 Jittor 的视觉兼容层。使用第 4 号任务 button-press-topdown-v3 的初态 0 首帧和相同噪声，357 项完全一致，8 × 4 动作最大绝对差为 0。",
+        "en": "Enabling the Jittor vision facade before model loading resolved processor detection. With matching noise and the first frame of task 4 (button-press-topdown-v3, initial state 0), all 357 checks matched exactly. Maximum absolute error on the 8 × 4 action block was zero."
       },
       "scope_sha256": "177dbcbc54b4cb9fa00f10eadcfdb3e12c82f164e4fa1606d74d8318b487922c",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
       "evidence": [
-        "21c7ef1a3e98c89611dcb6b5b60b8c810f7a518a69121566ac54f667e17bb84b"
-      ]
+        "f66d5180da53023166941beb2e1ad9f6da53ed6f009744d80e7e8cdbab1175e0",
+        "8aa9099b1909eeab09e4ac9f523b84abfdce78cee8fe25e3b9da881e67005a67",
+        "5d933f7e418fe6d24c40686032970622ed926048155890242ff706957ec91f2f",
+        "7de60c6586fcd81326fb0e53381aa05385d76d70c53153f91b28c5a85903838f",
+        "eff259614fcef330564621a0dd7990389ac03bd6947e137b19c42a786945bfeb",
+        "fb2504c7e3daa4c8c2d5b62e6e7093fce1b9064e0a9af9890bebb51cff22c44e"
+      ],
+      "points": 357,
+      "exact": 357
     },
     "vln-ce": {
       "device": "cuda",
-      "outcome": "error",
+      "outcome": "passed",
       "summary": {
-        "zh": "预处理未通过",
-        "en": "Preprocessing failed"
+        "zh": "固定图像导航推理通过",
+        "en": "Fixed-image navigation inference passed"
       },
       "detail": {
-        "zh": "Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航结果。",
-        "en": "AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared."
+        "zh": "加载模型前启用 Jittor 视觉兼容层后，图像处理器可正常加载。用同一图像检查 24 个视觉块、36 个语言块及 8 步解码，最终文本一致。",
+        "en": "Enabling the Jittor vision facade before loading the model restored image processing. The same image passed checks covering 24 vision blocks, 36 language blocks and eight decoding steps. The decoded text matched exactly."
       },
       "scope_sha256": "b2f678abe77b3f2b8def4b2790bcc01b58caf31793273149569a0496cf6434c4",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
       "evidence": [
-        "26ea4a722ae000313a2a155280f0e71b0efd9ecfa48f49b3366a4d2c8b156ef8"
-      ]
+        "5b79d637d1b9f64506ead7476b5b818ddcedb085a120a43756aa43de7a81dc5f",
+        "214db29d41db1d0c733fdac4a81ad0e4e8e59f772c1af00953cae44a5453d57d",
+        "b03a66c7111c27d1866d9fd2dae9995be607af38142afe84a54b09825105bf6a",
+        "e4b048e64be0ebb80fdb964590ce475263b1a01a5d4728d45a9836e2241d1338"
+      ],
+      "points": 533,
+      "exact": 533
     },
     "simple": {
       "device": "cuda",
-      "outcome": "error",
+      "outcome": "mismatch",
       "summary": {
-        "zh": "原版运行失败",
-        "en": "Reference failed"
+        "zh": "真实权重推理完成，动作超差",
+        "en": "Checkpoint inference ran, actions exceeded tolerance"
       },
       "detail": {
-        "zh": "实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。",
-        "en": "With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start."
+        "zh": "改用 CUDA BF16 后，两个后端均完成 xmove_pick 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 50 × 36 个 FP32 动作值中 588/1,800 符合容差，最大绝对差 0.00615228。尚未运行外部仿真器。",
+        "en": "Both backends completed ten sampling steps with the xmove_pick checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 50 × 36 denormalized FP32 action values, 588/1,800 met tolerance. The maximum absolute difference was 0.00615228. External simulation has not run."
       },
       "scope_sha256": "b6f314675364316c70f4d17c6f552110caec600f29e7504d698316df20cb8039",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
       "evidence": [
-        "1851cb1377858916e3aceb660c217c247a08843edd6c1331ccfa05ec141c7e1e"
+        "5e6d9c75974e2bd95a31e4b84dcbc5e388c207134f0c5dba2cd3caffeba389d3",
+        "97b8160632162921affb14872a067436175bee2ec24f09af8b3c84c8d21182a5",
+        "dbd10d3c99ee66c58d7cd9ac02fcdf107229efaf2603a2fd2aae24d37cefe5db",
+        "f8865ab1aaa52092e1ce08523dd9f37de273a1bad4edfd6946997097ecf2e2de",
+        "6e7b8f8f12c9fbfeaaf4647813db29441525e21fc24ecafc443893ed20f1c22b"
       ]
     },
     "humano": {
       "device": "cuda",
-      "outcome": "error",
+      "outcome": "mismatch",
       "summary": {
-        "zh": "原版运行失败",
-        "en": "Reference failed"
+        "zh": "真实权重推理完成，动作超差",
+        "en": "Checkpoint inference ran, actions exceeded tolerance"
       },
       "detail": {
-        "zh": "实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。",
-        "en": "With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start."
+        "zh": "改用 CUDA BF16 后，两个后端均完成 basic 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 40 × 78 个 FP32 动作值中 57/3,120 符合容差，最大绝对差 0.01171875。尚未运行外部仿真器。",
+        "en": "Both backends completed ten sampling steps with the basic checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 40 × 78 denormalized FP32 action values, 57/3,120 met tolerance. The maximum absolute difference was 0.01171875. External simulation has not run."
       },
       "scope_sha256": "77e1b3d67bdc91ec86fe622caa3d0656bb30fad0dbca9cd779ffa12b0ff96e64",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
       "evidence": [
-        "d2208e2185980314cb99c251f0f023fe5e0f9ccd67a7750b639b135c987341a1"
+        "818317f7ca724c562514ceac44572aff16bd4191460a6756c086bada5a999a27",
+        "c9914700aa8f3fa73b23953b1dea1ca29765231936ba23cb47cbc6cef5d3eb42",
+        "8e5572289e2a416562faf8ae0c0ab9e0c98193b2fcce57af0c6f2713c6b88529",
+        "cbe3cb46cea5be70ca824e49364fcdae35afc9478f300fba6846a5e071e1e3d0",
+        "252112ce5254790976b1b4298269773bd82200dffec24b8eff60cce0b980c346"
       ]
     },
     "umi-pretraining": {
