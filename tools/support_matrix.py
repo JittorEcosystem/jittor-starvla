@@ -140,6 +140,10 @@ def check_runs(runs, cases, current):
         require(run["scope_sha256"] == case_hash(cases[key[0]]), f"scope changed: {run_id}")
         if "selection" in run:
             require(localized(run["selection"]), f"missing selection translation: {run_id}")
+        if "rollout_note" in run:
+            require(localized(run["rollout_note"]) and "selection" in run
+                    and run.get("reference_sha256") and run["device"] == "cuda",
+                    f"missing paired rollout details: {run_id}")
         status = run["status"]
         require(status in STATUS and status != "unverified", f"invalid status: {run_id}")
         if "diagnostic_only" in run:
@@ -383,6 +387,8 @@ def render(data, lang):
         if probe and probe["device"] == device:
             if "points" in probe and run.get("status") in ("partial", "verified"):
                 if task in paired and paired[task]["device"] == device:
+                    if run["status"] == "verified" and "rollout_note" in run:
+                        return alignment(task) + " · " + table_cell(run["selection"][lang])
                     return alignment(task)
                 return tr("固定输入推理验证通过", "Fixed-input inference passed")
             return table_cell(probe["summary"][lang])
@@ -478,6 +484,12 @@ def render(data, lang):
                 f"[{tr('独立仿真成功', 'Task success')}](#history) · PyTorch {pt:,}/{count:,} · "
                 f"Jittor {jt:,}/{count:,} · {tr('两端均成功', 'Both')} {both:,}/{count:,}", ""
             ])
+            followup = runs.get((task, record["device"]), (None, {}))[1]
+            if "rollout_note" in followup:
+                observations.extend([
+                    "**" + tr("单独补测", "Separate follow-up") + " · " + followup["selection"][lang] + "**", "",
+                    followup["rollout_note"][lang], "",
+                ])
         elif task == "unit-tests" and ("unit-tests", "cpu") in runs:
             observations.extend([f"**CPU · {result_label(task, 'cpu')}**", ""])
         details.extend(
@@ -520,7 +532,9 @@ def render(data, lang):
                 count = len(run["passed_nodes"])
                 selected = tr(f"{count} 个用例", f"{count} cases") + " · " + run["hardware"]
                 evidence = f"[{tr('执行摘要', 'Execution summary')}](#execution-{run_id})"
-                if check and "points" in check and device == check["device"]:
+                if regression and run["status"] == "verified" and "selection" in run:
+                    selected = table_cell(run["selection"][lang]) + " · " + run["hardware"]
+                elif check and "points" in check and device == check["device"]:
                     selected = (tr("同输入推理回归通过", "Same-input regression passed") if regression
                                 else result_label(task, device)) + " · " + run["hardware"]
                 elif "selection" in run:

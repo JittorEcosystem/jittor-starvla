@@ -43,6 +43,21 @@ done
 
 注册表和合成数据检查主要验证配置与数据接口。CPU 入口复用上游测试运行器的后端探测与 Jittor 兼容环境。
 
+## NeuroVLA 历史状态窗口
+
+使用[上游两个示例文件](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)检查历史状态。准备可运行 LIBERO 的仿真环境、两个模型环境和一份 LIBERO LeRobot v2 数据副本。将 `LIBERO_PYTHON` 指向仿真环境的 Python，`DATA` 指向包含 `meta/` 和 `data/` 的数据集目录。在支持 EGL 的计算节点执行。
+
+```bash
+out="$(mktemp -d)"
+"$LIBERO_PYTHON" tools/check_neurovla.py --backend libero --output "$out"
+for backend in pytorch jittor; do
+  ".venv-$backend/bin/python" tools/check_neurovla.py --backend "$backend" --dataset "$DATA" --output "$out"
+done
+python tools/check_neurovla.py --compare --output "$out"
+```
+
+训练侧读取第一条轨迹的前 16 步历史，开头缺失的部分用首帧补齐。评测侧运行上游评测循环，在 LIBERO-Goal 的首个任务采集 32 个窗口。示例仍引用旧的 `M1Inference`，检查器在该进程内用记录器接收状态并返回固定控制指令。两端读取同一份仿真记录，逐元素核对各自的 CPU 张量和输入，最后比较形状及摘要。验收范围为 16 × 8 窗口的构造和传递，不含策略训练或操作成功率。
+
 ## 读取真实 LIBERO 数据
 
 ```bash

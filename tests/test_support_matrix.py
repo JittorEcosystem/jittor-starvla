@@ -129,7 +129,11 @@ class SupportMatrixTests(unittest.TestCase):
                 if task in history["paired"]:
                     pair = history["paired"][task]
                     expected = f"{pair['aligned']:,}/{pair['pairs']:,}"
+                    result = runs[task, probe["device"]][1]
                     self.assertIn(expected, row)
+                    if result["status"] == "verified" and "rollout_note" in result:
+                        self.assertIn(result["selection"][lang], row)
+                        self.assertIn(result["rollout_note"][lang], section.split("<details>")[0])
                     self.assertIn(expected, section.split("<details>")[0])
                     self.assertIn(f"{pair['both']:,}/{pair['pairs']:,}", section)
                 else:

@@ -43,6 +43,21 @@ done
 
 The registry and synthetic data checks primarily exercise configuration and data interfaces. The CPU launcher reuses the upstream test runner's backend probe and Jittor compatibility setup.
 
+## NeuroVLA state history
+
+Check the [two upstream examples](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) using a LIBERO simulator environment, both model environments and a copy of a LIBERO LeRobot v2 dataset. Set `LIBERO_PYTHON` to the simulation interpreter and `DATA` to the directory containing `meta/` and `data/`. Run on a node with EGL.
+
+```bash
+out="$(mktemp -d)"
+"$LIBERO_PYTHON" tools/check_neurovla.py --backend libero --output "$out"
+for backend in pytorch jittor; do
+  ".venv-$backend/bin/python" tools/check_neurovla.py --backend "$backend" --dataset "$DATA" --output "$out"
+done
+python tools/check_neurovla.py --compare --output "$out"
+```
+
+The loader uses the preceding 16 states in the first trajectory and pads missing history with the first state. The upstream evaluation loop captures 32 windows on the first LIBERO-Goal task. A recorder stands in for the example's legacy `M1Inference` client and returns a fixed command. Both backends read the same simulation capture and check their CPU tensors against the inputs element by element. The last command compares shapes and digests. This validates 16 × 8 state windows. Policy training and task success are outside this check.
+
 ## Load real LIBERO data
 
 ```bash
