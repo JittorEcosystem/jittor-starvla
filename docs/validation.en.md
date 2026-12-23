@@ -93,7 +93,7 @@ Combined digest of 2,000 reports · SHA-256 `e4b37fa0abbafe508d23e6bc02e8ffb7459
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-cuda) | The four rollout suites are separate. The sample client reported an EGL cleanup error at exit. |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-cuda) | One sample per suite. All eight clients exited without EGL errors. PyTorch succeeded in 4/4 and Jittor in 3/4, with differing outcomes on LIBERO-10. These samples are excluded from the original counts. |
 
 </details>
 
@@ -369,11 +369,7 @@ Combined digest of 181 reports · SHA-256 `4581cf16b5e6fce971b4c0e7bdc673126de01
 
 ## MetaWorld MT50 manipulation
 
-**Post-reorganization check · Preprocessing failed**
-
-AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared.
-
-**Original evaluation · Same-input outputs within tolerance 500/500 episodes**
+**Same-input outputs within tolerance 500/500 episodes**
 
 Ten episodes on each of 50 tasks, excluding the pilot. All 356 digests and the action array matched for each of 15,740 distinct inputs. In 39 pairs, three first-image channel values each differed by one.
 
@@ -445,9 +441,14 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 </details>
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-metaworld-cuda) | Task 4 passed on the first frame with shared noise. The original 50-task rollouts are listed separately. |
+
+</details>
 
 <a id="qwenpi-training"></a>
 
@@ -673,9 +674,11 @@ Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment.
 
 ## VLN-CE vision-language navigation
 
-**Preprocessing failed**
+**Fixed-input inference passed**
 
-AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared.
+Enabling the Jittor vision facade before loading the model restored image processing. The same image passed checks covering 24 vision blocks, 36 language blocks and eight decoding steps. The decoded text matched exactly.
+
+Of 533 tensors, 533 matched exactly and 0 differed within tolerance. None exceeded tolerance.
 
 Navigation episodes require Matterport3D scenes. Decoding from fixed images only tests the model.
 
@@ -683,7 +686,7 @@ Navigation episodes require Matterport3D scenes. Decoding from fixed images only
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Fixed-input inference passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vln-ce-cuda) | R2R and RxR route evaluation on Matterport3D scenes remains untested. |
 
 <a id="policy-serving"></a>
 
@@ -870,9 +873,9 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 ## SIMPLE humanoid manipulation
 
-**Reference failed**
+**Checkpoint inference ran, actions exceeded tolerance**
 
-With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start.
+Both backends completed ten sampling steps with the xmove_pick checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 50 × 36 denormalized FP32 action values, 588/1,800 met tolerance. The maximum absolute difference was 0.00615228. External simulation has not run.
 
 Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
 
@@ -880,15 +883,15 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Checkpoint inference ran, actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
 
 <a id="humano"></a>
 
 ## HUMANO humanoid manipulation
 
-**Reference failed**
+**Checkpoint inference ran, actions exceeded tolerance**
 
-With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start.
+Both backends completed ten sampling steps with the basic checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 40 × 78 denormalized FP32 action values, 57/3,120 met tolerance. The maximum absolute difference was 0.01171875. External simulation has not run.
 
 Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
 
@@ -896,7 +899,7 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Checkpoint inference ran, actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
 
 ## Execution summaries
 
@@ -990,18 +993,22 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft_4in1 · BF16 + FP32 head
 - 2 x RGB 224x224 + text -> 8x7
 - Full acceptance target · 4 x 10 x 50 episodes, seed 7, record all outcomes
-- Jittor SHA-256 `8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f`
-- PyTorch SHA-256 `6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6`
+- Jittor SHA-256 `3f84083e242bafd2181b4b80cf82c8c3412da71782bc4c3b86be6314a8a7b7c7`
+- PyTorch SHA-256 `351b7ba0e70402d03e8b7c15f85d58b90f6edafb25dcfa1e857d3381ae453821`
 
 <details>
 <summary>Passed nodes</summary>
 
 - `examples/simBenchmarks/LIBERO::LIBERO::predict_action`
+- `examples/simBenchmarks/LIBERO::libero_goal::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_spatial::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_object::client_teardown`
+- `examples/simBenchmarks/LIBERO::libero_10::client_teardown`
 
 </details>
 
@@ -1044,6 +1051,27 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 <summary>Passed nodes</summary>
 
 - `examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action`
+
+</details>
+
+<a id="execution-metaworld-cuda"></a>
+
+### [MetaWorld MT50 manipulation](#metaworld) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · la_finetune · checkpoint config
+- image + instruction + fixed policy noise
+- Full acceptance target · all MT50 tasks with seed and per-task counts
+- Jittor SHA-256 `e61f1a790c9171454d8c02f28c79b9250f32a08535b55863924fa72c5fe3bd73`
+- PyTorch SHA-256 `f734bbe16c8ea47d39b283fa4683ce3277525a35b407ef7c22eb0b12ee0ac5e9`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
 
 </details>
 
@@ -1234,6 +1262,27 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 <summary>Passed nodes</summary>
 
 - `examples/simBenchmarks/RoboDojo::RoboDojo-oft::arx_x5::predict_action`
+
+</details>
+
+<a id="execution-vln-ce-cuda"></a>
+
+### [VLN-CE vision-language navigation](#vln-ce) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · qwen3vl_navigation · checkpoint config
+- images + navigation instructions
+- Full acceptance target · report R2R or RxR split and completed routes
+- Jittor SHA-256 `20afbc73bb2d1a29a76363759f6e32675350b8bb841e36f1e971275bbfb81e68`
+- PyTorch SHA-256 `27a07853e53717c6520da66455d22f1967e0a702bd1e88688929d67fcf19b576`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/simBenchmarks/VLN-CE::fixed_image::decode`
 
 </details>
 
