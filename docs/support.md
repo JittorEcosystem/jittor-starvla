@@ -16,11 +16,11 @@
 | [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
 | [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 同输入数值对齐 500/500 回合](validation.md#metaworld) |
 | [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 两步短测中权重通过，前向超差](validation.md#qwenpi-training) |
-| [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#simplerenv) |
+| [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 两种机器人闭环测试通过](validation.md#simplerenv) |
 | [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-tabletop) |
-| [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robotwin) |
-| [DOMINO 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#domino) |
-| [CALVIN 长程序列](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 序列](validation.md#calvin) |
+| [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 单任务双臂已见与未见指令测试通过](validation.md#robotwin) |
+| [DOMINO 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 单任务动态模板测试通过](validation.md#domino) |
+| [CALVIN 长程序列](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 序列 · D 调试序列测试通过](validation.md#calvin) |
 | [RoboCasa 365 家庭操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-365) |
 | [BEHAVIOR 家庭任务](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#behavior) |
 | [EvoDexBench 灵巧操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#evodexbench) |
@@ -34,7 +34,7 @@
 | [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
 | [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [未验证](validation.md#discrete-diffusion) |
 | [MiniCPM-RobotManip · LIBERO 微调](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip) | [未验证](validation.md#robotmanip) |
-| [NeuroVLA 历史状态支持](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) | [未验证](validation.md#neural-vla) |
+| [NeuroVLA 历史状态支持](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) | [CPU · 历史状态窗口测试通过 144/144](validation.md#neural-vla) |
 | [Franka 实机操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka) | [未验证](validation.md#franka) |
 | [Realman 训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman) | [未验证](validation.md#realman) |
 | [EgoVLA 实机评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA) | [未验证](validation.md#egovla) |

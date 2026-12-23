@@ -12,7 +12,8 @@
     "roboscope",
     "openlambda",
     "discrete-diffusion",
-    "umi-pretraining"
+    "umi-pretraining",
+    "neural-vla"
   ],
   "cases": {
     "unit-tests": {
@@ -411,11 +412,11 @@
         "en": "Use the same robot state history window in the training data loader and in LIBERO evaluation for NeuroVLA."
       },
       "profile": {
-        "model": "upstream recipe",
-        "input": "examples/modelExtensions/NeuralVLA",
-        "precision": "upstream config",
-        "device": "pending",
-        "acceptance": "define and review the exact workload before claiming support"
+        "model": "NeuroVLA state history",
+        "input": "LIBERO LeRobot v2 trajectory and 32 LIBERO-Goal observation windows",
+        "precision": "FP32",
+        "device": "CPU",
+        "acceptance": "Check the preceding 16 states, initial padding, rolling updates and exact 16 x 8 tensors in both backends"
       }
     },
     "franka": {

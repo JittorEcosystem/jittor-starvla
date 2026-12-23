@@ -478,6 +478,10 @@
 
 [独立仿真成功](#history) · PyTorch 3/5 · Jittor 3/5 · 两端均成功 2/5
 
+**单独补测 · 两种机器人闭环测试通过**
+
+每种机器人各测一个任务。WidowX 使用 oxe_bridge 将茄子放入篮子，Google Robot 使用 oxe_rt1 抓取可乐罐。两端分别调用策略服务并执行动作反归一化，各完成 2/2 项。以 PyTorch 轨迹为输入，200/200 个动作块和 550/550 个抽查张量均在容差内，动作最大绝对差为 1.49e-07。
+
 按机器人分别验证动作反归一化、服务响应与闭环任务。
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
@@ -487,7 +491,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-simplerenv-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | 两种机器人闭环测试通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-simplerenv-cuda) | — |
 
 </details>
 
@@ -528,6 +532,10 @@
 
 [独立仿真成功](#history) · PyTorch 5/5 · Jittor 5/5 · 两端均成功 5/5
 
+**单独补测 · 单任务双臂已见与未见指令测试通过**
+
+adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简单场景未见指令、随机场景未见指令、随机场景已见指令的种子依次为 100001 / 100000 / 100000，两端的任务结果均依次为成功、未完成、未完成。以 PyTorch 轨迹为输入，57/57 个动作块和 880/880 个抽查张量均在容差内，动作最大绝对差为 1.91e-06。
+
 分别评估已见与未见指令下的双臂任务。
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
@@ -537,7 +545,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robotwin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | 单任务双臂已见与未见指令测试通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-robotwin-cuda) | — |
 
 </details>
 
@@ -553,6 +561,10 @@
 
 [独立仿真成功](#history) · PyTorch 0/5 · Jittor 0/5 · 两端均成功 0/5
 
+**单独补测 · 单任务动态模板测试通过**
+
+只运行了 adjust_bottle。动态级别 1，系数 0.1，每回合 400 步。vlact_oft 使用动作版 Qwen3-VL 对话模板和 new_embodiment 统计，加载时将旧 domino_clean_wrap 映射到 domino_clean 的 robotwin 字段。未评测整套 Manipulation Score。简单场景未见指令、随机场景未见指令、随机场景已见指令的种子依次为 100000 / 100000 / 100000，两端的任务结果均依次为未完成、未完成、未完成。以 PyTorch 轨迹为输入，39/39 个动作块和 990/990 个抽查张量均在容差内，动作最大绝对差为 5.72e-06。
+
 按任务模板、指令与策略配置运行仿真。
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
@@ -562,7 +574,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-domino-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | 单任务动态模板测试通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-domino-cuda) | — |
 
 </details>
 
@@ -578,6 +590,10 @@
 
 [独立仿真成功](#history) · PyTorch 4/5 · Jittor 4/5 · 两端均成功 4/5
 
+**单独补测 · D 调试序列测试通过**
+
+公开 D 调试配置下，序列 6、7、8 在两端分别连续完成 4/5、5/5、1/5 个子任务。这里只检查这三条序列，未跑完整验证集。以 PyTorch 轨迹为输入，203/203 个动作块和 1,845/1,845 个抽查张量均在容差内，动作最大绝对差为 0。
+
 逐条运行指令序列，标明数据划分和调试配置。
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
@@ -587,7 +603,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-calvin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | D 调试序列测试通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-calvin-cuda) | — |
 
 </details>
 
@@ -784,11 +800,17 @@
 
 ## NeuroVLA 历史状态支持
 
+**历史状态窗口测试通过 144/144**
+
+训练数据加载器产生 112 个窗口，LIBERO-Goal 评测循环采集 32 个窗口。两个后端的 16 × 8 状态逐值相同，首帧补齐与滚动顺序均通过检查。仿真侧用记录器接收历史状态并返回固定指令，范围不含策略训练或操作成功率。[复现步骤](self-tests.md)
+
 让训练数据加载器和 LIBERO 评测脚本为 NeuroVLA 提供相同长度的机器人历史状态窗口。
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 历史状态窗口构造与传递 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-neural-vla-cpu) | — |
 
 <a id="franka"></a>
 
@@ -1081,18 +1103,19 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + text -> 16x7
 - 整项验收目标 · check oxe_bridge and oxe_rt1 separately, record per-task outcomes
-- Jittor SHA-256 `1e3f47beb6c2b8f7faf6d01dd1bb5927bdb822bf246f6469b4b1536d59deed0a`
-- PyTorch SHA-256 `247379d0a4f18669689ea993619c1e3d460b59fb332fead177bc9b60314b8399`
+- Jittor SHA-256 `d6349f92c6d36dce6806e66acebac6a98670ed2224c15e6dbb2f1712bc397319`
+- PyTorch SHA-256 `792686634776021ab1d474b31ce41441fe51f9f2e56496cda1920ed02309a2a3`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/SimplerEnv::SimplerEnv-qwen3_oft::oxe_bridge::predict_action`
+- `examples/simBenchmarks/SimplerEnv::oxe_bridge::PutEggplantInBasketScene-v0`
+- `examples/simBenchmarks/SimplerEnv::oxe_rt1::GraspSingleOpenedCokeCanInScene-v0`
 
 </details>
 
@@ -1123,18 +1146,20 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - multi-view RGB + instruction -> 16x14
 - 整项验收目标 · check both arms and record seen/unseen splits
-- Jittor SHA-256 `b86bcf250d2ac0d43c9ac6214fa16fa611dc98d02d0d064e60e8a40089c28b1c`
-- PyTorch SHA-256 `6fe7fb19163e9e029eec91a5b315e1da2b380d9a49a4b9e77ab91c8409c5e6ff`
+- Jittor SHA-256 `f9410f49ee7c13d9150297dddecfb3f66f07c254c503a3744c0c0144b8a03a5a`
+- PyTorch SHA-256 `741be11b8e6126a9117871e1102ebd4a8b94c045d61fb63d8bfdc729b5394f29`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/Robotwin::Robotwin-qwen3_oft::new_embodiment::predict_action`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_clean::unseen::seed_100001`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_random::unseen::seed_100000`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_random::seen::seed_100000`
 
 </details>
 
@@ -1144,18 +1169,20 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · vlact_oft · BF16 + FP32 head
 - RGB + instruction -> 32x14
 - 整项验收目标 · template and action statistics, per-task outcomes
-- Jittor SHA-256 `3a55df21297e3f519594fe5800723a45600012693efe1608175f10aa43d983a8`
-- PyTorch SHA-256 `5d117b6ea6689cc53f4713a35bf4a56c430e57825e8ee7011c5ebb42b3f3ce32`
+- Jittor SHA-256 `d7b5f2b92670727f719f1b05fd9612d171c603254d95f583bd6685abd485d4a8`
+- PyTorch SHA-256 `516e56148ffcaca8acdb640b348ada9c30b6ba8e946b2e408fe28d3930150f22`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/DOMINO::DOMINO-vlact_oft::new_embodiment::predict_action`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_clean_dynamic::unseen::seed_100000`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_random_dynamic::unseen::seed_100000`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_random_dynamic::seen::seed_100000`
 
 </details>
 
@@ -1165,18 +1192,20 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · gr00t_d_d_30000 · checkpoint config
 - static and wrist RGB + instructions
 - 整项验收目标 · record split and completed subgoals per sequence
-- Jittor SHA-256 `ea7558a18e45811bb6f25ef95722c22ca713f752abc1ac24b4bda670d3d7b0b8`
-- PyTorch SHA-256 `f5df798b3a68ef7ee7324282faad6e767f16631cba6d0b62423335807b3f3e20`
+- Jittor SHA-256 `a0bdbfc5034609b2233acd2a718cc3b779e10d10f7bbd06810ba74a8478d1e08`
+- PyTorch SHA-256 `928b00f71761e0d18744317f756b695d6207d85914220ec68aef61737d953a7b`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/calvin::calvin-gr00t_d_d_30000::predict_action`
+- `examples/simBenchmarks/calvin::D::debug::sequence_6`
+- `examples/simBenchmarks/calvin::D::debug::sequence_7`
+- `examples/simBenchmarks/calvin::D::debug::sequence_8`
 
 </details>
 
@@ -1327,6 +1356,28 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 - `examples/human2robots/UMI4Pretraining/train_files/test_masked_l1.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_registry.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_umi_dataloader.py`
+
+</details>
+
+<a id="execution-neural-vla-cpu"></a>
+
+### [NeuroVLA 历史状态支持](#neural-vla) · CPU
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7763 64-Core Processor · NeuroVLA state history · FP32
+- LIBERO LeRobot v2 trajectory and 32 LIBERO-Goal observation windows
+- 整项验收目标 · Check the preceding 16 states, initial padding, rolling updates and exact 16 x 8 tensors in both backends
+- Jittor SHA-256 `8face5a5ff40d726602b6403c12abc18b9740b6b7da493647c2c8ef5d3c4f48f`
+- PyTorch SHA-256 `f018d60f4da87500cbab7ce85e586cd2d0a2efa3256031288550c8e1ac61275a`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/modelExtensions/NeuralVLA/data_config.py::Libero4in1DataConfig`
+- `examples/modelExtensions/NeuralVLA/eval_libero.py::eval_libero`
 
 </details>
 

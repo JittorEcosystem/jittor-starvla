@@ -478,6 +478,10 @@ Compared 600 action chunks and sampled 1,650 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 3/5 · Jittor 3/5 · Both 2/5
 
+**Separate follow-up · Both robot configurations passed**
+
+One task per robot. WidowX used oxe_bridge to put an eggplant in a basket. Google Robot used oxe_rt1 to grasp a can. Both backends called the policy service, denormalized the actions and completed 2/2 tasks. On observations from the PyTorch trajectories, 200/200 action chunks and 550/550 sampled tensors met tolerance. Maximum absolute action difference was 1.49e-07.
+
 Check action denormalization, service responses and closed-loop tasks for each robot.
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
@@ -487,7 +491,7 @@ Check action denormalization, service responses and closed-loop tasks for each r
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-simplerenv-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Both robot configurations passed · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-simplerenv-cuda) | — |
 
 </details>
 
@@ -528,6 +532,10 @@ Compared 36 action chunks and sampled 1,320 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 5/5 · Jittor 5/5 · Both 5/5
 
+**Separate follow-up · Bimanual seen and unseen instruction checks passed on one task**
+
+The adjust_bottle test checked both arms and grippers using the upstream layout of the 14 action dimensions. Clean/unseen, randomized/unseen and randomized/seen used seeds 100001 / 100000 / 100000 respectively. Both backends recorded success, failure, failure in that order. On observations from the PyTorch trajectories, 57/57 action chunks and 880/880 sampled tensors met tolerance. Maximum absolute action difference was 1.91e-06.
+
 Evaluate bimanual tasks with seen and unseen instructions separately.
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
@@ -537,7 +545,7 @@ Evaluate bimanual tasks with seen and unseen instructions separately.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robotwin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Bimanual seen and unseen instruction checks passed on one task · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-robotwin-cuda) | — |
 
 </details>
 
@@ -553,6 +561,10 @@ Compared 65 action chunks and sampled 1,650 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 0/5 · Jittor 0/5 · Both 0/5
 
+**Separate follow-up · Dynamic template checks passed on one task**
+
+Only adjust_bottle ran, at dynamics level 1 with coefficient 0.1 for 400 steps per episode. The vlact_oft policy used the Qwen3-VL action chat template and new_embodiment statistics. The loader mapped legacy domino_clean_wrap to the robotwin field of domino_clean. The full Manipulation Score was not evaluated. Clean/unseen, randomized/unseen and randomized/seen used seeds 100000 / 100000 / 100000 respectively. Both backends recorded failure, failure, failure in that order. On observations from the PyTorch trajectories, 39/39 action chunks and 990/990 sampled tensors met tolerance. Maximum absolute action difference was 5.72e-06.
+
 Run simulation by task template, instruction and policy configuration.
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
@@ -562,7 +574,7 @@ Run simulation by task template, instruction and policy configuration.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-domino-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Dynamic template checks passed on one task · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-domino-cuda) | — |
 
 </details>
 
@@ -578,6 +590,10 @@ Compared 250 action chunks and sampled 3,075 intermediate and output tensors.
 
 [Task success](#history) · PyTorch 4/5 · Jittor 4/5 · Both 4/5
 
+**Separate follow-up · D debug sequence checks passed**
+
+On the public D debug split, each backend completed 4/5, 5/5 and 1/5 consecutive subtasks in sequences 6, 7 and 8 respectively. These three sequences do not cover the full validation set. On observations from the PyTorch trajectories, 203/203 action chunks and 1,845/1,845 sampled tensors met tolerance. Maximum absolute action difference was 0.
+
 Execute instruction sequences and identify the data split and any debug settings.
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
@@ -587,7 +603,7 @@ Execute instruction sequences and identify the data split and any debug settings
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-calvin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | D debug sequence checks passed · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-calvin-cuda) | — |
 
 </details>
 
@@ -784,11 +800,17 @@ No device results recorded.
 
 ## NeuroVLA historical state support
 
+**State history passed 144/144**
+
+All 112 loader windows and 32 windows from the LIBERO-Goal evaluation loop matched elementwise across both backends. Checks cover 16 × 8 states, initial padding and rolling order. A recorder received simulation histories and returned fixed actions. Policy training and task success are outside this check. [Reproduction](self-tests.en.md)
+
 Use the same robot state history window in the training data loader and in LIBERO evaluation for NeuroVLA.
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| CPU | State history construction and delivery · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-neural-vla-cpu) | — |
 
 <a id="franka"></a>
 
@@ -1081,18 +1103,19 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + text -> 16x7
 - Full acceptance target · check oxe_bridge and oxe_rt1 separately, record per-task outcomes
-- Jittor SHA-256 `1e3f47beb6c2b8f7faf6d01dd1bb5927bdb822bf246f6469b4b1536d59deed0a`
-- PyTorch SHA-256 `247379d0a4f18669689ea993619c1e3d460b59fb332fead177bc9b60314b8399`
+- Jittor SHA-256 `d6349f92c6d36dce6806e66acebac6a98670ed2224c15e6dbb2f1712bc397319`
+- PyTorch SHA-256 `792686634776021ab1d474b31ce41441fe51f9f2e56496cda1920ed02309a2a3`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/SimplerEnv::SimplerEnv-qwen3_oft::oxe_bridge::predict_action`
+- `examples/simBenchmarks/SimplerEnv::oxe_bridge::PutEggplantInBasketScene-v0`
+- `examples/simBenchmarks/SimplerEnv::oxe_rt1::GraspSingleOpenedCokeCanInScene-v0`
 
 </details>
 
@@ -1123,18 +1146,20 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - multi-view RGB + instruction -> 16x14
 - Full acceptance target · check both arms and record seen/unseen splits
-- Jittor SHA-256 `b86bcf250d2ac0d43c9ac6214fa16fa611dc98d02d0d064e60e8a40089c28b1c`
-- PyTorch SHA-256 `6fe7fb19163e9e029eec91a5b315e1da2b380d9a49a4b9e77ab91c8409c5e6ff`
+- Jittor SHA-256 `f9410f49ee7c13d9150297dddecfb3f66f07c254c503a3744c0c0144b8a03a5a`
+- PyTorch SHA-256 `741be11b8e6126a9117871e1102ebd4a8b94c045d61fb63d8bfdc729b5394f29`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/Robotwin::Robotwin-qwen3_oft::new_embodiment::predict_action`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_clean::unseen::seed_100001`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_random::unseen::seed_100000`
+- `examples/simBenchmarks/Robotwin::adjust_bottle::demo_random::seen::seed_100000`
 
 </details>
 
@@ -1144,18 +1169,20 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · vlact_oft · BF16 + FP32 head
 - RGB + instruction -> 32x14
 - Full acceptance target · template and action statistics, per-task outcomes
-- Jittor SHA-256 `3a55df21297e3f519594fe5800723a45600012693efe1608175f10aa43d983a8`
-- PyTorch SHA-256 `5d117b6ea6689cc53f4713a35bf4a56c430e57825e8ee7011c5ebb42b3f3ce32`
+- Jittor SHA-256 `d7b5f2b92670727f719f1b05fd9612d171c603254d95f583bd6685abd485d4a8`
+- PyTorch SHA-256 `516e56148ffcaca8acdb640b348ada9c30b6ba8e946b2e408fe28d3930150f22`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/DOMINO::DOMINO-vlact_oft::new_embodiment::predict_action`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_clean_dynamic::unseen::seed_100000`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_random_dynamic::unseen::seed_100000`
+- `examples/simBenchmarks/DOMINO::adjust_bottle::demo_random_dynamic::seen::seed_100000`
 
 </details>
 
@@ -1165,18 +1192,20 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · gr00t_d_d_30000 · checkpoint config
 - static and wrist RGB + instructions
 - Full acceptance target · record split and completed subgoals per sequence
-- Jittor SHA-256 `ea7558a18e45811bb6f25ef95722c22ca713f752abc1ac24b4bda670d3d7b0b8`
-- PyTorch SHA-256 `f5df798b3a68ef7ee7324282faad6e767f16631cba6d0b62423335807b3f3e20`
+- Jittor SHA-256 `a0bdbfc5034609b2233acd2a718cc3b779e10d10f7bbd06810ba74a8478d1e08`
+- PyTorch SHA-256 `928b00f71761e0d18744317f756b695d6207d85914220ec68aef61737d953a7b`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/calvin::calvin-gr00t_d_d_30000::predict_action`
+- `examples/simBenchmarks/calvin::D::debug::sequence_6`
+- `examples/simBenchmarks/calvin::D::debug::sequence_7`
+- `examples/simBenchmarks/calvin::D::debug::sequence_8`
 
 </details>
 
@@ -1327,6 +1356,28 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 - `examples/human2robots/UMI4Pretraining/train_files/test_masked_l1.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_registry.py`
 - `examples/human2robots/UMI4Pretraining/train_files/test_umi_dataloader.py`
+
+</details>
+
+<a id="execution-neural-vla-cpu"></a>
+
+### [NeuroVLA historical state support](#neural-vla) · CPU
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7763 64-Core Processor · NeuroVLA state history · FP32
+- LIBERO LeRobot v2 trajectory and 32 LIBERO-Goal observation windows
+- Full acceptance target · Check the preceding 16 states, initial padding, rolling updates and exact 16 x 8 tensors in both backends
+- Jittor SHA-256 `8face5a5ff40d726602b6403c12abc18b9740b6b7da493647c2c8ef5d3c4f48f`
+- PyTorch SHA-256 `f018d60f4da87500cbab7ce85e586cd2d0a2efa3256031288550c8e1ac61275a`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/modelExtensions/NeuralVLA/data_config.py::Libero4in1DataConfig`
+- `examples/modelExtensions/NeuralVLA/eval_libero.py::eval_libero`
 
 </details>
 
