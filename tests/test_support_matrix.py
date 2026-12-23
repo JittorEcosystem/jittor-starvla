@@ -50,7 +50,6 @@ class SupportMatrixTests(unittest.TestCase):
                 target = (matrix.ROOT / (page + suffix)).read_text(encoding="utf-8")
                 self.assertEqual(target.count(f'<a id="{anchor}"></a>'), 1)
             self.assertNotIn("#history", support)
-            self.assertFalse(any("CPU" in line for line in support.splitlines() if line.startswith("| ")))
             self.assertNotIn("support/results.json", detail)
             self.assertIn(history["overview"][lang], detail.split('<a id="history"></a>')[1])
             rows = [line for line in support.splitlines() if line.startswith("| ")]
@@ -64,10 +63,19 @@ class SupportMatrixTests(unittest.TestCase):
                     self.assertIn(matrix.official(path, pins["upstream"]["source_commit"]), section)
                 target = (f"testing{suffix}" if task == "unit-tests"
                           else matrix.official(paths[0], pins["upstream"]["source_commit"]))
-                self.assertTrue(row.startswith(f"| [{tasks[task][lang]}]({target}) |"))
+                item, *devices = row.strip("| ").split(" | ")
+                source = f"[{tasks[task][lang]}]({target})"
+                cpu_id, cpu = runs.get((task, "cpu"), (None, {}))
+                if cpu.get("status") == "verified":
+                    n = len(cpu["passed_nodes"])
+                    label = "CPU 测试通过" if lang == "zh" else "CPU tests passed"
+                    source += f"<br>[{label} {n}/{n}](validation{suffix}#execution-{cpu_id})"
+                self.assertEqual(item, source)
+                self.assertEqual(len(devices), 3)
+                self.assertNotIn("CPU", "".join(devices))
                 self.assertEqual(row.count(f"(validation{suffix}#{task})"), 3)
-                heading = ("| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |" if lang == "zh"
-                           else "| Device | Selected scope | Result | Evidence | Not covered |")
+                heading = ("| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |" if lang == "zh"
+                           else "| Device | Selected scope | Full acceptance | Evidence | Not covered |")
                 self.assertEqual(section.count(heading), 1)
                 for device, label in matrix.DEVICES.items():
                     expected = device != "cpu" or (task, device) in runs
@@ -84,6 +92,28 @@ class SupportMatrixTests(unittest.TestCase):
                         for node in run["passed_nodes"]:
                             self.assertIn(node, summary)
         self.assertEqual(matrix.generate(), len(tasks))
+
+    def test_inference_checks_and_full_device_acceptance_are_distinct(self):
+        _, scope, _, runs, _ = self.data
+        for lang, suffix, passed in (("zh", ".md", "推理验证通过"), ("en", ".en.md", "Inference checks passed")):
+            pages = matrix.render(self.data, lang)
+            rows = pages["support" + suffix]
+            detail = "\n".join(pages["validation" + suffix])
+            unit = next(row for row in rows if f"(validation{suffix}#unit-tests)" in row)
+            for device, cell in zip(matrix.SUPPORT_DEVICES, unit.strip("| ").split(" | ")[1:]):
+                if ("unit-tests", device) not in runs:
+                    self.assertIn(f"[{matrix.STATUS['unverified'][int(lang == 'en')]}]", cell)
+            for task, probe in scope["checks"].items():
+                row = next(line for line in rows if f"(validation{suffix}#{task})" in line)
+                if "points" not in probe:
+                    self.assertNotIn(passed, row)
+                    continue
+                device, n = probe["device"], probe["points"]
+                cell = row.strip("| ").split(" | ")[1 + matrix.SUPPORT_DEVICES.index(device)]
+                self.assertEqual(cell, f"[{passed} {n}/{n}](validation{suffix}#{task})")
+                status = matrix.STATUS[runs[task, device][1]["status"]][int(lang == "en")]
+                section = detail.split(f'<a id="{task}"></a>', 1)[1].split('<a id="', 1)[0]
+                self.assertIn(f"| {status} |", section)
 
     def test_invalid_names_and_ambiguous_task_anchors_are_rejected(self):
         names = {"zh": "单元测试", "en": "x" * 80}

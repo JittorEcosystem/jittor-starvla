@@ -287,9 +287,10 @@ def render(data, lang):
         navigation("support"),
         "",
         tr(
-            "点击结果查看测试内容。抽测通过仅指列出的输入和输出。设备验收另查实际运行设备、算子回退和覆盖范围。",
-            "Select a result for details. Sample checks cover the listed inputs and outputs. "
-            "Device acceptance also checks residency, fallback and coverage.",
+            "推理验证比较相同输入下 Jittor 与 PyTorch 的输出。表中推理项按张量检查点计数，闭环回合另计。"
+            "点击结果查看仿真覆盖范围和整项验收状态。CPU 成绩列在项目名下。",
+            "Inference checks compare Jittor and PyTorch on identical inputs and count tensor checkpoints. "
+            "Select a result for rollout coverage and full device acceptance. CPU results appear under the item name.",
         ),
         "",
         f"[{records}](validation{suffix}) · "
@@ -318,8 +319,8 @@ def render(data, lang):
     ]
     if compared:
         total = sum(compared)
-        text = tr(f"**同输入抽测通过**。{len(compared)} 个基准共 {total:,}/{total:,} 个张量检查点在容差内。",
-                  f"**Same-input checks passed** for {total:,}/{total:,} tensor checkpoints across "
+        text = tr(f"**{len(compared)} 个基准的推理验证通过**，抽测的 {total:,}/{total:,} 个张量检查点均在容差内。",
+                  f"**Inference checks passed** for {total:,}/{total:,} sampled tensor checkpoints across "
                   f"{len(compared)} benchmarks.")
         identical = sum(item["exact"] for item in checks.values() if "points" in item)
         text += tr(f"其中 {identical:,} 个完全相同，{total - identical:,} 个有非零差异。",
@@ -327,17 +328,19 @@ def render(data, lang):
         for lines in (details, matrix):
             lines[6:6] = [text, ""]
     cpu_summary = []
+    cpu_links = {}
     for case in ("unit-tests", "openlambda", "umi-pretraining"):
         if (case, "cpu") in runs:
-            _, row = runs[case, "cpu"]
+            run_id, row = runs[case, "cpu"]
             if row["status"] == "verified":
                 n = len(row["passed_nodes"])
                 caption = tr("UMI 自测", "UMI self-tests") if case == "umi-pretraining" else tasks[case][lang]
                 cpu_summary.append(f"[{caption} {n}/{n}](#{case})")
+                label = tr(f"CPU 测试通过 {n}/{n}", f"CPU tests passed {n}/{n}")
+                cpu_links[case] = f"[{label}](validation{suffix}#execution-{run_id})"
     if cpu_summary:
         heading = tr("**CPU 测试通过**", "**CPU tests passed**") + " · "
         details.extend([heading + " · ".join(cpu_summary), ""])
-        matrix[6:6] = [heading + " · ".join(cpu_summary).replace("](#", f"](validation{suffix}#"), ""]
     if not runs:
         details.extend([tr("尚未登记经复核的设备运行记录。",
                            "No reviewed device runs are registered."), ""])
@@ -347,12 +350,18 @@ def render(data, lang):
         case = scope["cases"][task]
         source = f"testing{suffix}" if task == "unit-tests" else official(case["upstream"][0], sha)
         links = [f"[{name[lang]}]({source})"]
+        if task in cpu_links:
+            links[0] += "<br>" + cpu_links[task]
+        check = checks.get(task)
         for device in SUPPORT_DEVICES:
             label = status(task, device)
-            check = checks.get(task)
             if check and check["device"] == device:
                 label = table_cell(check["summary"][lang])
-                if (task, device) in runs:
+                # The matrix reports the tested output. Keep full device acceptance in the details.
+                if "points" in check and (task, device) in runs:
+                    n = check["points"]
+                    label = tr(f"推理验证通过 {n}/{n}", f"Inference checks passed {n}/{n}")
+                elif (task, device) in runs:
                     label += " · " + status(task, device)
             links.append(f"[{label}](validation{suffix}#{task})")
         matrix.append("| " + " | ".join(links) + " |")
@@ -385,8 +394,8 @@ def render(data, lang):
                 "",
                 " · ".join(sources),
                 "",
-                tr("| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |",
-                   "| Device | Selected scope | Result | Evidence | Not covered |"),
+                tr("| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |",
+                   "| Device | Selected scope | Full acceptance | Evidence | Not covered |"),
                 "|---|---|---|---|---|",
             ]
         )

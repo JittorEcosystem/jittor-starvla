@@ -31,7 +31,7 @@ These commands require no weights and perform no downloads or installations. Ini
 
 Setup fetches missing defaults using the [version manifest](../compatibility.json). Use absolute paths for existing trees. Launchers require complete sources for upstream scripts and configuration. The `upstream/starVLA/` snapshot contains selected originals for verification.
 
-## 2. Create an environment and run official CPU tests
+## 2. Create an environment and run StarVLA unit tests on CPU
 
 ### Jittor
 

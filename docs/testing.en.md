@@ -41,7 +41,9 @@ The RTX 4090 comparisons used separate processes with shared cuBLAS and cuBLASLt
 
 ## 2. Run upstream tests
 
-Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 64 CPU tests from twelve files.
+Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs all 64 cases from the twelve files in the upstream StarVLA `tests/` directory.
+
+StarVLA supplies the cases and assertions. Our [test runner](../tools/run_upstream_tests.py) disables CUDA for both backends and runs the suite on CPU. These results count toward CPU coverage only. See the [validation records](validation.en.md#libero) for GPU inference checks.
 
 ```bash
 python run.py tests --backend pytorch

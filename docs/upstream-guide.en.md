@@ -15,7 +15,7 @@ bash tools/setup_env.sh jittor
 python run.py tests --backend jittor
 ```
 
-The final command runs 64 upstream CPU tests. For an offline inventory only, run `python tools/upstream_inventory.py`. For native PyTorch, also run `bash tools/setup_env.sh pytorch` and select `--backend pytorch` in model commands. `run.py` prefers the corresponding local environment.
+The final command runs 64 upstream unit tests on CPU. For an offline inventory only, run `python tools/upstream_inventory.py`. For native PyTorch, also run `bash tools/setup_env.sh pytorch` and select `--backend pytorch` in model commands. `run.py` prefers the corresponding local environment.
 
 ## 2. Predict actions from two images
 

@@ -31,7 +31,7 @@ bash tools/setup_env.sh jittor --dry-run
 
 未设置路径时，安装脚本会按[版本清单](../compatibility.json)拉取源码。指定已有源码时请使用绝对路径。启动器需要完整源码，以便找到上游脚本和配置。`upstream/starVLA/` 仅保存核验所需的原件。
 
-## 2. 创建环境并运行官方 CPU 测试
+## 2. 创建环境并在 CPU 上运行 StarVLA 单元测试
 
 ### Jittor
 
