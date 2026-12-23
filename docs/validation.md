@@ -4,9 +4,9 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-同输入数值对齐按配对回合统计。仿真成功数由两个后端各自控制机器人得到。仓库整理后的回归抽查单独记录，不重复计入正式实验。AMD / ROCm、Ascend 尚未验证。
+同输入数值对齐按配对回合统计。仿真成功数由两个后端各自控制机器人得到。仓库整理后的回归抽查单独记录，不重复计入正式实验。
 
-[功能与芯片支持](support.md) · [测试说明](testing.md) · [维护约定](../support/README.md#validation-template) · [闭环统计与补充实验](#history)
+[功能与芯片支持](support.md) · [测试说明](testing.md) · [维护约定](../support/README.md#validation-template) · [闭环统计](#history)
 
 <a id="unit-tests"></a>
 
@@ -115,11 +115,11 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 <a id="qwenpi-training"></a>
 
-## QwenPI 训练
+## LIBERO · QwenPI 训练
 
-**两步权重通过，前向超差**
+**两步短测中权重通过，前向超差**
 
-冻结主干，两端都更新并保存了两步训练后的模型。834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。
+上游脚本设置 80,000 步，冻结模块列表为空。本仓只验证了冻结主干的两步训练。两端保存的 834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。
 
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
@@ -127,7 +127,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 两步权重通过，前向超差 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 两步短测中权重通过，前向超差 | 未验证 | — | 未达到整项验收条件。 |
 
 <a id="simplerenv"></a>
 
@@ -413,7 +413,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 <a id="local-libero"></a>
 
-## 扩展主干的本地 LIBERO 评测
+## Gemma4 与 MiniCPM 的 LIBERO 评测
 
 运行 Gemma4 与 MiniCPM 的本地 LIBERO 示例。
 
@@ -425,23 +425,17 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 ## 离散扩散动作建模
 
-**动作头测试通过**
-
-28 个动作值完全一致，7,168 个分数都在容差内，最大绝对差 1.43 × 10⁻⁶。
-
 运行上游离散扩散模型示例。
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) · [`starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| CPU | 1 个用例 · AMD EPYC 7763 64-Core Processor | 部分验证 | [执行摘要](#execution-discrete-head-cpu) | 仅动作头。固定构造的 FP32 权重，未运行视觉语言主干或闭环。 |
+尚无设备验证记录。
 
 <a id="robotmanip"></a>
 
-## 机器人操作数据训练
+## MiniCPM-RobotManip · LIBERO 微调
 
-运行 MiniCPM 的 RobotManip 数据配置。
+在 LIBERO 上微调已发布的 MiniCPM-RobotManip 模型。
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
@@ -449,9 +443,9 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 <a id="neural-vla"></a>
 
-## NeuralVLA 联合训练与评测
+## NeuroVLA 历史状态支持
 
-使用自定义数据配置联合训练并在 LIBERO 评测。
+让训练数据加载器和 LIBERO 评测脚本为 NeuroVLA 提供相同长度的机器人历史状态窗口。
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
@@ -513,7 +507,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 **动作对比通过 56/56**
 
-四种策略的 19 个接口用例全部通过。LIBERO 真实策略调用返回 8 × 7 动作，最大绝对差 2.38e-07，未运行仿真器。
+四种策略的 19 个接口用例已包含在 64 项单元测试中。另一次 LIBERO 策略调用返回 8 × 7 动作，最大绝对差 2.38e-07，未运行仿真器。
 
 LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另测。
 
@@ -951,27 +945,6 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 </details>
 
-<a id="execution-discrete-head-cpu"></a>
-
-### [离散扩散动作建模](#discrete-diffusion) · CPU
-
-| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
-|---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
-
-- AMD EPYC 7763 64-Core Processor · QwenDiscreteDiffusion · FP32
-- fixed two-layer features, state and masked tokens
-- 整项验收目标 · action head and end-to-end inference against PyTorch
-- Jittor SHA-256 `4f306e46113d1346880b2bd6fd49f6b6ad609429d9f94bf1d99f12ce154bc35f`
-- PyTorch SHA-256 `b4a3a8a28a58239ec93d7608dee007206260a25539552f5271a318d51423937e`
-
-<details>
-<summary>已通过节点</summary>
-
-- `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead`
-
-</details>
-
 <a id="execution-roboscope-cpu"></a>
 
 ### [RoboScope Kit 策略接入](#roboscope) · CPU
@@ -1089,9 +1062,7 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 <a id="history"></a>
 
-## 闭环统计与补充实验
-
-以下为各项正式实验的汇总。仓库整理后只做了回归抽查，未重复运行整批回合。
+## 闭环统计
 
 每对指两个后端针对同一编号各自运行一个闭环回合，CALVIN 按序列计。LIBERO、LIBERO-plus、VLA-Arena 与 MT50 共 14,230 对。其余六项仅做了小批量试验。
 
@@ -1110,14 +1081,4 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 六项小批量试验共 30 对，首输入均相同。1,566 个同输入动作块全部合格。只对部分请求做了逐层比较，抽查的 14,130 项均合格。检查点可以是一个完整张量。
 
-另一次固定输入回归覆盖 10 个基准的 11 套权重，共 2,054 个检查点。其中 2,044 项完全相同，10 项在容差内。该批检查不计入闭环回合数。
-
 各项观察点不同。同输入比较合格仍可能出现独立轨迹和任务成败差异。
-
-- **[单元测试](#unit-tests)** 原项目在两个隔离 CPU 环境分别运行根目录测试。PyTorch 与 Jittor 各通过 45/45 项。
-- **[QwenPI 训练](#qwenpi-training)** 单卡冻结主干，每卡批量 1。受控 20 步和 3 次留出前向通过。另一次 DeepSpeed 两步对照中，保存的 834 个张量相同。开发版两步入口仅确认两端能保存模型。未完成 80,000 步、解冻主干、多卡、断点恢复或训练后仿真。
-- **[BEHAVIOR 家庭任务](#behavior)** 仅做 QwenDual 模型对照，含腕部图像和 R1Pro 动作反归一化。固定输入 227 项一致。未跑闭环。
-- **[EvoDexBench 灵巧操作](#evodexbench)** 仅做 OFT 单手和双手模型对照。共 220 项，218 项一致，2 项在容差内。未跑闭环。
-- **[RoboDojo 机器人评测](#robodojo)** 仅做 OFT 动作预测对照，固定输入 110 项一致。未跑闭环。
-- **[VLN-CE 视觉语言导航](#vln-ce)** Qwen3-VL 固定图像 8 步文本解码，533 项一致。未跑导航回合。
-- **[策略服务与客户端通信](#policy-serving)** 在 SimplerEnv 本机 WebSocket 测试中，两端分别用 oxe_bridge 与 oxe_rt1 返回 16 × 7 动作。未验证外部部署。

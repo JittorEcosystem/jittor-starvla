@@ -249,6 +249,7 @@
     },
     "discrete-head-cpu": {
       "case": "discrete-diffusion",
+      "diagnostic_only": true,
       "device": "cpu",
       "engine": "jittor",
       "hardware": "AMD EPYC 7763 64-Core Processor",
@@ -941,6 +942,7 @@
   },
   "checks": {
     "discrete-diffusion": {
+      "diagnostic_only": true,
       "device": "cpu",
       "outcome": "passed",
       "summary": {
@@ -1017,8 +1019,8 @@
         "en": "Action checks passed 56/56"
       },
       "detail": {
-        "zh": "四种策略的 19 个接口用例全部通过。LIBERO 真实策略调用返回 8 × 7 动作，最大绝对差 2.38e-07，未运行仿真器。",
-        "en": "All 19 contracts for four policies passed. One live LIBERO call returned 8 × 7 actions, maximum absolute error 2.38e-07. No simulator was used."
+        "zh": "四种策略的 19 个接口用例已包含在 64 项单元测试中。另一次 LIBERO 策略调用返回 8 × 7 动作，最大绝对差 2.38e-07，未运行仿真器。",
+        "en": "The 64 unit tests include 19 interface tests for four policies. A separate LIBERO policy call returned 8 × 7 actions with maximum absolute error 2.38e-07. No simulator was used."
       },
       "scope_sha256": "7f390b065fcb47c0db9de37f99d27baca1518f9e57aeda0faf4a41be32403e1d",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
@@ -1281,12 +1283,12 @@
       "device": "cuda",
       "outcome": "mismatch",
       "summary": {
-        "zh": "两步权重通过，前向超差",
-        "en": "Weights passed, forward mismatch"
+        "zh": "两步短测中权重通过，前向超差",
+        "en": "Two-step check passed for weights, forward outputs exceeded tolerance"
       },
       "detail": {
-        "zh": "冻结主干，两端都更新并保存了两步训练后的模型。834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。",
-        "en": "Both backends updated and saved the frozen-backbone model after two steps. All 834 weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed."
+        "zh": "上游脚本设置 80,000 步，冻结模块列表为空。本仓只验证了冻结主干的两步训练。两端保存的 834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。",
+        "en": "The upstream script sets 80,000 steps and an empty freeze list. This check covered two steps with a frozen backbone. All 834 saved weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed."
       },
       "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
       "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",

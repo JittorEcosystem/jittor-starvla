@@ -4,43 +4,43 @@
 
 [中文](support.md) · [English](support.en.md)
 
-Episode counts come from paired simulations with same-input comparisons. Select a result for task success counts and coverage. A dash means no test was recorded on that device. No validation records for AMD / ROCm, Ascend.
+Results are grouped by upstream StarVLA task. Select a result for same-input comparisons, task success counts and coverage.
 
 [Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)
 
-| Item | CPU | NVIDIA / CUDA |
-|---|---|---|
-| [Unit tests](testing.en.md) | [Tests passed 64/64](validation.en.md#unit-tests) | — |
-| [LIBERO manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | — | [Same-input outputs within tolerance 2,000/2,000 episodes](validation.en.md#libero) |
-| [LIBERO-plus robustness](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | — | [Same-input outputs within tolerance 10,030/10,030 episodes](validation.en.md#libero-plus) |
-| [VLA-Arena safety and generalization](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | — | [Same-input outputs within tolerance 1,700/1,700 episodes](validation.en.md#vla-arena) |
-| [MetaWorld MT50 manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | — | [Preprocessing failed](validation.en.md#metaworld) |
-| [QwenPI training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | — | [Weights passed, forward mismatch](validation.en.md#qwenpi-training) |
-| [SimplerEnv policy evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | — | [Same-input actions within tolerance 5/5 episodes](validation.en.md#simplerenv) |
-| [RoboCasa tabletop manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | — | [Same-input actions within tolerance 5/5 episodes](validation.en.md#robocasa-tabletop) |
-| [RoboTwin bimanual manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | — | [Same-input actions within tolerance 5/5 episodes](validation.en.md#robotwin) |
-| [DOMINO manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | — | [Same-input actions within tolerance 5/5 episodes](validation.en.md#domino) |
-| [CALVIN long-horizon sequences](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | — | [Same-input actions within tolerance 5/5 sequences](validation.en.md#calvin) |
-| [RoboCasa 365 household manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365) | — | [Same-input actions within tolerance 5/5 episodes](validation.en.md#robocasa-365) |
-| [BEHAVIOR household tasks](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | — | [Fixed-input inference passed](validation.en.md#behavior) |
-| [EvoDexBench dexterous manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | — | [Fixed-input inference passed](validation.en.md#evodexbench) |
-| [RoboDojo robot evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo) | — | [Fixed-input inference passed](validation.en.md#robodojo) |
-| [VLN-CE vision-language navigation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | — | [Preprocessing failed](validation.en.md#vln-ce) |
-| [Policy serving and client communication](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | — | [Client checks passed 56/56](validation.en.md#policy-serving) |
-| [UMI demonstrations and pretraining](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [Upstream checks passed 3/3](validation.en.md#umi-pretraining) | — |
-| [Vision-language and action co-training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM)<br>[Unverified](validation.en.md#cotrain) | — | — |
-| [Vision-language model training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)<br>[Unverified](validation.en.md#vlm-training) | — | — |
-| [Vision-language navigation training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)<br>[Unverified](validation.en.md#vln-training) | — | — |
-| [Local LIBERO evaluation with alternative backbones](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4)<br>[Unverified](validation.en.md#local-libero) | — | — |
-| [Discrete diffusion for actions](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [Action head passed](validation.en.md#discrete-diffusion) | — |
-| [RobotManip training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)<br>[Unverified](validation.en.md#robotmanip) | — | — |
-| [NeuralVLA co-training and evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)<br>[Unverified](validation.en.md#neural-vla) | — | — |
-| [Franka robot manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)<br>[Unverified](validation.en.md#franka) | — | — |
-| [Realman training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)<br>[Unverified](validation.en.md#realman) | — | — |
-| [EgoVLA robot evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)<br>[Unverified](validation.en.md#egovla) | — | — |
-| [RoboChallenge tabletop tasks](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)<br>[Unverified](validation.en.md#robochallenge) | — | — |
-| [Unitree G1 whole-body control](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)<br>[Unverified](validation.en.md#unitree-g1) | — | — |
-| [RoboScope Kit policies](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [Partial](validation.en.md#roboscope) | [Action checks passed 56/56](validation.en.md#roboscope) |
-| [OpenLambda small-model tests](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [Tests passed 35/35](validation.en.md#openlambda) | — |
-| [SIMPLE humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | — | [Reference failed](validation.en.md#simple) |
-| [HUMANO humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | — | [Reference failed](validation.en.md#humano) |
+| Item | Device and result |
+|---|---|
+| [Unit tests](testing.en.md) | [CPU · Tests passed 64/64](validation.en.md#unit-tests) |
+| [LIBERO manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | [NVIDIA / CUDA · Same-input outputs within tolerance 2,000/2,000 episodes](validation.en.md#libero) |
+| [LIBERO-plus robustness](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · Same-input outputs within tolerance 10,030/10,030 episodes](validation.en.md#libero-plus) |
+| [VLA-Arena safety and generalization](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · Same-input outputs within tolerance 1,700/1,700 episodes](validation.en.md#vla-arena) |
+| [MetaWorld MT50 manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · Preprocessing failed](validation.en.md#metaworld) |
+| [LIBERO · QwenPI training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · Two-step check passed for weights, forward outputs exceeded tolerance](validation.en.md#qwenpi-training) |
+| [SimplerEnv policy evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 episodes](validation.en.md#simplerenv) |
+| [RoboCasa tabletop manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 episodes](validation.en.md#robocasa-tabletop) |
+| [RoboTwin bimanual manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 episodes](validation.en.md#robotwin) |
+| [DOMINO manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 episodes](validation.en.md#domino) |
+| [CALVIN long-horizon sequences](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 sequences](validation.en.md#calvin) |
+| [RoboCasa 365 household manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365) | [NVIDIA / CUDA · Same-input actions within tolerance 5/5 episodes](validation.en.md#robocasa-365) |
+| [BEHAVIOR household tasks](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior) | [NVIDIA / CUDA · Fixed-input inference passed](validation.en.md#behavior) |
+| [EvoDexBench dexterous manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench) | [NVIDIA / CUDA · Fixed-input inference passed](validation.en.md#evodexbench) |
+| [RoboDojo robot evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo) | [NVIDIA / CUDA · Fixed-input inference passed](validation.en.md#robodojo) |
+| [VLN-CE vision-language navigation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · Preprocessing failed](validation.en.md#vln-ce) |
+| [Policy serving and client communication](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · Client checks passed 56/56](validation.en.md#policy-serving) |
+| [UMI demonstrations and pretraining](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · Upstream checks passed 3/3](validation.en.md#umi-pretraining) |
+| [Vision-language and action co-training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [Unverified](validation.en.md#cotrain) |
+| [Vision-language model training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [Unverified](validation.en.md#vlm-training) |
+| [Vision-language navigation training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [Unverified](validation.en.md#vln-training) |
+| [LIBERO evaluation with Gemma4 and MiniCPM](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [Unverified](validation.en.md#local-libero) |
+| [Discrete diffusion for actions](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [Unverified](validation.en.md#discrete-diffusion) |
+| [MiniCPM-RobotManip · LIBERO fine-tuning](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip) | [Unverified](validation.en.md#robotmanip) |
+| [NeuroVLA historical state support](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) | [Unverified](validation.en.md#neural-vla) |
+| [Franka robot manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka) | [Unverified](validation.en.md#franka) |
+| [Realman training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman) | [Unverified](validation.en.md#realman) |
+| [EgoVLA robot evaluation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA) | [Unverified](validation.en.md#egovla) |
+| [RoboChallenge tabletop tasks](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2) | [Unverified](validation.en.md#robochallenge) |
+| [Unitree G1 whole-body control](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody) | [Unverified](validation.en.md#unitree-g1) |
+| [RoboScope Kit policies](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [CPU · 19 interface tests passed within the unit suite](validation.en.md#roboscope)<br>[NVIDIA / CUDA · Action checks passed 56/56](validation.en.md#roboscope) |
+| [OpenLambda small-model tests](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [CPU · Tests passed 35/35](validation.en.md#openlambda) |
+| [SIMPLE humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · Reference failed](validation.en.md#simple) |
+| [HUMANO humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · Reference failed](validation.en.md#humano) |

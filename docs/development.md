@@ -2,7 +2,9 @@
 
 [English](development.en.md) · [文档首页](index.md) · [测试](testing.md) · [上游源码](upstream-guide.md)
 
-本仓维护 StarVLA 专属的模型选择、输入输出协议与运行配置。[版本锁](../compatibility.json) 固定上游和框架提交。[支持表](support.md) 说明当前集成包的验证范围，[历史实验](validation.md#history) 单独记录早期工作。
+本仓维护 StarVLA 专属的模型选择、输入输出协议与运行配置。[版本锁](../compatibility.json) 固定上游和框架提交。[支持表](support.md) 列出上游任务的实测结果，[闭环统计](validation.md#history) 分别列出数值对齐和任务成功数。
+
+维护适配代码时可用[模型注册与合成输入检查](model-smoke.md)排查问题。这些本仓诊断不计入上游示例的验证结果。
 
 ## 从入口到模型
 

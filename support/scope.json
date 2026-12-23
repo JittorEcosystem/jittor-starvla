@@ -391,8 +391,8 @@
         "examples/modelExtensions/MiniCPM-RobotManip"
       ],
       "scope": {
-        "zh": "运行 MiniCPM 的 RobotManip 数据配置。",
-        "en": "Run the RobotManip data configuration for MiniCPM."
+        "zh": "在 LIBERO 上微调已发布的 MiniCPM-RobotManip 模型。",
+        "en": "Fine-tune the released MiniCPM-RobotManip model on LIBERO."
       },
       "profile": {
         "model": "upstream recipe",
@@ -407,8 +407,8 @@
         "examples/modelExtensions/NeuralVLA"
       ],
       "scope": {
-        "zh": "使用自定义数据配置联合训练并在 LIBERO 评测。",
-        "en": "Co-train with a custom data configuration and evaluate on LIBERO."
+        "zh": "让训练数据加载器和 LIBERO 评测脚本为 NeuroVLA 提供相同长度的机器人历史状态窗口。",
+        "en": "Use the same robot state history window in the training data loader and in LIBERO evaluation for NeuroVLA."
       },
       "profile": {
         "model": "upstream recipe",

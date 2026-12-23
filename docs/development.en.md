@@ -2,7 +2,9 @@
 
 [中文](development.md) · [Documentation](index.en.md) · [Testing](testing.en.md) · [Upstream source](upstream-guide.en.md)
 
-This repository owns StarVLA model selection, input and output protocols, and launch settings. The [version lock](../compatibility.json) pins StarVLA and Jittor. The [support matrix](support.en.md) covers the current integration package. [Earlier experiments](validation.en.md#history) are recorded separately.
+This repository owns StarVLA model selection, input and output protocols, and launch settings. The [version lock](../compatibility.json) pins StarVLA and Jittor. The [support matrix](support.en.md) lists measured results for upstream tasks. [Rollout results](validation.en.md#history) separate numerical alignment from task success.
+
+Maintainers can use [registry and synthetic input checks](model-smoke.en.md) for troubleshooting. These local diagnostics do not count toward validation of upstream examples.
 
 ## From entry point to model
 

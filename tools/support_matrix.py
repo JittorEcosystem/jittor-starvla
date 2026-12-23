@@ -141,6 +141,9 @@ def check_runs(runs, cases, current):
             require(localized(run["selection"]), f"missing selection translation: {run_id}")
         status = run["status"]
         require(status in STATUS and status != "unverified", f"invalid status: {run_id}")
+        if "diagnostic_only" in run:
+            require(run["diagnostic_only"] is True and status == "partial",
+                    f"local diagnostics require partial evidence: {run_id}")
         if status != "verified":
             require(localized(run["limitations"]), f"missing limits: {run_id}")
         if status in ("verified", "partial"):
@@ -244,8 +247,17 @@ def load_data(root):
     checks = results.get("checks", {})
     check_probes(checks, cases)
     registered = check_runs(results["runs"], cases, current)
+    for (task, device), (_, run) in registered.items():
+        if run.get("diagnostic_only"):
+            require(checks.get(task, {}).get("device") == device, f"unpaired local diagnostic: {task}")
     for task, probe in checks.items():
         key = task, probe["device"]
+        run = registered.get(key, (None, {}))[1]
+        if "diagnostic_only" in probe or run.get("diagnostic_only"):
+            require(probe.get("diagnostic_only") is True and run.get("diagnostic_only") is True,
+                    f"unpaired local diagnostic: {task}")
+            require(probe["outcome"] == "passed" and run["raw_sha256"] in probe["evidence"]
+                    and "points" not in probe, f"unrelated or failed diagnostic: {task}")
         if key in registered and probe["outcome"] != "passed":
             require(registered[key][1]["status"] != "verified", f"unresolved failure: {task}")
         if "points" in probe:
@@ -267,7 +279,9 @@ def navigation(page):
 
 
 def render(data, lang):
-    tasks, scope, current, runs, history = data
+    tasks, scope, current, all_runs, history = data
+    # Keep local diagnostic evidence under review without counting it as an upstream example.
+    runs = {key: value for key, value in all_runs.items() if not value[1].get("diagnostic_only")}
     zh = lang == "zh"
     suffix = ".md" if zh else ".en.md"
 
@@ -279,11 +293,9 @@ def render(data, lang):
         return tr(*STATUS[run.get("status", "unverified")])
 
     sha = current["upstream"]["source_commit"]
-    checks = scope.get("checks", {})
+    checks = {task: probe for task, probe in scope.get("checks", {}).items() if not probe.get("diagnostic_only")}
     paired = history["paired"]
     measured = set(runs) | {(task, probe["device"]) for task, probe in checks.items()}
-    devices = [d for d in DEVICES if any(device == d for _, device in measured)]
-    unused = [label for d, label in DEVICES.items() if d not in devices]
 
     def alignment(task):
         record = paired[task]
@@ -302,6 +314,9 @@ def render(data, lang):
                     return alignment(task)
                 return tr("固定输入推理验证通过", "Fixed-input inference passed")
             return table_cell(probe["summary"][lang])
+        if (task, device) == ("roboscope", "cpu") and run.get("status") == "partial":
+            n = len(run["passed_nodes"])
+            return tr(f"已计入单测的 {n} 项接口测试通过", f"{n} interface tests passed within the unit suite")
         if device == "cpu" and run.get("status") == "verified":
             n = len(run["passed_nodes"])
             return tr(f"测试通过 {n}/{n}", f"Tests passed {n}/{n}")
@@ -318,17 +333,16 @@ def render(data, lang):
         navigation("support"),
         "",
         tr(
-            "同输入对齐按正式实验的配对回合统计。点击结果查看仿真成功数及验证范围。"
-            "“—”表示该设备没有测试记录。",
-            "Episode counts come from paired simulations with same-input comparisons. "
-            "Select a result for task success counts and coverage. A dash means no test was recorded on that device.",
+            "按 StarVLA 上游任务列出实测结果。点击结果可查看同输入对齐、仿真成功数及验证范围。",
+            "Results are grouped by upstream StarVLA task. Select a result for same-input comparisons, "
+            "task success counts and coverage.",
         ),
         "",
         f"[{records}](validation{suffix}) · "
         f"[{tr('验收标准与复现方法', 'Acceptance criteria and reproduction')}](testing{suffix}#acceptance-criteria)",
         "",
-        "| " + " | ".join([tr("项目", "Item"), *(DEVICES[d] for d in devices)]) + " |",
-        "|---" * (len(devices) + 1) + "|",
+        tr("| 项目 | 实测设备与结果 |", "| Item | Device and result |"),
+        "|---|---|",
     ]
     details = [
         header,
@@ -346,13 +360,9 @@ def render(data, lang):
         "",
         f"[{title}](support{suffix}) · [{tr('测试说明', 'Testing')}](testing{suffix}) · "
         f"[{tr('维护约定', 'Maintenance')}](../support/README{suffix}#validation-template) · "
-        f"[{tr('闭环统计与补充实验', 'Rollouts and additional tests')}](#history)",
+        f"[{tr('闭环统计', 'Rollout results')}](#history)",
         "",
     ]
-    if unused:
-        note = tr("、".join(unused) + " 尚未验证。", "No validation records for " + ", ".join(unused) + ".")
-        for lines in (details, matrix):
-            lines[6] += ("" if zh else " ") + note
     if not runs:
         details.extend([tr("尚未登记经复核的设备运行记录。",
                            "No reviewed device runs are registered."), ""])
@@ -361,17 +371,11 @@ def render(data, lang):
     for task, name in tasks.items():
         case = scope["cases"][task]
         source = f"testing{suffix}" if task == "unit-tests" else official(case["upstream"][0], sha)
-        links = [f"[{name[lang]}]({source})"]
         check = checks.get(task)
-        observed = [device for device in devices if (task, device) in measured]
-        if not observed:
-            links[0] += f"<br>[{tr('未验证', 'Unverified')}](validation{suffix}#{task})"
-        for device in devices:
-            if device in observed:
-                links.append(f"[{result_label(task, device)}](validation{suffix}#{task})")
-            else:
-                links.append("—")
-        matrix.append("| " + " | ".join(links) + " |")
+        observed = [device for device in DEVICES if (task, device) in measured]
+        labels = [f"{DEVICES[d]} · {result_label(task, d)}" for d in observed] or [tr("未验证", "Unverified")]
+        links = "<br>".join(f"[{label}](validation{suffix}#{task})" for label in labels)
+        matrix.append(f"| [{name[lang]}]({source}) | {links} |")
         sources = [f"[`{p}`]({official(p, sha)})" for p in case["upstream"]]
         observations = []
         if check and (task not in paired or "points" not in check):
@@ -480,12 +484,7 @@ def render(data, lang):
         [
             '<a id="history"></a>',
             "",
-            "## " + tr("闭环统计与补充实验", "Rollouts and additional tests"),
-            "",
-            tr(
-                "以下为各项正式实验的汇总。仓库整理后只做了回归抽查，未重复运行整批回合。",
-                "These totals summarize the original experiments. Only regression samples were rerun after reorganization.",
-            ),
+            "## " + tr("闭环统计", "Rollout results"),
             "",
             history["overview"][lang],
             "",
@@ -506,8 +505,6 @@ def render(data, lang):
             "",
             history["pilots"][lang],
             "",
-            history["fixed_inputs"][lang],
-            "",
             tr(
                 "各项观察点不同。同输入比较合格仍可能出现独立轨迹和任务成败差异。",
                 "Observation points vary by benchmark. Independent trajectories and task outcomes can differ even when same-input checks pass.",
@@ -515,9 +512,6 @@ def render(data, lang):
             "",
         ]
     )
-    for task in tasks:
-        if task in history["notes"] and task not in paired:
-            details.append(f"- **[{tasks[task][lang]}](#{task})** {history['notes'][task][lang]}")
     return {"support" + suffix: matrix, "validation" + suffix: details}
 
 

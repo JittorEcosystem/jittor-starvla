@@ -11,7 +11,6 @@
 - [RoboScope Kit 策略](roboscope.md)
 - [OpenLambda 小模型测试](openlambda.md)
 - [SIMPLE 与 HUMANO 策略](lambda-sim.md)
-- [模型注册与 CPU 前向对比](model-smoke.md)
 - [开发与维护](development.md)
 - [按任务查看验证记录](validation.md)
 
