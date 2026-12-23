@@ -4,17 +4,15 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-**Inference checks passed** for 1,851/1,851 sampled tensor checkpoints across 12 benchmarks. Of these, 1,835 were identical and 16 differed within tolerance.
-
-Each section starts with test results, followed by device acceptance. Output agreement, rollout success and training convergence are assessed separately.
+Alignment counts paired episodes using the same inputs. Each backend controls its own rollout for task success. Post-reorganization regression checks are recorded separately and add no episodes. No validation records for AMD / ROCm, Ascend.
 
 [Feature and hardware support](support.en.md) · [Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template) · [Rollouts and additional tests](#history)
-
-**CPU tests passed** · [Unit tests 64/64](#unit-tests) · [OpenLambda small-model tests 35/35](#openlambda) · [UMI self-tests 3/3](#umi-pretraining)
 
 <a id="unit-tests"></a>
 
 ## Unit tests
+
+**CPU · Tests passed 64/64**
 
 Upstream root tests/ only. Tests embedded in examples/ have separate scopes.
 
@@ -22,86 +20,90 @@ Upstream root tests/ only. Tests embedded in examples/ have separate scopes.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 64 nodes · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-official-cpu-db52b2a) | — |
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| CPU | 64 cases · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-official-cpu-db52b2a) | — |
 
 <a id="libero"></a>
 
 ## LIBERO manipulation
 
-**110/110 policy checks and 1/1 rollout passed**
+**Same-input outputs within tolerance 2,000/2,000 episodes**
 
-Both backends completed one episode of the first LIBERO-Goal task. A separate identical two-camera input passed 56/56 action checks (8 × 7), with maximum absolute error 2.38 × 10⁻⁷ and identical gripper commands. Each server returned 16 action chunks. Both clients reported an EGL cleanup error on exit.
+Four suites covered 40 tasks with 50 initial states each. Six matched-batch reruns replaced the original records. Both models replayed observations from both trajectories. Across 76,886 requests with 1,711 checks each, 129,399,138 of 131,551,946 checks matched exactly, 2,152,808 differed within tolerance and none exceeded tolerance.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
-
-[Separate rollouts](#history) · PyTorch 1,967/2,000 · Jittor 1,963/2,000
+[Task success](#history) · PyTorch 1,967/2,000 · Jittor 1,963/2,000 · Both 1,947/2,000
 
 Run the policy and simulator on the Spatial, Object, Goal and 10 suites. LIBERO-90 is separate.
 
 [`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-cuda) | The four rollout suites are separate. The sample client reported an EGL cleanup error at exit. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-cuda) | The four rollout suites are separate. The sample client reported an EGL cleanup error at exit. |
+
+</details>
 
 <a id="libero-plus"></a>
 
 ## LIBERO-plus robustness
 
-**Same-input checks passed 110/110**
+**Same-input outputs within tolerance 10,030/10,030 episodes**
 
-Action shape 8 × 7, maximum absolute action error 2.38e-07. Model output only, without rollouts.
+Episode 0 for each perturbation. All 100 checks passed on each of 496,798 distinct inputs. The first inputs differed in 19 lighting cases.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
-
-[Separate rollouts](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030
+[Task success](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030 · Both 7,353/10,030
 
 Compare closed-loop performance on four perturbed suites and check the first image inputs.
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-plus-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-plus-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="vla-arena"></a>
 
 ## VLA-Arena safety and generalization
 
-**Same-input checks passed 110/110**
+**Same-input outputs within tolerance 1,700/1,700 episodes**
 
-Action shape 8 × 7, maximum absolute action error 4.77e-07. Model output only, without rollouts.
+Ten episodes per task and difficulty combination across 170 combinations. All 100 checks passed on each of 116,511 distinct inputs. Each backend succeeded alone in 53 episodes.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
-
-[Separate rollouts](#history) · PyTorch 374/1,700 · Jittor 374/1,700
+[Task success](#history) · PyTorch 374/1,700 · Jittor 374/1,700 · Both 321/1,700
 
 Evaluate safety, distractors, extrapolation and long-horizon tasks by task, difficulty and episode.
 
 [`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vla-arena-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vla-arena-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="metaworld"></a>
 
 ## MetaWorld MT50 manipulation
 
-**Preprocessing failed**
+**Post-reorganization check · Preprocessing failed**
 
 AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared.
 
-[Separate rollouts](#history) · PyTorch 377/500 · Jittor 381/500
+**Original evaluation · Same-input outputs within tolerance 500/500 episodes**
+
+Ten episodes on each of 50 tasks, excluding the pilot. All 356 digests and the action array matched for each of 15,740 distinct inputs. In 39 pairs, three first-image channel values each differed by one.
+
+[Task success](#history) · PyTorch 377/500 · Jittor 381/500 · Both 375/500
 
 Evaluate 50 manipulation tasks. Track image, instruction and noise by episode and action chunk.
 
@@ -110,8 +112,6 @@ Evaluate 50 manipulation tasks. Track image, instruction and noise by episode an
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="qwenpi-training"></a>
 
@@ -128,150 +128,166 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Weights passed, forward mismatch | Unverified | — | Full acceptance criteria not met. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="simplerenv"></a>
 
 ## SimplerEnv policy evaluation
 
-**Same-input checks passed 110/110**
+**Same-input actions within tolerance 5/5 episodes**
 
-Only oxe_bridge was exercised. Action shape 16 × 7, maximum absolute action error 4.47e-08. Model output only, without rollouts.
+Five paired trials. Earlier tests also exercised the oxe_bridge and oxe_rt1 denormalization keys.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
+Compared 600 action chunks and sampled 1,650 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 3/5 · Jittor 3/5
+[Task success](#history) · PyTorch 3/5 · Jittor 3/5 · Both 2/5
 
 Check action denormalization, service responses and closed-loop tasks for each robot.
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-simplerenv-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-simplerenv-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="robocasa-tabletop"></a>
 
 ## RoboCasa tabletop manipulation
 
-**Same-input checks passed 110/110**
+**Same-input actions within tolerance 5/5 episodes**
 
-Action shape 16 × 29, maximum absolute action error 1.43e-06. Model output only, without rollouts.
+Five pairs with compatible scenes and fixtures.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
+Compared 300 action chunks and sampled 1,650 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 2/5 · Jittor 3/5
+[Task success](#history) · PyTorch 2/5 · Jittor 3/5 · Both 2/5
 
 Check tabletop tasks and scene settings, including any fixture or robot changes.
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-tabletop-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-tabletop-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="robotwin"></a>
 
 ## RoboTwin bimanual manipulation
 
-**Same-input checks passed 110/110**
+**Same-input actions within tolerance 5/5 episodes**
 
-Action shape 16 × 14, maximum absolute action error 9.54e-07. Model output only, without rollouts.
+Five pairs with seen instructions only.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
+Compared 36 action chunks and sampled 1,320 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 5/5 · Jittor 5/5
+[Task success](#history) · PyTorch 5/5 · Jittor 5/5 · Both 5/5
 
 Evaluate bimanual tasks with seen and unseen instructions separately.
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robotwin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robotwin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="domino"></a>
 
 ## DOMINO manipulation
 
-**Same-input checks passed 110/110**
+**Same-input actions within tolerance 5/5 episodes**
 
-Action shape 32 × 14, maximum absolute action error 3.81e-06. Model output only, without rollouts.
+Five pairs with seen instructions. Neither backend finished a task. Same-input action checks passed.
 
-Exact matches 108/110, nonzero differences within tolerance 2/110, outside tolerance 0.
+Compared 65 action chunks and sampled 1,650 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 0/5 · Jittor 0/5
+[Task success](#history) · PyTorch 0/5 · Jittor 0/5 · Both 0/5
 
 Run simulation by task template, instruction and policy configuration.
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-domino-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-domino-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="calvin"></a>
 
 ## CALVIN long-horizon sequences
 
-**Same-input checks passed 205/205**
+**Same-input actions within tolerance 5/5 sequences**
 
-Action shape 8 × 7, maximum absolute action error 0. Model output only, without rollouts.
+Five sequence pairs using the public D debug configuration.
 
-Exact matches 205/205, nonzero differences within tolerance 0/205, outside tolerance 0.
+Compared 250 action chunks and sampled 3,075 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 4/5 · Jittor 4/5
+[Task success](#history) · PyTorch 4/5 · Jittor 4/5 · Both 4/5
 
 Execute instruction sequences and identify the data split and any debug settings.
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 205/205 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-calvin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-calvin-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="robocasa-365"></a>
 
 ## RoboCasa 365 household manipulation
 
-**Same-input checks passed 319/319**
+**Same-input actions within tolerance 5/5 episodes**
 
-Action shape 50 × 12, maximum absolute action error 0. Model output only, without rollouts.
+Five pairs with a third-party seen-34 policy at step 50k. Neither backend finished a task. Same-input action checks passed.
 
-Exact matches 319/319, nonzero differences within tolerance 0/319, outside tolerance 0.
+Compared 315 action chunks and sampled 4,785 intermediate and output tensors.
 
-[Separate rollouts](#history) · PyTorch 0/5 · Jittor 0/5
+[Task success](#history) · PyTorch 0/5 · Jittor 0/5 · Both 0/5
 
 Evaluate household tasks by checkpoint and scene split.
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
 
+<details>
+<summary>Post-reorganization regression and device records</summary>
+
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 319/319 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-365-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robocasa-365-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+
+</details>
 
 <a id="behavior"></a>
 
 ## BEHAVIOR household tasks
 
-**Same-input checks passed 227/227**
+**Fixed-input inference passed**
 
 Includes the R1Pro inverse action transform. Action shape 50 × 23, maximum absolute action error 0. Model output only, without rollouts.
 
-Exact matches 227/227, nonzero differences within tolerance 0/227, outside tolerance 0.
+Of 227 tensors, 227 matched exactly and 0 differed within tolerance. None exceeded tolerance.
 
 Closed-loop evaluation requires OmniGibson and authorized scene assets.
 
@@ -279,19 +295,17 @@ Closed-loop evaluation requires OmniGibson and authorized scene assets.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 227/227 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-behavior-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Fixed-input inference passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-behavior-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 
 <a id="evodexbench"></a>
 
 ## EvoDexBench dexterous manipulation
 
-**Same-input checks passed 220/220**
+**Fixed-input inference passed**
 
 One single-hand and one dual-hand input. Action shape 50 × 30 / 50 × 60, maximum absolute action error 3.74e-07. Model output only, without rollouts.
 
-Exact matches 218/220, nonzero differences within tolerance 2/220, outside tolerance 0.
+Of 220 tensors, 218 matched exactly and 2 differed within tolerance. None exceeded tolerance.
 
 Single-hand and bimanual simulation require access to PartNet-Mobility assets.
 
@@ -299,19 +313,17 @@ Single-hand and bimanual simulation require access to PartNet-Mobility assets.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 220/220 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-evodexbench-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Fixed-input inference passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-evodexbench-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 
 <a id="robodojo"></a>
 
 ## RoboDojo robot evaluation
 
-**Same-input checks passed 110/110**
+**Fixed-input inference passed**
 
 Action shape 50 × 14, maximum absolute action error 0. Model output only, without rollouts.
 
-Exact matches 110/110, nonzero differences within tolerance 0/110, outside tolerance 0.
+Of 110 tensors, 110 matched exactly and 0 differed within tolerance. None exceeded tolerance.
 
 Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment.
 
@@ -319,9 +331,7 @@ Scenario evaluation requires Isaac Sim and an external XPolicyLab deployment.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Policy checks passed 110/110 · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robodojo-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| NVIDIA / CUDA | Fixed-input inference passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robodojo-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
 
 <a id="vln-ce"></a>
 
@@ -338,8 +348,6 @@ Navigation episodes require Matterport3D scenes. Decoding from fixed images only
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Preprocessing failed | Unverified | — | Full acceptance criteria not met. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="policy-serving"></a>
 
@@ -356,8 +364,6 @@ Launch the model server and check observation and response formats with a matchi
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | WebSocket request and response · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-policy-serving-cuda) | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="umi-pretraining"></a>
 
@@ -374,9 +380,6 @@ Prepare handheld demonstrations and run pretraining.
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | Loss, registry and loader · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-umi-pretraining-cpu) | — |
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="cotrain"></a>
 
@@ -386,11 +389,7 @@ Train on a mix of vision-language and robot action data.
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="vlm-training"></a>
 
@@ -400,11 +399,7 @@ Exercise the training loop on vision-language data.
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="vln-training"></a>
 
@@ -414,11 +409,7 @@ Train and validate a policy on navigation sequences.
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="local-libero"></a>
 
@@ -428,11 +419,7 @@ Run the local LIBERO examples for Gemma4 and MiniCPM.
 
 [`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="discrete-diffusion"></a>
 
@@ -448,10 +435,7 @@ Run the upstream discrete diffusion example.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 nodes · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-discrete-head-cpu) | Head only, with deterministic synthetic FP32 weights. No VLM backbone or rollouts. |
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| CPU | 1 cases · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-discrete-head-cpu) | Head only, with deterministic synthetic FP32 weights. No VLM backbone or rollouts. |
 
 <a id="robotmanip"></a>
 
@@ -461,11 +445,7 @@ Run the RobotManip data configuration for MiniCPM.
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="neural-vla"></a>
 
@@ -475,11 +455,7 @@ Co-train with a custom data configuration and evaluate on LIBERO.
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="franka"></a>
 
@@ -489,11 +465,7 @@ Check Franka data conversion, training and the robot interface.
 
 [`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="realman"></a>
 
@@ -503,11 +475,7 @@ Train a policy with the upstream Realman data configuration.
 
 [`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="egovla"></a>
 
@@ -517,11 +485,7 @@ Exercise the EgoVLA training and robot evaluation workflow.
 
 [`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="robochallenge"></a>
 
@@ -531,11 +495,7 @@ Check Table30v2 data conversion and evaluation.
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="unitree-g1"></a>
 
@@ -545,11 +505,7 @@ Check teleoperation data collection, conversion, training and deployment.
 
 [`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+No device results recorded.
 
 <a id="roboscope"></a>
 
@@ -565,10 +521,8 @@ LIBERO, CALVIN, RoboTwin and RoboDojo policies and launchers. Evaluate rollouts 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 19 nodes · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-roboscope-cpu) | Four policy interfaces, already counted in the 64 upstream tests. The live action call is listed separately. |
+| CPU | 19 cases · AMD EPYC 7763 64-Core Processor | Partial | [Execution summary](#execution-roboscope-cpu) | Four policy interfaces, already counted in the 64 upstream tests. The live action call is listed separately. |
 | NVIDIA / CUDA | 19 CPU contracts and one live policy call · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-roboscope-cuda) | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="openlambda"></a>
 
@@ -580,10 +534,7 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 35 nodes · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-openlambda-cpu-db52b2a) | — |
-| NVIDIA / CUDA | — | Unverified | — | — |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
+| CPU | 35 cases · AMD EPYC 7763 64-Core Processor | Verified | [Execution summary](#execution-openlambda-cpu-db52b2a) | — |
 
 <a id="simple"></a>
 
@@ -600,8 +551,6 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 <a id="humano"></a>
 
@@ -618,8 +567,6 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | Reference failed | Unverified | — | Full acceptance criteria not met. |
-| AMD / ROCm | — | Unverified | — | — |
-| Ascend | — | Unverified | — | — |
 
 ## Execution summaries
 
@@ -1144,22 +1091,22 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 ## Rollouts and additional tests
 
-These results come from separate campaigns. The sample checks above do not count as full reruns.
+These totals summarize the original experiments. Only regression samples were rerun after reorganization.
 
 Each pair consists of two independent rollouts of the same case, one per backend. CALVIN counts sequences. LIBERO, LIBERO-plus, VLA-Arena and MT50 covered 14,230 pairs. The other six benchmarks were small pilots.
 
-| Scenario | Pairs | PyTorch success | Jittor success | Both successful |
-|---|---:|---:|---:|---:|
-| [LIBERO manipulation](#libero) | 2,000 | 1,967 | 1,963 | 1,947 |
-| [LIBERO-plus robustness](#libero-plus) | 10,030 | 7,567 | 7,582 | 7,353 |
-| [VLA-Arena safety and generalization](#vla-arena) | 1,700 | 374 | 374 | 321 |
-| [MetaWorld MT50 manipulation](#metaworld) | 500 | 377 | 381 | 375 |
-| [SimplerEnv policy evaluation](#simplerenv) | 5 | 3 | 3 | 2 |
-| [RoboCasa tabletop manipulation](#robocasa-tabletop) | 5 | 2 | 3 | 2 |
-| [RoboTwin bimanual manipulation](#robotwin) | 5 | 5 | 5 | 5 |
-| [DOMINO manipulation](#domino) | 5 | 0 | 0 | 0 |
-| [CALVIN long-horizon sequences](#calvin) | 5 | 4 | 4 | 4 |
-| [RoboCasa 365 household manipulation](#robocasa-365) | 5 | 0 | 0 | 0 |
+| Scenario | Pairs | Same-input passes | PyTorch success | Jittor success | Both successful |
+|---|---:|---:|---:|---:|---:|
+| [LIBERO manipulation](#libero) | 2,000 | 2,000 | 1,967 | 1,963 | 1,947 |
+| [LIBERO-plus robustness](#libero-plus) | 10,030 | 10,030 | 7,567 | 7,582 | 7,353 |
+| [VLA-Arena safety and generalization](#vla-arena) | 1,700 | 1,700 | 374 | 374 | 321 |
+| [MetaWorld MT50 manipulation](#metaworld) | 500 | 500 | 377 | 381 | 375 |
+| [SimplerEnv policy evaluation](#simplerenv) | 5 | 5 | 3 | 3 | 2 |
+| [RoboCasa tabletop manipulation](#robocasa-tabletop) | 5 | 5 | 2 | 3 | 2 |
+| [RoboTwin bimanual manipulation](#robotwin) | 5 | 5 | 5 | 5 | 5 |
+| [DOMINO manipulation](#domino) | 5 | 5 | 0 | 0 | 0 |
+| [CALVIN long-horizon sequences](#calvin) | 5 | 5 | 4 | 4 | 4 |
+| [RoboCasa 365 household manipulation](#robocasa-365) | 5 | 5 | 0 | 0 | 0 |
 
 Across the six pilots, all 30 pairs had matching initial inputs. All 1,566 same-input action chunks passed. Layer checks covered a sample of requests. All 14,130 sampled checks passed. A check can cover an entire tensor.
 
@@ -1168,17 +1115,7 @@ A separate fixed-input regression covered 11 checkpoints across 10 benchmarks. O
 Observation points vary by benchmark. Independent trajectories and task outcomes can differ even when same-input checks pass.
 
 - **[Unit tests](#unit-tests)** The previous project ran the root tests in two isolated CPU environments. PyTorch and Jittor each passed 45/45.
-- **[LIBERO manipulation](#libero)** Four suites, 2,000 pairs. Six matched-batch reruns replaced the original records. All 1,711 checks on each of 76,886 same-input requests passed. Independent runs could still diverge visually.
-- **[LIBERO-plus robustness](#libero-plus)** Episode 0 for each perturbation. All 100 checks passed on each of 496,798 distinct inputs. The first inputs differed in 19 lighting cases.
-- **[VLA-Arena safety and generalization](#vla-arena)** Ten episodes per task and difficulty combination across 170 combinations. All 100 checks passed on each of 116,511 distinct inputs. Each backend succeeded alone in 53 episodes.
-- **[MetaWorld MT50 manipulation](#metaworld)** Ten episodes on each of 50 tasks, excluding the pilot. All 356 digests and the action array matched for each of 15,740 distinct inputs. In 39 pairs, three first-image channel values each differed by one.
 - **[QwenPI training](#qwenpi-training)** One GPU, batch size one and a frozen backbone. A controlled 20-step run and three held-out forward checks passed. In a separate two-step DeepSpeed comparison, 834 saved tensors matched. A later two-step entry-point test only confirmed that both backends saved models. The 80,000-step run, unfrozen training, multi-GPU execution, resume and post-training simulation remain untested.
-- **[SimplerEnv policy evaluation](#simplerenv)** Five paired trials. Earlier tests also exercised the oxe_bridge and oxe_rt1 denormalization keys.
-- **[RoboCasa tabletop manipulation](#robocasa-tabletop)** Five pairs with compatible scenes and fixtures.
-- **[RoboTwin bimanual manipulation](#robotwin)** Five pairs with seen instructions only.
-- **[DOMINO manipulation](#domino)** Five pairs with seen instructions. Neither backend finished a task. Same-input action checks passed.
-- **[CALVIN long-horizon sequences](#calvin)** Five sequence pairs using the public D debug configuration.
-- **[RoboCasa 365 household manipulation](#robocasa-365)** Five pairs with a third-party seen-34 policy at step 50k. Neither backend finished a task. Same-input action checks passed.
 - **[BEHAVIOR household tasks](#behavior)** Model only. All 227 fixed-input checks matched for QwenDual, including wrist images and R1Pro denormalization. No closed-loop run.
 - **[EvoDexBench dexterous manipulation](#evodexbench)** OFT single-hand and bimanual model checks only. Of 220 checks, 218 matched exactly and two were within tolerance. No closed-loop run.
 - **[RoboDojo robot evaluation](#robodojo)** OFT action prediction only. All 110 fixed-input checks matched. No closed-loop run.

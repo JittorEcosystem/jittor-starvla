@@ -12,7 +12,11 @@
 | Jittor / jittor-compat | 2.0.2，固定在 [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | 本 adapter | 2.0.0.dev2（开发版） |
 
-在 Linux x86_64 的 AMD EPYC 7763 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游测试**和 **35/35 项 OpenLambda 小模型测试**。在 RTX 4090 上抽测了 12 个仿真基准的策略推理，**1,851/1,851 个同输入检查点通过**。LIBERO 另做了闭环抽测。QwenPI 两步训练的权重通过，前向输出仍有超差。详见[功能与芯片支持](docs/support.md)。
+在 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项 StarVLA 单元测试**和 **35/35 项 OpenLambda 小模型测试**。
+
+在 RTX 4090 上，[LIBERO](docs/validation.md#libero) 的 **2,000/2,000 个配对回合通过同输入数值对齐检查**。两端独立控制时，PyTorch 完成 1,967 回合，Jittor 完成 1,963 回合，两端都完成的有 1,947 回合。[LIBERO-plus](docs/validation.md#libero-plus) 的 10,030 回合和 [VLA-Arena](docs/validation.md#vla-arena) 的 1,700 回合也通过了同输入检查。
+
+以上为正式实验结果，仓库整理后另做回归抽查。QwenPI 两步训练的权重通过，前向输出仍有超差。详见[功能与芯片支持](docs/support.md)。
 
 ## 开始使用
 

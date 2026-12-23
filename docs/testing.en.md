@@ -31,7 +31,11 @@ Inventory and path checks establish source availability only. Some benchmarks ne
 
 An upstream suite passes when every expected case is collected and passes setup, execution and teardown with zero skips, failures and backend fallbacks. For numerical comparisons, use the same device, weights and inputs in two independent environments. Match shapes and dtypes, require finite outputs and check each value against the PyTorch reference `p` using `abs(j - p) <= atol + rtol * abs(p)`. For FP32 use `atol=1e-5` and `rtol=1.3e-6`. For BF16 use `atol=1e-5` and `rtol=0.016`. Compare integer and Boolean outputs exactly. Record simulation success separately.
 
-### Reading the sample results
+### Reading episode and checkpoint counts
+
+For [LIBERO](validation.en.md#libero), four suites of ten tasks with 50 initial states each give 2,000 paired episodes. Each backend runs independently. Both models then replay observations from both trajectories. An episode passes numerical alignment only if all required same-input comparisons pass. Task success is counted separately.
+
+The support matrix reports the original paired episode counts when same-input regression checks pass after reorganization. Regression samples add no episodes and do not imply a full rerun. Fixed-input-only comparisons and regression failures are labeled separately.
 
 Each checkpoint compares one entire tensor. An 8 × 7 action chunk counts as one checkpoint and passes only if all 56 values meet tolerance. LIBERO gripper decisions are also checked at its 0.5 threshold. Same-input predictions and independently controlled rollouts are assessed separately.
 
