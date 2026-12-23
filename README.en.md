@@ -12,7 +12,7 @@ Run the pinned **StarVLA** APIs with **Jittor + jittor-compat**. The `run.py` la
 | Jittor / jittor-compat | 2.0.2 at [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | This adapter | 2.0.0.dev2 (development) |
 
-On Linux x86_64 with an AMD EPYC 7763 CPU, Jittor and native PyTorch each passed **64/64 upstream tests** and **35/35 OpenLambda small-model tests**. The catalog lists 16 simulation benchmarks. Full simulations, training and performance require separate validation for each device. See [feature and device support](docs/support.en.md).
+On Linux x86_64 with an AMD EPYC 7763 CPU, Jittor and native PyTorch each passed **64/64 upstream tests** and **35/35 OpenLambda small-model tests**. On an RTX 4090, **1,851/1,851 same-input checks passed** for sampled policies across 12 simulation benchmarks. LIBERO also passed a sample rollout. After two QwenPI training steps, saved weights met tolerance but some forward outputs did not. See [feature and device support](docs/support.en.md).
 
 ## Getting started
 

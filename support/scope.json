@@ -10,7 +10,9 @@
   "cpu_cases": [
     "unit-tests",
     "roboscope",
-    "openlambda"
+    "openlambda",
+    "discrete-diffusion",
+    "umi-pretraining"
   ],
   "cases": {
     "unit-tests": {
@@ -369,18 +371,19 @@
     },
     "discrete-diffusion": {
       "upstream": [
-        "examples/modelExtensions/DiscreteDiffusion"
+        "examples/modelExtensions/DiscreteDiffusion",
+        "starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py"
       ],
       "scope": {
         "zh": "运行上游离散扩散模型示例。",
         "en": "Run the upstream discrete diffusion example."
       },
       "profile": {
-        "model": "upstream recipe",
-        "input": "examples/modelExtensions/DiscreteDiffusion",
-        "precision": "upstream config",
-        "device": "pending",
-        "acceptance": "define and review the exact workload before claiming support"
+        "model": "QwenDiscreteDiffusion",
+        "input": "fixed two-layer features, state and masked tokens",
+        "precision": "FP32",
+        "device": "CPU",
+        "acceptance": "action head and end-to-end inference against PyTorch"
       }
     },
     "robotmanip": {

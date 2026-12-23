@@ -100,6 +100,34 @@ def openlambda_launchers():
             for name in paths}
 
 
+def check_probes(probes, cases):
+    """Output comparisons describe exactly what ran, separately from device acceptance."""
+    for task, probe in probes.items():
+        require(task in cases and probe["device"] in DEVICES, f"unknown output check: {task}")
+        require(probe["scope_sha256"] == case_hash(cases[task]), f"changed check scope: {task}")
+        require(probe["adapter_sha256"] == adapter_digest(), f"changed check adapter: {task}")
+        require(probe["outcome"] in ("passed", "mismatch", "error"), f"unknown outcome: {task}")
+        for field in ("summary", "detail"):
+            require(localized(probe[field]), f"missing check translation: {task}")
+        evidence = probe["evidence"]
+        require(isinstance(evidence, list) and evidence and all(re.fullmatch("[0-9a-f]{64}", h)
+                for h in evidence), f"missing check evidence: {task}")
+        if probe["outcome"] != "error":
+            require(len(set(evidence)) >= 2, f"missing paired outputs: {task}")
+        if "points" in probe or "exact" in probe:
+            require(type(probe.get("points")) is int and probe["points"] > 0 and probe["outcome"] == "passed",
+                    f"invalid passed point count: {task}")
+            require(type(probe.get("exact")) is int and 0 <= probe["exact"] <= probe["points"],
+                    f"invalid exact point count: {task}")
+
+
+def selected_nodes(case):
+    if case == "roboscope":
+        paths = read(ROOT / "support/upstream-suites.json")["suites"][case]
+        return {node for node in unit_nodes() if node.split("::", 1)[0] in paths}
+    return unit_nodes()
+
+
 def check_runs(runs, cases, current):
     """Only explicit reviewed L1 runs may affect status. History has no input here."""
     by_device = {}
@@ -110,6 +138,8 @@ def check_runs(runs, cases, current):
         require(key[0] in cases and key[1] in DEVICES, f"unknown case or device: {key}")
         require(run["pins"] == current, f"stale run pins: {run_id}")
         require(run["scope_sha256"] == case_hash(cases[key[0]]), f"scope changed: {run_id}")
+        if "selection" in run:
+            require(localized(run["selection"]), f"missing selection translation: {run_id}")
         status = run["status"]
         require(status in STATUS and status != "unverified", f"invalid status: {run_id}")
         if status != "verified":
@@ -130,10 +160,13 @@ def check_runs(runs, cases, current):
             )
             require(run["adapter_sha256"] == adapter_digest(), f"adapter changed: {run_id}")
             require(len(set(nodes)) == len(nodes), f"duplicate nodes: {run_id}")
-            if key[0] == "unit-tests":
-                expected = unit_nodes()
+            if key[0] == "unit-tests" or key == ("roboscope", "cpu"):
+                expected = selected_nodes(key[0])
                 require(set(nodes) <= expected, f"unknown test nodes: {run_id}")
-                require((set(nodes) == expected) == (status == "verified"), f"test coverage mismatch: {run_id}")
+                if key[0] == "unit-tests":
+                    require((set(nodes) == expected) == (status == "verified"), f"test coverage mismatch: {run_id}")
+                else:
+                    require(status == "partial", "RoboScope contracts cannot certify policy execution")
             else:
                 require(cases[key[0]]["profile"]["device"] != "pending", f"missing device plan: {run_id}")
                 for node in nodes:
@@ -203,7 +236,20 @@ def load_data(root):
             and pt + jt - both <= n,
             f"invalid outcome counts: {task}",
         )
-    return tasks, scope, current, check_runs(results["runs"], cases, current), history
+    checks = results.get("checks", {})
+    check_probes(checks, cases)
+    registered = check_runs(results["runs"], cases, current)
+    for task, probe in checks.items():
+        key = task, probe["device"]
+        if key in registered and probe["outcome"] != "passed":
+            require(registered[key][1]["status"] != "verified", f"unresolved failure: {task}")
+        if "points" in probe:
+            require(key in registered and registered[key][1]["status"] in ("partial", "verified"),
+                    f"unreviewed device comparison: {task}")
+    if registered.get(("roboscope", "cuda"), (None, {}))[1].get("status") == "verified":
+        cpu = registered.get(("roboscope", "cpu"), (None, {}))[1]
+        require(set(cpu.get("passed_nodes", [])) == selected_nodes("roboscope"), "RoboScope contracts missing")
+    return tasks, dict(scope, checks=checks), current, registered, history
 
 
 def official(path, sha):
@@ -228,7 +274,8 @@ def render(data, lang):
         return tr(*STATUS[run.get("status", "unverified")])
 
     sha = current["upstream"]["source_commit"]
-    version = current["version"]
+    checks = scope.get("checks", {})
+    compared = [item["points"] for item in checks.values() if "points" in item]
     header = "<!-- Generated by tools/support_matrix.py. Edit support/*.json and regenerate. -->"
     title = tr("功能与芯片支持", "Feature and hardware support")
     records = tr("验证记录", "Validation records")
@@ -240,8 +287,9 @@ def render(data, lang):
         navigation("support"),
         "",
         tr(
-            "任务按建议实施优先级排列。点击芯片状态查看该任务的验证范围和结果。",
-            "Tasks are listed in implementation priority order. Select a device status to see the scope and results.",
+            "点击结果查看测试内容。抽测通过仅指列出的输入和输出。设备验收另查实际运行设备、算子回退和覆盖范围。",
+            "Select a result for details. Sample checks cover the listed inputs and outputs. "
+            "Device acceptance also checks residency, fallback and coverage.",
         ),
         "",
         f"[{records}](validation{suffix}) · "
@@ -258,26 +306,41 @@ def render(data, lang):
         navigation("validation"),
         "",
         tr(
-            "任务顺序与支持表一致。仅列有记录的 CPU 结果。数值一致性、训练收敛和仿真成功率需要独立验证。",
-            "Tasks follow the support matrix. CPU rows appear only for recorded results. "
-            "Numerical parity, training convergence and simulation success need separate evidence.",
+            "每项先列实际测试结果，再列设备验收状态。模型输出对比、闭环成败和训练收敛分别统计。",
+            "Each section starts with test results, followed by device acceptance. "
+            "Output agreement, rollout success and training convergence are assessed separately.",
         ),
         "",
         f"[{title}](support{suffix}) · [{tr('测试说明', 'Testing')}](testing{suffix}) · "
         f"[{tr('维护约定', 'Maintenance')}](../support/README{suffix}#validation-template) · "
-        f"[{tr('历史实验', 'Earlier experiments')}](#history)",
-        "",
-        f"[`jittor-starvla {version}`](../compatibility.json) · "
-        f"[StarVLA {current['upstream']['default_version']} `{sha[:12]}`](https://github.com/starVLA/starVLA/tree/{sha})",
+        f"[{tr('闭环统计与补充实验', 'Rollouts and additional tests')}](#history)",
         "",
     ]
-    for label, key in (("Jittor", "commit"), ("jittor-compat", "compat_commit")):
-        rev = current["framework_source"][key]
-        details.append(f"- [{label} `{rev}`](https://github.com/Jittor/jittor/tree/{rev})")
-    details.append("")
+    if compared:
+        total = sum(compared)
+        text = tr(f"**同输入抽测通过**。{len(compared)} 个基准共 {total:,}/{total:,} 个张量检查点在容差内。",
+                  f"**Same-input checks passed** for {total:,}/{total:,} tensor checkpoints across "
+                  f"{len(compared)} benchmarks.")
+        identical = sum(item["exact"] for item in checks.values() if "points" in item)
+        text += tr(f"其中 {identical:,} 个完全相同，{total - identical:,} 个有非零差异。",
+                   f" Of these, {identical:,} were identical and {total - identical:,} differed within tolerance.")
+        for lines in (details, matrix):
+            lines[6:6] = [text, ""]
+    cpu_summary = []
+    for case in ("unit-tests", "openlambda", "umi-pretraining"):
+        if (case, "cpu") in runs:
+            _, row = runs[case, "cpu"]
+            if row["status"] == "verified":
+                n = len(row["passed_nodes"])
+                caption = tr("UMI 自测", "UMI self-tests") if case == "umi-pretraining" else tasks[case][lang]
+                cpu_summary.append(f"[{caption} {n}/{n}](#{case})")
+    if cpu_summary:
+        heading = tr("**CPU 测试通过**", "**CPU tests passed**") + " · "
+        details.extend([heading + " · ".join(cpu_summary), ""])
+        matrix[6:6] = [heading + " · ".join(cpu_summary).replace("](#", f"](validation{suffix}#"), ""]
     if not runs:
-        details.extend([tr("本版本尚未登记经复核的设备运行记录。",
-                           "No reviewed device runs are registered for this version."), ""])
+        details.extend([tr("尚未登记经复核的设备运行记录。",
+                           "No reviewed device runs are registered."), ""])
 
     summaries = []
     for task, name in tasks.items():
@@ -285,15 +348,39 @@ def render(data, lang):
         source = f"testing{suffix}" if task == "unit-tests" else official(case["upstream"][0], sha)
         links = [f"[{name[lang]}]({source})"]
         for device in SUPPORT_DEVICES:
-            links.append(f"[{status(task, device)}](validation{suffix}#{task})")
+            label = status(task, device)
+            check = checks.get(task)
+            if check and check["device"] == device:
+                label = table_cell(check["summary"][lang])
+                if (task, device) in runs:
+                    label += " · " + status(task, device)
+            links.append(f"[{label}](validation{suffix}#{task})")
         matrix.append("| " + " | ".join(links) + " |")
         sources = [f"[`{p}`]({official(p, sha)})" for p in case["upstream"]]
+        observations = []
+        if task in checks:
+            probe = checks[task]
+            observations.extend([f"**{probe['summary'][lang]}**", "", probe["detail"][lang], ""])
+            if "exact" in probe:
+                exact, count = probe["exact"], probe["points"]
+                observations.extend([tr(
+                    f"完全相同 {exact}/{count}，非零差异在容差内 {count - exact}/{count}，超差 0。",
+                    f"Exact matches {exact}/{count}, nonzero differences within tolerance {count - exact}/{count}, "
+                    "outside tolerance 0."), ""])
+        if task in history["paired"]:
+            record = history["paired"][task]
+            count, pt, jt = (record[k] for k in ("pairs", "pytorch", "jittor"))
+            observations.extend([
+                f"[{tr('独立闭环统计', 'Separate rollouts')}](#history) · "
+                f"PyTorch {pt:,}/{count:,} · Jittor {jt:,}/{count:,}", ""
+            ])
         details.extend(
             [
                 f'<a id="{task}"></a>',
                 "",
                 "## " + name[lang],
                 "",
+                *observations,
                 case["scope"][lang],
                 "",
                 " · ".join(sources),
@@ -309,15 +396,20 @@ def render(data, lang):
                 continue
             selected = evidence = "—"
             limits = run.get("limitations", {}).get(lang, "—")
+            if not run and task in checks and checks[task]["device"] == device:
+                selected = table_cell(checks[task]["summary"][lang])
+                limits = tr("未达到整项验收条件。", "Full acceptance criteria not met.")
             if run.get("status") in ("verified", "partial"):
                 count = len(run["passed_nodes"])
                 selected = tr(f"{count} 个节点", f"{count} nodes") + " · " + run["hardware"]
-                evidence = f"[Jittor · {run_id}](#execution-{run_id})"
+                evidence = f"[{tr('执行摘要', 'Execution summary')}](#execution-{run_id})"
+                if "selection" in run:
+                    selected = table_cell(run["selection"][lang]) + " · " + run["hardware"]
                 profile = case["profile"]
                 summaries.extend([
                     f'<a id="execution-{run_id}"></a>',
                     "",
-                    f"### [{name[lang]}](#{task}) · {label} · `{run_id}`",
+                    f"### [{name[lang]}](#{task}) · {label}",
                     "",
                     tr("| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |",
                        "| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |"),
@@ -327,7 +419,7 @@ def render(data, lang):
                     "",
                     f"- {run['hardware']} · {profile['model']} · {profile['precision']}",
                     f"- {profile['input']}",
-                    f"- {profile['acceptance']}",
+                    f"- {tr('整项验收目标', 'Full acceptance target')} · {profile['acceptance']}",
                     f"- Jittor SHA-256 `{run['raw_sha256']}`",
                 ])
                 if run.get("reference_sha256"):
@@ -344,13 +436,11 @@ def render(data, lang):
         [
             '<a id="history"></a>',
             "",
-            "## " + tr("早期项目实验", "Earlier project experiments"),
-            "",
-            f"{history['project']} · {history['date']}",
+            "## " + tr("闭环统计与补充实验", "Rollouts and additional tests"),
             "",
             tr(
-                "以下摘要来自早期开发与发布入口的实验，没有用当前集成包重跑。数字不参与上面的设备支持判定。",
-                "These summaries describe experiments with earlier development code and release scripts. They do not establish device support for this integration package.",
+                "以下为独立批次的实验汇总。上方抽测单独计数，不外推为全量复测。",
+                "These results come from separate campaigns. The sample checks above do not count as full reruns.",
             ),
             "",
             history["overview"][lang],

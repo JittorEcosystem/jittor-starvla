@@ -188,6 +188,1204 @@
       "fallback_delta": 0,
       "reviewed": true,
       "reference_sha256": "fd55dc8c0bdc9cafb3075251aafddbffbd7e05dfb38a74f0b6a72caecd663f78"
+    },
+    "roboscope-cpu": {
+      "case": "roboscope",
+      "device": "cpu",
+      "engine": "jittor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "7f390b065fcb47c0db9de37f99d27baca1518f9e57aeda0faf4a41be32403e1d",
+      "raw_sha256": "8519c64b7d3524bd0f8cae4284bc1a4192a7d3a51eb477ac85bdfd9c14357b04",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "passed_nodes": [
+        "tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_defaults_flags_and_missing_ckpt",
+        "tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd",
+        "tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_load_and_act_match_eval_calvin_preprocessing",
+        "tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root",
+        "tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd",
+        "tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_flags_validation_and_missing_ckpt",
+        "tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_load_and_act_parity_and_truncation",
+        "tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root",
+        "tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune",
+        "tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd",
+        "tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_missing_ckpt_and_option_values_fail_without_invoking_roboscope",
+        "tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_load_and_act_match_xpolicylab_client",
+        "tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root",
+        "tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_rejects_bad_execute_horizon_and_state_size",
+        "tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune",
+        "tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd",
+        "tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_missing_ckpt_exits_nonzero_without_invoking_roboscope",
+        "tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_load_and_act_parity_truncation_and_no_double_remap",
+        "tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只核对四种策略接口。19 项已包含在 64 项单测内，真实动作调用单列。",
+        "en": "Four policy interfaces, already counted in the 64 upstream tests. The live action call is listed separately."
+      },
+      "reference_sha256": "8cf2339b773942ca5310e0ea4db09417d83cfe6b0bd194ef28c3f5b146216b9f"
+    },
+    "discrete-head-cpu": {
+      "case": "discrete-diffusion",
+      "device": "cpu",
+      "engine": "jittor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "e2002f76d5d00ee5c4bbfcc2bde21d4990dd9dfc63d0b3b882e178eab37171c6",
+      "raw_sha256": "4f306e46113d1346880b2bd6fd49f6b6ad609429d9f94bf1d99f12ce154bc35f",
+      "reference_sha256": "b4a3a8a28a58239ec93d7608dee007206260a25539552f5271a318d51423937e",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "passed_nodes": [
+        "starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "仅动作头。固定构造的 FP32 权重，未运行视觉语言主干或闭环。",
+        "en": "Head only, with deterministic synthetic FP32 weights. No VLM backbone or rollouts."
+      }
+    },
+    "libero-cuda": {
+      "case": "libero",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "617210191f851f8ed489437c16b006e0501e9264ea4a61e6de602fd20ad2b454",
+      "raw_sha256": "8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f",
+      "reference_sha256": "6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/LIBERO::LIBERO::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "完整四套闭环单独统计。抽测回合退出时出现 EGL 清理异常。",
+        "en": "The four rollout suites are separate. The sample client reported an EGL cleanup error at exit."
+      }
+    },
+    "libero-plus-cuda": {
+      "case": "libero-plus",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "45ca7dd70600f7f0103114f344173f565953884299ce9353cf79224c6770e8b6",
+      "raw_sha256": "8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f",
+      "reference_sha256": "6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/LIBERO-plus::LIBERO-plus::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "vla-arena-cuda": {
+      "case": "vla-arena",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "dfc3bf808ca42cb60ceb748c19358d8ef77ce8a20ae7eb10ed19521f1c6109ec",
+      "raw_sha256": "3f2407b8749e2109506dafe3dfa0c8fa12ad38111dc3ba607b176fd58c3de7ae",
+      "reference_sha256": "2fc0d38165bc021540ab9a2ee4dc0ec90c111ead7440aff14203a81ee67cd0fc",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "simplerenv-cuda": {
+      "case": "simplerenv",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "0a80e612e8907945b3c2691085df8ee6ccff74413eec74c79de7209bf248a0d8",
+      "raw_sha256": "1e3f47beb6c2b8f7faf6d01dd1bb5927bdb822bf246f6469b4b1536d59deed0a",
+      "reference_sha256": "247379d0a4f18669689ea993619c1e3d460b59fb332fead177bc9b60314b8399",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/SimplerEnv::SimplerEnv-qwen3_oft::oxe_bridge::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "robocasa-tabletop-cuda": {
+      "case": "robocasa-tabletop",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "9744ca041149b15791dd3da5d4bfc488653d083ec37d09cb0b3a5e5ee93ce9d3",
+      "raw_sha256": "89843bdc52f9494aff3a0d614c6d21ffb0ca339cf1f9c56ea6a534adfcd77b3f",
+      "reference_sha256": "9f123667a82784eeda619be37f506e3062d0780d80a7fb3abaa06e6177a0782b",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/Robocasa_tabletop::Robocasa_tabletop-qwen3_oft::gr1::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "robotwin-cuda": {
+      "case": "robotwin",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "654e243790574c94131de08e341bd86f28197687cf9722ba664e85ca979025cd",
+      "raw_sha256": "b86bcf250d2ac0d43c9ac6214fa16fa611dc98d02d0d064e60e8a40089c28b1c",
+      "reference_sha256": "6fe7fb19163e9e029eec91a5b315e1da2b380d9a49a4b9e77ab91c8409c5e6ff",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/Robotwin::Robotwin-qwen3_oft::new_embodiment::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "domino-cuda": {
+      "case": "domino",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "573a54fc368a76139da6414820b8d687679b8525c0f2eb667319baa8b02f3c2a",
+      "raw_sha256": "3a55df21297e3f519594fe5800723a45600012693efe1608175f10aa43d983a8",
+      "reference_sha256": "5d117b6ea6689cc53f4713a35bf4a56c430e57825e8ee7011c5ebb42b3f3ce32",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/DOMINO::DOMINO-vlact_oft::new_embodiment::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "calvin-cuda": {
+      "case": "calvin",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "ad1a39e481fdb95db10e894672896cd0a82adb14f05bac7710aced018db26698",
+      "raw_sha256": "ea7558a18e45811bb6f25ef95722c22ca713f752abc1ac24b4bda670d3d7b0b8",
+      "reference_sha256": "f5df798b3a68ef7ee7324282faad6e767f16631cba6d0b62423335807b3f3e20",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 205/205",
+        "en": "Policy checks passed 205/205"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/calvin::calvin-gr00t_d_d_30000::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "roboscope-cuda": {
+      "case": "roboscope",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "verified",
+      "full_scope": true,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "7f390b065fcb47c0db9de37f99d27baca1518f9e57aeda0faf4a41be32403e1d",
+      "raw_sha256": "5dde802be7708408c60c536409497b9c340bf72959f683027451f348e7f18bcc",
+      "reference_sha256": "2428321cc06e337dac5f8d2c203e324c7e622c9d3ae81406e781bf67aea5e00b",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "19 项 CPU 接口加一次真实策略调用",
+        "en": "19 CPU contracts and one live policy call"
+      },
+      "passed_nodes": [
+        "examples/modelExtensions/RoboScope-Kit/libero/roboscope_libero_policy.py::StarVLALiberoPolicy.act"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true
+    },
+    "umi-pretraining-cpu": {
+      "case": "umi-pretraining",
+      "device": "cpu",
+      "engine": "jittor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "status": "verified",
+      "full_scope": true,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "20eca989e1d309fe802dc3bbfc58f65c870b442559cbf298aedf7224e66004cf",
+      "raw_sha256": "2845dc805ddf9f49505e5c4bb065afb62429f2dbd06a28bf878e603b069e72e0",
+      "reference_sha256": "9814ab33f6597bfa57358092c875d2cbbc3fac517921f986fe95ecebd090eed5",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "损失、注册表、数据加载",
+        "en": "Loss, registry and loader"
+      },
+      "passed_nodes": [
+        "examples/human2robots/UMI4Pretraining/train_files/test_masked_l1.py",
+        "examples/human2robots/UMI4Pretraining/train_files/test_registry.py",
+        "examples/human2robots/UMI4Pretraining/train_files/test_umi_dataloader.py"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true
+    },
+    "robocasa-365-cuda": {
+      "case": "robocasa-365",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "73ffee22ed9221d338ea0b8ace69108413e002df3acb786fbcef2771d17deaa6",
+      "raw_sha256": "09038b798509cc2e8c8a2facfa9cd6cc1fccdba4f96055707940494e7c17442f",
+      "reference_sha256": "5a4038311ab8f97d9a4b3e0333421e2abccec48b3dbce37bc0ae0abcc297ffe5",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 319/319",
+        "en": "Policy checks passed 319/319"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/Robocasa_365::Robocasa_365-qwenpi_seen34_50k::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "behavior-cuda": {
+      "case": "behavior",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "43b0bd94992128a3944ca1b1e7649ebda2a6696de73db2d10a02870e2c13899d",
+      "raw_sha256": "3321bef5c766371c3fb462d36d369e99ad451ddd80bcd52edac65e4f8d2c38d8",
+      "reference_sha256": "a87ac8e038f13efb7c5b4671ef5cba09c1f267d35c46a310b7ceb56ac9754563",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 227/227",
+        "en": "Policy checks passed 227/227"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/Behavior::Behavior-qwendual_taskall::R1Pro::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "evodexbench-cuda": {
+      "case": "evodexbench",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "a2d0293cb92ec1a8455ea48fbbfbfb2eddc2d43f42350fed216df2fb9d13a2cf",
+      "raw_sha256": "e694fe0674a37d12d180296969fe8cea7807e57af0528e5e5f7f1428d54b0934",
+      "reference_sha256": "4b4c7035cc97987912d4b59de200622d683df57fe1ac0cbecbe4a1ade929f352",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 220/220",
+        "en": "Policy checks passed 220/220"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/EvoDexBench::EvoDexBench-qwenoft-single::new_embodiment::predict_action",
+        "examples/simBenchmarks/EvoDexBench::EvoDexBench-qwenoft-dual::new_embodiment::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "robodojo-cuda": {
+      "case": "robodojo",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "5ab3a32dd4563102fd41e1dca76b9a609d68c930b779372389f6b4076abb4b89",
+      "raw_sha256": "b369fb6e5d17694e84ca123b770a5a032d48c4909254279a6392dc2b51763423",
+      "reference_sha256": "835bb7a94b3f496e7b4630e7094821b1a7faeab510222fbc1f2bf511c9a7021f",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "策略推理通过 110/110",
+        "en": "Policy checks passed 110/110"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/RoboDojo::RoboDojo-oft::arx_x5::predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
+        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      }
+    },
+    "policy-serving-cuda": {
+      "case": "policy-serving",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "verified",
+      "full_scope": true,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "3299efa664cd7f0456c42b0aca6b81b33667756ef2d1a439dec9c41b43b88d42",
+      "raw_sha256": "0de48c3be6cb0ead740bd52b86b29b3a2bc2535d07bb0299f27ece11418ba01e",
+      "reference_sha256": "3011b22f634c68f61d84fef17288ed12cff9e7b06df75f33402316d67ab33018",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "selection": {
+        "zh": "WebSocket 双相机请求及动作响应",
+        "en": "WebSocket request and response"
+      },
+      "passed_nodes": [
+        "deployment/readme-deployment.md::WebsocketClientPolicy.predict_action"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true
+    }
+  },
+  "checks": {
+    "discrete-diffusion": {
+      "device": "cpu",
+      "outcome": "passed",
+      "summary": {
+        "zh": "动作头测试通过",
+        "en": "Action head passed"
+      },
+      "detail": {
+        "zh": "28 个动作值完全一致，7,168 个分数都在容差内，最大绝对差 1.43 × 10⁻⁶。",
+        "en": "All 28 action values matched exactly. All 7,168 logits met tolerance, with maximum absolute error 1.43 × 10⁻⁶."
+      },
+      "scope_sha256": "e2002f76d5d00ee5c4bbfcc2bde21d4990dd9dfc63d0b3b882e178eab37171c6",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "b4a3a8a28a58239ec93d7608dee007206260a25539552f5271a318d51423937e",
+        "4f306e46113d1346880b2bd6fd49f6b6ad609429d9f94bf1d99f12ce154bc35f"
+      ]
+    },
+    "libero": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "推理 110/110、闭环 1/1 通过",
+        "en": "110/110 policy checks and 1/1 rollout passed"
+      },
+      "detail": {
+        "zh": "LIBERO-Goal 第一个任务，两端各完成 1 个回合。另用相同的双相机输入比对 8 × 7 个动作值，56/56 合格，最大绝对差 2.38 × 10⁻⁷，夹爪开合指令一致。两端各返回 16 组动作。两端退出时均报告 EGL 资源清理异常。",
+        "en": "Both backends completed one episode of the first LIBERO-Goal task. A separate identical two-camera input passed 56/56 action checks (8 × 7), with maximum absolute error 2.38 × 10⁻⁷ and identical gripper commands. Each server returned 16 action chunks. Both clients reported an EGL cleanup error on exit."
+      },
+      "scope_sha256": "617210191f851f8ed489437c16b006e0501e9264ea4a61e6de602fd20ad2b454",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "832328c9993df63373a9caf608e9bb000bee865b23be11a1687c60eb9771ba79",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "8518d9aff771217bf7da6c41d3a60a85f76d4eceb43ec05fecff4ec8e497415c",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328",
+        "f88515e8c0b61a5c948e556153309bcce91385951b42f68d8705aa18248c1150",
+        "aadcd27585b76f6b60a1b8faaccbc7e084142bf4536ae7dc39425ad926b1e9da",
+        "4c39aeafca73528cbef86b6637093eff7e8ca7da1cd878c4b01012796a6dbbf6",
+        "4eb7de97f24a9be5d76210650d6101a0c696d8cdd70a5bd8163abc88d303e71a",
+        "2c690791fc9c92843108ea14c1ed888a6020226c55006be57d2286b59cbda0b4",
+        "d698f7cfd34d5093b52e38c23767e33b298712505f7b478fb47a58c1bbf6d52e",
+        "54b7a25b3dde5206245e4d9dc57973158c8df5da37e2c01497c16cc4b485ac64",
+        "d5e908d6895420a1befa145a12f1e52d473812fa0310163576bca028318bac74"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "policy-serving": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "收发测试通过 56/56",
+        "en": "Client checks passed 56/56"
+      },
+      "detail": {
+        "zh": "相同双相机输入。两端客户端收到的 8 × 7 个有限动作值均与各自服务端逐值一致，跨框架最大绝对差 2.38e-07。连接与服务端均正常关闭。",
+        "en": "With identical two-camera inputs, each client received the exact 8 × 7 finite values sent by its server. The largest cross-backend difference was 2.38e-07. Both clients and servers closed normally."
+      },
+      "scope_sha256": "3299efa664cd7f0456c42b0aca6b81b33667756ef2d1a439dec9c41b43b88d42",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "6f2b36179ec2701fd95285d5aafaa53794a0c18027bd07cf165fe797b5a89be1",
+        "1565f551ae6549b27949f30469d2fb9fc23fce098a16c7103a5dfdb9628c98e8",
+        "caf661e8c1fcd1205591ca75452932f952f04a22d2332598e50f7e3aa4f5202c",
+        "daa14a616ecd2e5c3a98b87e40a8c2752161a9c98967d9b940997846e9ed0f35",
+        "91c0d87761ecaf0e7130ee0aa18fa20ea5788e17d86c013a42f2ae31eb37295e"
+      ]
+    },
+    "roboscope": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "动作对比通过 56/56",
+        "en": "Action checks passed 56/56"
+      },
+      "detail": {
+        "zh": "四种策略的 19 个接口用例全部通过。LIBERO 真实策略调用返回 8 × 7 动作，最大绝对差 2.38e-07，未运行仿真器。",
+        "en": "All 19 contracts for four policies passed. One live LIBERO call returned 8 × 7 actions, maximum absolute error 2.38e-07. No simulator was used."
+      },
+      "scope_sha256": "7f390b065fcb47c0db9de37f99d27baca1518f9e57aeda0faf4a41be32403e1d",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "12b3df66a1f31bd89e6b837d16b221b8037b786724775c99f27fdf197b4c4fca",
+        "bc34565d1480501b7fb4aad5167cdd48be7e24da5dfaf1d40f63a657ba7144ad",
+        "d52ca556d776491547d4914a5216c1a4c5b4a6c16d0c05758462fabea7140d0c",
+        "7fbc3f6f6d9b10b56a486475716b7f4c83e916825b3e9b5153c2d02f24c1eaaf",
+        "8cf2339b773942ca5310e0ea4db09417d83cfe6b0bd194ef28c3f5b146216b9f",
+        "8519c64b7d3524bd0f8cae4284bc1a4192a7d3a51eb477ac85bdfd9c14357b04"
+      ]
+    },
+    "libero-plus": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 8 × 7，最终动作最大绝对差 2.38e-07。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 8 × 7, maximum absolute action error 2.38e-07. Model output only, without rollouts."
+      },
+      "scope_sha256": "45ca7dd70600f7f0103114f344173f565953884299ce9353cf79224c6770e8b6",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "832328c9993df63373a9caf608e9bb000bee865b23be11a1687c60eb9771ba79",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "8518d9aff771217bf7da6c41d3a60a85f76d4eceb43ec05fecff4ec8e497415c",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "vla-arena": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 8 × 7，最终动作最大绝对差 4.77e-07。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 8 × 7, maximum absolute action error 4.77e-07. Model output only, without rollouts."
+      },
+      "scope_sha256": "dfc3bf808ca42cb60ceb748c19358d8ef77ce8a20ae7eb10ed19521f1c6109ec",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "cb7bc4212b8bb005a5d92680ef87f2aac304454a1d0fd01051206729f98227c1",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "7450ef5d392cb969512104e33564fd1936becdce59f2f60d3e8e5ad43e1dbd64",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "simplerenv": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "只测 oxe_bridge。动作形状 16 × 7，最终动作最大绝对差 4.47e-08。本次检查模型输出，未运行闭环。",
+        "en": "Only oxe_bridge was exercised. Action shape 16 × 7, maximum absolute action error 4.47e-08. Model output only, without rollouts."
+      },
+      "scope_sha256": "0a80e612e8907945b3c2691085df8ee6ccff74413eec74c79de7209bf248a0d8",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "47797fafb12f8195ff27ba21aa538a7696cbfae1ef926cd6b0eeb73e94b625fb",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "50d8f07f1d0b3459e1834764039a9ccfa0107ae27402cc11b1e7a434a8996236",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "robocasa-tabletop": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 16 × 29，最终动作最大绝对差 1.43e-06。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 16 × 29, maximum absolute action error 1.43e-06. Model output only, without rollouts."
+      },
+      "scope_sha256": "9744ca041149b15791dd3da5d4bfc488653d083ec37d09cb0b3a5e5ee93ce9d3",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "eee7c48b269bfc035412669756af565440a5f70bdbc624a31a3a5dc69614b0ad",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "0ef86a362a08ded1e1db628a3422ab204c50d3ade7fc4c215845b44b78047f8f",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "robotwin": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 16 × 14，最终动作最大绝对差 9.54e-07。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 16 × 14, maximum absolute action error 9.54e-07. Model output only, without rollouts."
+      },
+      "scope_sha256": "654e243790574c94131de08e341bd86f28197687cf9722ba664e85ca979025cd",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "e13ef90dc83fcff0c9eddbeffae0a38ad3413b6271e4ea9b2c115fe276324728",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "4322ff7c5ba10db9383afc83de293fed15087a72f11c9c41daa4eac6e558dc43",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "domino": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 32 × 14，最终动作最大绝对差 3.81e-06。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 32 × 14, maximum absolute action error 3.81e-06. Model output only, without rollouts."
+      },
+      "scope_sha256": "573a54fc368a76139da6414820b8d687679b8525c0f2eb667319baa8b02f3c2a",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "96d7c44c8d4dd285609eb65e51045fc0b309f4c7a3437889a026ecc2e2994a59",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "5773df2f3d77f55694d33bf5dac1b1a540577a47e0e746411ef446eff5c87695",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 110,
+      "exact": 108
+    },
+    "calvin": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 205/205",
+        "en": "Same-input checks passed 205/205"
+      },
+      "detail": {
+        "zh": "动作形状 8 × 7，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 8 × 7, maximum absolute action error 0. Model output only, without rollouts."
+      },
+      "scope_sha256": "ad1a39e481fdb95db10e894672896cd0a82adb14f05bac7710aced018db26698",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "a524c14a426dd61fd3b62eceee5e57773f1ba8a46072690a6d77caf42abe4315",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "f1d9e01eed84d1b47dd953623abdfca458e5543f13d003721769e4f402e27f3e",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 205,
+      "exact": 205
+    },
+    "robocasa-365": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 319/319",
+        "en": "Same-input checks passed 319/319"
+      },
+      "detail": {
+        "zh": "动作形状 50 × 12，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 50 × 12, maximum absolute action error 0. Model output only, without rollouts."
+      },
+      "scope_sha256": "73ffee22ed9221d338ea0b8ace69108413e002df3acb786fbcef2771d17deaa6",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "8f918633fdaa9599c0e697e4ebc11b3838a8d378d0ba3cdf5e13684f50edabcf",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "ab9a2a8a0d054e9f7a796e7a50d090528381c199334aaf2b91044ddda12e400f",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 319,
+      "exact": 319
+    },
+    "behavior": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 227/227",
+        "en": "Same-input checks passed 227/227"
+      },
+      "detail": {
+        "zh": "包含 R1Pro 动作反归一化。动作形状 50 × 23，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。",
+        "en": "Includes the R1Pro inverse action transform. Action shape 50 × 23, maximum absolute action error 0. Model output only, without rollouts."
+      },
+      "scope_sha256": "43b0bd94992128a3944ca1b1e7649ebda2a6696de73db2d10a02870e2c13899d",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "c6b30172ef69c24c2b185ab088d63d24af9b797a4ba39dbf81a1964080f02073",
+        "d2e04c7229cbb43f32fc5d5d47bb1a83768469bc350948f7bca1837ebcc493e6",
+        "4b924130c4452b7098592048156f31946a33348731d75437e8e28bf48ca73422",
+        "508e98e7d264532ea335a6ecceded0735eb29bf5567b34a4867497bb092d3835"
+      ],
+      "points": 227,
+      "exact": 227
+    },
+    "evodexbench": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 220/220",
+        "en": "Same-input checks passed 220/220"
+      },
+      "detail": {
+        "zh": "单手、双手各一次。动作形状 50 × 30 / 50 × 60，最终动作最大绝对差 3.74e-07。本次检查模型输出，未运行闭环。",
+        "en": "One single-hand and one dual-hand input. Action shape 50 × 30 / 50 × 60, maximum absolute action error 3.74e-07. Model output only, without rollouts."
+      },
+      "scope_sha256": "a2d0293cb92ec1a8455ea48fbbfbfb2eddc2d43f42350fed216df2fb9d13a2cf",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "b151a4481b21d12e38261341a318e50160a34c78891b128966724f27026c0134",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "0578a4ff2429018e3dc7e4b26aab448030df3d5d75bab4e4ace5304655530ef0",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "771fd9ae640871a0600eb84077599d49c58ad5d67251a61b4ecd3ecaf6278e95",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328",
+        "87af594e36b61d8fca8f50802641933dec34e732e34883f150bdfc48f98a04c0",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+      ],
+      "points": 220,
+      "exact": 218
+    },
+    "robodojo": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "同输入对比通过 110/110",
+        "en": "Same-input checks passed 110/110"
+      },
+      "detail": {
+        "zh": "动作形状 50 × 14，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。",
+        "en": "Action shape 50 × 14, maximum absolute action error 0. Model output only, without rollouts."
+      },
+      "scope_sha256": "5ab3a32dd4563102fd41e1dca76b9a609d68c930b779372389f6b4076abb4b89",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "380f6a3658892e5b5342068d67ab35d665daccd1206e28d0396ed1680ee8e8dd",
+        "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
+        "ca73ef6e2ce8df6f060b93af0e53277e330eaba78cc8dddf878a58ef504a2c6d",
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+      ],
+      "points": 110,
+      "exact": 110
+    },
+    "qwenpi-training": {
+      "device": "cuda",
+      "outcome": "mismatch",
+      "summary": {
+        "zh": "两步权重通过，前向超差",
+        "en": "Weights passed, forward mismatch"
+      },
+      "detail": {
+        "zh": "冻结主干，两端都更新并保存了两步训练后的模型。834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。",
+        "en": "Both backends updated and saved the frozen-backbone model after two steps. All 834 weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed."
+      },
+      "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "de166d8b3f8cb7651b3da1c0236270e834ea153dbb668d1bcf0d31a3209aefe5",
+        "c78cb79bf8ef9d89c3636f15d2cf61e97e3b1feb06ad73ba39f699e3efc0e58c",
+        "81337190f874a97de9cb6815be0efaa19cbda9e073ff51b8365dbcd62d113a8c",
+        "6464d4699f8a5d435b977f9b39b38cce526590cd1c14fac4c966c3b81db4dc57"
+      ]
+    },
+    "metaworld": {
+      "device": "cuda",
+      "outcome": "error",
+      "summary": {
+        "zh": "预处理未通过",
+        "en": "Preprocessing failed"
+      },
+      "detail": {
+        "zh": "Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作输出。",
+        "en": "AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared."
+      },
+      "scope_sha256": "177dbcbc54b4cb9fa00f10eadcfdb3e12c82f164e4fa1606d74d8318b487922c",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "21c7ef1a3e98c89611dcb6b5b60b8c810f7a518a69121566ac54f667e17bb84b"
+      ]
+    },
+    "vln-ce": {
+      "device": "cuda",
+      "outcome": "error",
+      "summary": {
+        "zh": "预处理未通过",
+        "en": "Preprocessing failed"
+      },
+      "detail": {
+        "zh": "Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航结果。",
+        "en": "AutoVideoProcessor could not detect Torchvision in the Jittor environment. No output was compared."
+      },
+      "scope_sha256": "b2f678abe77b3f2b8def4b2790bcc01b58caf31793273149569a0496cf6434c4",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "26ea4a722ae000313a2a155280f0e71b0efd9ecfa48f49b3366a4d2c8b156ef8"
+      ]
+    },
+    "simple": {
+      "device": "cuda",
+      "outcome": "error",
+      "summary": {
+        "zh": "原版运行失败",
+        "en": "Reference failed"
+      },
+      "detail": {
+        "zh": "实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。",
+        "en": "With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start."
+      },
+      "scope_sha256": "b6f314675364316c70f4d17c6f552110caec600f29e7504d698316df20cb8039",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "1851cb1377858916e3aceb660c217c247a08843edd6c1331ccfa05ec141c7e1e"
+      ]
+    },
+    "humano": {
+      "device": "cuda",
+      "outcome": "error",
+      "summary": {
+        "zh": "原版运行失败",
+        "en": "Reference failed"
+      },
+      "detail": {
+        "zh": "实际权重下，PyTorch 的线性层收到 BF16 与 FP32 两种类型，尚未进入 Jittor 对比。",
+        "en": "With the checkpoint loaded, the PyTorch linear layer received BF16 and FP32 operands. The Jittor comparison did not start."
+      },
+      "scope_sha256": "77e1b3d67bdc91ec86fe622caa3d0656bb30fad0dbca9cd779ffa12b0ff96e64",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "d2208e2185980314cb99c251f0f023fe5e0f9ccd67a7750b639b135c987341a1"
+      ]
+    },
+    "umi-pretraining": {
+      "device": "cpu",
+      "outcome": "passed",
+      "summary": {
+        "zh": "官方自测通过 3/3",
+        "en": "Upstream checks passed 3/3"
+      },
+      "detail": {
+        "zh": "两端均通过掩码损失、注册表和数据加载自测。掩码与未掩码损失分别为 2 和 51，空掩码按预期拒绝。未运行完整预训练。",
+        "en": "Both backends passed the loss, registry and data loader tests. Masked loss was 2, unmasked loss was 51 and an empty mask was rejected. Full pretraining was not run."
+      },
+      "scope_sha256": "20eca989e1d309fe802dc3bbfc58f65c870b442559cbf298aedf7224e66004cf",
+      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "evidence": [
+        "a220614bcc1f227bca213e87133f9291d8a8ec7fd2e3c678913115f54ce20d15",
+        "d9fcdc5090f0d978da5349b7cae5c14433439a43af3be11092c100aedad4d870",
+        "f319c125be15eb09e9cb36dfda022384a85ec640215d098b5254a950d045ed21",
+        "0117b769e8bf3ce8d050658f0ff6da68876aaa6e2672dd3f3fa201d8c9fc7d46",
+        "21c5c11a7dc9c33f3e284f37441d718e844a8f6dfd619f4fa826309bac162777",
+        "d28a6f7bac7fd3d44f5af0b8782a1fa2b2fadc9daea43f13119b92a7cf1e12aa"
+      ]
     }
   }
 }
