@@ -16,6 +16,7 @@ python -m unittest discover -s tests -p "test_support*.py"
 | [scope.json](scope.json) | 每项的上游路径、验证范围、设备清单及 CPU 验证计划。 |
 | [results.json](results.json) | 与 [compatibility.json](../compatibility.json) 绑定的当前集成包记录。未登记的组合均为未验证。 |
 | [history.json](history.json) | 正式配对实验的同输入数值对齐、闭环成败和补充记录。它们不改变当前设备的整项验收状态。 |
+| [rollouts.json](rollouts.json) | 四个正式批次按任务、扰动或难度拆分的统计与原报告合并摘要。生成器按分组重算回合总数、两端各自成功数和共同成功数。 |
 
 <a id="validation-template"></a>
 

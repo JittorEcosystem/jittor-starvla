@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path, PurePosixPath
@@ -192,6 +193,41 @@ def check_runs(runs, cases, current):
     return by_device
 
 
+def check_rollouts(batches, paired):
+    """Reconcile the archived task breakdowns independently of current device runs."""
+    expected = {
+        "libero": (40, 50, ["requests", "rerun"]),
+        "libero-plus": (28, None, ["first_diff"]),
+        "vla-arena": (170, 10, ["first_diff", "pt_cost", "jt_cost"]),
+        "metaworld": (50, 10, ["first_diff", "blocks"]),
+    }
+    require(batches.keys() == expected.keys(), "missing or unexpected rollout batch")
+    for task, batch in batches.items():
+        groups, size, extra = expected[task]
+        columns = ["group", "episodes", "pt", "jt", "both", *extra]
+        rows = batch["rows"]
+        require(batch["columns"] == columns and len(rows) == groups, f"invalid breakdown: {task}")
+        require(type(batch["reports"]) is int and batch["reports"] > 0
+                and re.fullmatch("[0-9a-f]{64}", batch["sha256"]), f"missing report digest: {task}")
+        seen = set()
+        for row in rows:
+            require(len(row) == len(columns), f"wrong column count: {task}")
+            name, n, pt, jt, both, *values = row
+            require(isinstance(name, str) and name.strip() and name not in seen, f"duplicate group: {task}")
+            seen.add(name)
+            require(all(type(x) is int and x >= 0 for x in (n, pt, jt, both)) and n
+                    and (size is None or size == n) and both <= min(pt, jt) and pt + jt - both <= n,
+                    f"invalid group counts: {task}")
+            for key, value in zip(extra, values):
+                if key.endswith("_cost"):
+                    ok = type(value) in (float, int) and math.isfinite(value) and value >= 0
+                else:
+                    ok = type(value) is int and (0 <= value <= n if key in {"first_diff", "rerun"} else value > 0)
+                require(ok, f"invalid {key}: {task}")
+        for i, key in enumerate(("pairs", "pytorch", "jittor", "both"), 1):
+            require(sum(r[i] for r in rows) == paired[task][key], f"rollout total mismatch: {task} {key}")
+
+
 def load_data(root):
     current = pins(read(root / "compatibility.json"))
     tasks, scope, results, history = (
@@ -244,6 +280,8 @@ def load_data(root):
         if "action_chunks" in row or "sampled_checks" in row:
             require(all(type(row.get(k)) is int and row[k] > 0 for k in ("action_chunks", "sampled_checks")),
                     f"invalid pilot counts: {task}")
+    history["rollouts"] = read(root / "support/rollouts.json")
+    check_rollouts(history["rollouts"], history["paired"])
     checks = results.get("checks", {})
     check_probes(checks, cases)
     registered = check_runs(results["runs"], cases, current)
@@ -304,6 +342,40 @@ def render(data, lang):
         mode = tr("同输入动作对齐", "Same-input actions within tolerance") if "action_chunks" in record else tr(
             "同输入数值对齐", "Same-input outputs within tolerance")
         return f"{mode} {count} {unit}"
+
+    def breakdown(task):
+        batch = history["rollouts"][task]
+        group = {
+            "libero": tr("套件 / 任务", "Suite / task"),
+            "libero-plus": tr("套件 / 扰动", "Suite / perturbation"),
+            "vla-arena": tr("场景 / 难度 / 任务", "Scenario / level / task"),
+            "metaworld": tr("编号 / 任务", "ID / task"),
+        }[task]
+        labels = {
+            "group": group, "episodes": tr("回合对数", "Pairs"), "both": tr("均成功", "Both"),
+            "pt": tr("PyTorch 成功", "PyTorch successes"), "jt": tr("Jittor 成功", "Jittor successes"),
+            "requests": tr("双端请求数", "Combined requests"), "rerun": tr("复跑替换", "Replacements"),
+            "first_diff": tr("首输入不同", "First input differed"), "blocks": tr("去重输入", "Distinct inputs"),
+            "pt_cost": "PyTorch cost", "jt_cost": "Jittor cost",
+        }
+        explanation = {
+            "libero": tr("种子 7。每项任务覆盖初态 0–49。", "Seed 7. Each task covers initial states 0–49."),
+            "libero-plus": tr("每项扰动任务只取回合 0。", "Only episode 0 of each perturbed task is counted."),
+            "vla-arena": tr("种子 7。cost 为该行 10 回合的环境代价之和。",
+                            "Seed 7. Each cost column sums the environment costs of the ten episodes in the row."),
+            "metaworld": tr("每项任务取 10 回合，排除预筛。", "Ten episodes per task, excluding the pilot."),
+        }[task]
+        columns = batch["columns"]
+        n = len(batch["rows"])
+        lines = ["<details>", "<summary>" + tr(f"正式实验分项统计（{n} 组）", f"Original results by group ({n})")
+                 + "</summary>", "", explanation, "",
+                 "| " + " | ".join(labels[key] for key in columns) + " |", "|" + "---|" * len(columns)]
+        for row in batch["rows"]:
+            lines.append("| " + " | ".join(table_cell(str(value)) for value in row) + " |")
+        count = batch["reports"]
+        lines.extend(["", tr(f"{count:,} 份报告的合并摘要", f"Combined digest of {count:,} reports")
+                      + f" · SHA-256 `{batch['sha256']}`", "", "</details>", ""])
+        return lines
 
     def result_label(task, device):
         run = runs.get((task, device), (None, {}))[1]
@@ -421,6 +493,8 @@ def render(data, lang):
                 "",
             ]
         )
+        if task in history["rollouts"]:
+            details.extend(breakdown(task))
         if not observed:
             details.extend([tr("尚无设备验证记录。", "No device results recorded."), ""])
             continue
