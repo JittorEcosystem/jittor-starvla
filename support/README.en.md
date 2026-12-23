@@ -46,6 +46,10 @@ Sample text and device acceptance are independent. Set `points` (total checkpoin
 4. Use `verified` with `full_scope: true` only for full coverage of the declared case. Use `partial` with `full_scope: false` for a subset, `blocked` for an external blocker, or `n/a` for an inapplicable device. These last three require bilingual `limitations` describing the gap or prerequisites.
 5. Regenerate and check all four pages. Review the sources, cases, device and outcome. The tool checks consistency of summaries. Human review of raw evidence remains necessary. An official run does not establish numerical, gradient or training parity. Compare separately against native PyTorch on the same device.
 
+### Scope of the frozen-training change
+
+Frozen QwenPI training adds seven modules and changes one existing module, `ds_grad.py`. Only the training launcher calls its installer. The training record uses the tested whole-adapter digest. Reviewed cases that never invoke this path retain their original digests. For this single listed transition, `matches_adapter` first checks the complete updated tree, then reconstructs the original digest from the previous `ds_grad.py` hash and all unchanged files. Further changes invalidate this review. New reports still require the complete digest of the tested code.
+
 ## Suite and evidence review
 
 Use the [case template](case.template.json) for model, input, precision, hardware and acceptance criteria. The [suite manifest](upstream-suites.json) selects pinned upstream tests. Run `--suite all` for the full selection or `--suite model-tools` for model tools. The runner isolates launcher variables such as `CKPT` from the upstream missing-argument tests.

@@ -454,9 +454,9 @@
 
 ## LIBERO · QwenPI 训练
 
-**两步短测中权重通过，前向超差**
+**冻结主干两步训练数值对齐通过**
 
-上游脚本设置 80,000 步，冻结模块列表为空。本仓只验证了冻结主干的两步训练。两端保存的 834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。
+LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)
 
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
@@ -464,7 +464,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 两步短测中权重通过，前向超差 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 单卡冻结主干，固定输入两步 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -1094,6 +1094,29 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 <summary>已通过节点</summary>
 
 - `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
+
+</details>
+
+<a id="execution-qwenpi-training-cuda"></a>
+
+### [LIBERO · QwenPI 训练](#qwenpi-training) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 3 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
+- libero_goal, batch 1, two updates
+- 整项验收目标 · finite loss, trainable gradients, two updates and checkpoint, frozen backbone
+- Jittor SHA-256 `7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde`
+- PyTorch SHA-256 `993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>
 
