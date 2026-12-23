@@ -454,9 +454,9 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 ## LIBERO · QwenPI training
 
-**Two-step check passed for weights, forward outputs exceeded tolerance**
+**Two frozen-backbone training steps passed parity checks**
 
-The upstream script sets 80,000 steps and an empty freeze list. This check covered two steps with a frozen backbone. All 834 saved weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed.
+LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -464,7 +464,7 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Two-step check passed for weights, forward outputs exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | Single GPU, frozen backbone, two fixed-input steps · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -1094,6 +1094,29 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 <summary>Passed nodes</summary>
 
 - `examples/simBenchmarks/MetaWorld::button-press-topdown-v3::predict_action`
+
+</details>
+
+<a id="execution-qwenpi-training-cuda"></a>
+
+### [LIBERO · QwenPI training](#qwenpi-training) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 3 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
+- libero_goal, batch 1, two updates
+- Full acceptance target · finite loss, trainable gradients, two updates and checkpoint, frozen backbone
+- Jittor SHA-256 `7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde`
+- PyTorch SHA-256 `993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>
 

@@ -6,6 +6,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools import support_matrix as matrix
@@ -296,6 +297,15 @@ class SupportMatrixTests(unittest.TestCase):
         for mutation in (dict(status="verified", full_scope=True), dict(passed_nodes=[outside])):
             with self.assertRaises(ValueError):
                 matrix.check_runs({name: dict(record, **mutation)}, scope["cases"], pins)
+
+    def test_training_only_transition_rejects_stale_or_unknown_code(self):
+        old = "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf"
+        self.assertTrue(matrix.matches_adapter("libero", old))
+        self.assertFalse(matrix.matches_adapter("qwenpi-training", old))
+        self.assertFalse(matrix.matches_adapter("cotrain", old))
+        self.assertFalse(matrix.matches_adapter("libero", "0" * 64))
+        with patch.object(matrix, "adapter_digest", return_value="1" * 64):
+            self.assertFalse(matrix.matches_adapter("libero", old))
 
     def test_missing_or_dirty_evidence_is_rejected(self):
         _, scope, pins, _, _ = self.data

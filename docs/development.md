@@ -24,6 +24,12 @@
 | [`qwenpi_training/`](../jittor_starvla/qwenpi_training) | 部分模型显式选择线性层、注意力、归一化与激活的计算顺序。短训入口另用 `ds_mask` 处理可变长度图像占位，用 `ds_grad` 在训练步内恢复动作头训练模式及梯度。各入口只启用所需逻辑。 | 对能独立复现的前反向数值差异补核心回归。公共梯度模式语义归兼容层，冻结范围及动作头调度留在本仓。 |
 | [`ds_compat.py`](../jittor_starvla/qwenpi_training/ds_compat.py) | 导入 DeepSpeed 前核对版本 0.16.9 并注册回调。回调核对目标文件摘要后，将 Elastic 能力探测结果设为关闭。仅允许静态单进程，拒绝多进程或 Elastic 启动。 | 与 DeepSpeed 集成维护者协调版本守卫和能力探测。当前路径没有验证弹性训练或多卡恢复。 |
 
+## QwenPI 冻结主干短训
+
+单卡训练入口在检查冻结范围后调用 [prepare](../jittor_starvla/qwenpi_training/paired_training.py)。它仅绑定到本次训练的模型实例。视觉编码器固定归一化和投影的计算顺序，语言模块沿用 Transformers 5.3.0 的递推逻辑，在进程内调整归一化和求和顺序。动作头明确 BF16 与 FP32 的转换位置，按 V、K、Q 的顺序累加共享输入的反向梯度。最后一项消除了第二步 5 个本应全零的张量中出现的微小残差。未改动 Jittor 或上游源码。
+
+[两步对照](validation.md#qwenpi-training)固定两端的初始参数、样本、预处理输出、噪声和时间步，使用相同的 cuBLAS 库和数学版 SDPA。正常训练入口自行采样，不会读取对照用的张量。独立运行时不能直接比较两次损失。这里没有验证长训收敛或多卡训练。
+
 ## 代码来源与许可
 
 [StarVLA 公开源码](../upstream/README.md)保留[原许可证](../upstream/starVLA/LICENSE)。Jittor 和 compat 随环境独立安装，适用 [Jittor 许可证](../licenses/Jittor.txt)。本仓没有打包完整框架。适配在当前进程中生效，不覆盖依赖的源码文件。

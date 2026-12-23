@@ -24,6 +24,12 @@ The last column describes proposed upstream work. On each upgrade, rerun fixed i
 | [`qwenpi_training/`](../jittor_starvla/qwenpi_training) | Selected models explicitly schedule linear, attention, normalization and activation operations. The short training launcher uses `ds_mask` for variable-length image placeholders and `ds_grad` to restore action-head training and gradients during training steps. Each entry point enables only the relevant helpers. | Isolate forward and backward differences in core tests. Route shared gradient-mode semantics to the compatibility layer. Keep freeze policy and head scheduling here. |
 | [`ds_compat.py`](../jittor_starvla/qwenpi_training/ds_compat.py) | Before importing DeepSpeed, the adapter checks version 0.16.9 and registers a callback. The callback validates the target file digest and reports Elastic as unavailable. Only static single-process execution is admitted. Multiprocess and Elastic launches are rejected. | Coordinate version guards and capability detection with the DeepSpeed integration. Elastic training and multi-GPU recovery remain unverified. |
 
+## Frozen-backbone QwenPI training
+
+The single-GPU launcher calls [prepare](../jittor_starvla/qwenpi_training/paired_training.py) after checking the frozen modules. The bindings apply to that training model instance. Vision uses a fixed order for normalization and projection. The language path retains the Transformers 5.3.0 recurrence and adjusts normalization and reductions in process. The head sets explicit BF16 and FP32 boundaries and accumulates shared-input gradients in V, K, Q order. The last change removed small residuals from five tensors expected to be entirely zero on step two. Jittor and upstream sources are unchanged.
+
+The [two-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
+
 ## Source and licenses
 
 The [StarVLA snapshot](../upstream/README.md) retains its [original license](../upstream/starVLA/LICENSE). Setup installs Jittor and compat separately under the [Jittor license](../licenses/Jittor.txt). The adapter runs in the current process and leaves dependency files intact.

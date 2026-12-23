@@ -15,7 +15,7 @@
 | [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合](validation.md#libero-plus) |
 | [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
 | [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 同输入数值对齐 500/500 回合](validation.md#metaworld) |
-| [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 两步短测中权重通过，前向超差](validation.md#qwenpi-training) |
+| [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 冻结主干两步训练数值对齐通过](validation.md#qwenpi-training) |
 | [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 两种机器人闭环测试通过](validation.md#simplerenv) |
 | [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合](validation.md#robocasa-tabletop) |
 | [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 单任务双臂已见与未见指令测试通过](validation.md#robotwin) |

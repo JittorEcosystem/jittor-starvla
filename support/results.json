@@ -1078,6 +1078,48 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true
+    },
+    "qwenpi-training-cuda": {
+      "case": "qwenpi-training",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "verified",
+      "full_scope": true,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
+      "raw_sha256": "7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde",
+      "reference_sha256": "993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "selection": {
+        "zh": "单卡冻结主干，固定输入两步",
+        "en": "Single GPU, frozen backbone, two fixed-input steps"
+      },
+      "passed_nodes": [
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true
     }
   },
   "checks": {
@@ -1433,22 +1475,25 @@
     },
     "qwenpi-training": {
       "device": "cuda",
-      "outcome": "mismatch",
+      "outcome": "passed",
       "summary": {
-        "zh": "两步短测中权重通过，前向超差",
-        "en": "Two-step check passed for weights, forward outputs exceeded tolerance"
+        "zh": "冻结主干两步训练数值对齐通过",
+        "en": "Two frozen-backbone training steps passed parity checks"
       },
       "detail": {
-        "zh": "上游脚本设置 80,000 步，冻结模块列表为空。本仓只验证了冻结主干的两步训练。两端保存的 834 个权重张量均在容差内。相同输入下，首步损失为 1.197411（PyTorch）和 1.195608（Jittor），第二步为 1.740562 和 1.741444。第一个记录的语言隐藏层已超差，训练数值对比未通过。",
-        "en": "The upstream script sets 80,000 steps and an empty freeze list. This check covered two steps with a frozen backbone. All 834 saved weight tensors met tolerance. The losses on matched inputs were 1.197411 vs 1.195608 and 1.740562 vs 1.741444 (PyTorch vs Jittor). The first recorded language hidden state already exceeded tolerance. Training parity failed."
+        "zh": "LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)",
+        "en": "LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)"
       },
       "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "evidence": [
-        "de166d8b3f8cb7651b3da1c0236270e834ea153dbb668d1bcf0d31a3209aefe5",
-        "c78cb79bf8ef9d89c3636f15d2cf61e97e3b1feb06ad73ba39f699e3efc0e58c",
-        "81337190f874a97de9cb6815be0efaa19cbda9e073ff51b8365dbcd62d113a8c",
-        "6464d4699f8a5d435b977f9b39b38cce526590cd1c14fac4c966c3b81db4dc57"
+        "993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724",
+        "7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde",
+        "5add295e509afd7f63bcee59a96db51c206458ec8459aed54016ea098c07de5d",
+        "d3f33eacbdabb093e7e23f184e0b2cd4f5eda375211b41095fb4a2f538d3fea7",
+        "98b1c7619cd8cd7020a1db3ed9daa335eab323ee245f05c2a894447f980fc0bb",
+        "646a768013331e10d758251a240c93e2f37dbea7b1e6d0422aa150dd9e37396a",
+        "30ade6180d7ceff3e3392d3f0b56402e3f38e91c491ab645c09314ad5d42e018"
       ]
     },
     "metaworld": {

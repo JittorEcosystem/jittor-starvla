@@ -36,6 +36,8 @@ def install(trainer_cls, jt, torch):
 
         # A frozen VLM can leave grad mode disabled for the action head and
         # for DeepSpeed. Restrict recovery to training calls, not evaluation.
+        from .paired_training import prepare as install_training
+        install_training(base, jt, torch)
         _enable_grad(base.action_model, "forward", torch)
         _enable_grad(self.model, "backward", torch)
 
