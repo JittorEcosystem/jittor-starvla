@@ -85,6 +85,25 @@ python run.py selftest --backend jittor --case qwen-gr00t --vlm "$vlm"
 
 The model and LeRobot cases default to `examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml`. Use `--config` for a compatible local YAML. The launcher writes a copy with overrides to the output directory. Model overrides select the requested architecture, local backbone and SDPA. Jittor reuses the project's still-image processor, position indexing and vision-language backbone adaptations.
 
+## Discrete diffusion inference comparison
+
+Use the [upstream RoboTwin simulation configuration](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion). Prepare both inference environments, one BF16-capable NVIDIA GPU and about 20 GB of additional storage. Save one RoboTwin observation with `np.savez("observation.npz", image=views, lang=instruction)`. Supply three RGB images in model order as a uint8 array of shape `(3, 224, 224, 3)` and a nonempty string instruction.
+
+```bash
+out="$(mktemp -d)"
+vlm="$PWD/models/Qwen2.5-VL-3B-Instruct"
+mt="$PWD/models/mt50-la"
+python run.py weights --benchmark MetaWorld --variant la_finetune --base --assets-only --directory "$vlm" --download
+python run.py weights --benchmark MetaWorld --variant la_finetune --directory "$mt" --download
+for backend in pytorch jittor; do
+  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" \
+    --vlm "$vlm" --checkpoint "$mt/checkpoints/steps_60000_pytorch_model.pt" \
+    --input "$PWD/observation.npz" --output "$out" || break
+done
+```
+
+Only the vision-language backbone comes from the MT50 checkpoint. PyTorch initializes the discrete action head with seed 42. Jittor loads that same initial state. Both backends widen features to FP32 at the head boundary and run eight zero-temperature MaskGIT rounds. In `jittor.json`, `aligned` requires matching inputs and weights, exact equality of all 224 normalized action values and zero fallbacks. The untrained head is for numerical checks only. Never use these outputs to control a robot.
+
 ## Results
 
 The launcher prints the new directory under `outputs/selftests/`. Alternatively, supply a new directory with `--output`, outside the source, model and data trees. The script's output goes to `stdout.log`. The `report.json` file records the script fingerprint, backend, device and outcome. Runtime exceptions set the status to `failed` and propagate to the caller. Argument and source checks can fail before the directory is created.
