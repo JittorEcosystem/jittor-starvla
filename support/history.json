@@ -16,60 +16,92 @@
   "paired": {
     "libero": {
       "pairs": 2000,
+      "aligned": 2000,
+      "device": "cuda",
       "pytorch": 1967,
       "jittor": 1963,
       "both": 1947
     },
     "libero-plus": {
       "pairs": 10030,
+      "aligned": 10030,
+      "device": "cuda",
       "pytorch": 7567,
       "jittor": 7582,
       "both": 7353
     },
     "vla-arena": {
       "pairs": 1700,
+      "aligned": 1700,
+      "device": "cuda",
       "pytorch": 374,
       "jittor": 374,
       "both": 321
     },
     "metaworld": {
       "pairs": 500,
+      "aligned": 500,
+      "device": "cuda",
       "pytorch": 377,
       "jittor": 381,
       "both": 375
     },
     "simplerenv": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 600,
+      "sampled_checks": 1650,
       "pytorch": 3,
       "jittor": 3,
       "both": 2
     },
     "robocasa-tabletop": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 300,
+      "sampled_checks": 1650,
       "pytorch": 2,
       "jittor": 3,
       "both": 2
     },
     "robotwin": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 36,
+      "sampled_checks": 1320,
       "pytorch": 5,
       "jittor": 5,
       "both": 5
     },
     "domino": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 65,
+      "sampled_checks": 1650,
       "pytorch": 0,
       "jittor": 0,
       "both": 0
     },
     "calvin": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 250,
+      "sampled_checks": 3075,
       "pytorch": 4,
       "jittor": 4,
       "both": 4
     },
     "robocasa-365": {
       "pairs": 5,
+      "aligned": 5,
+      "device": "cuda",
+      "action_chunks": 315,
+      "sampled_checks": 4785,
       "pytorch": 0,
       "jittor": 0,
       "both": 0
@@ -81,8 +113,8 @@
       "en": "The previous project ran the root tests in two isolated CPU environments. PyTorch and Jittor each passed 45/45."
     },
     "libero": {
-      "zh": "四套共 2,000 对。六例按相同分组重跑后替换原记录。76,886 次同输入请求各检查 1,711 项，全部合格。独立运行的后续画面仍可能不同。",
-      "en": "Four suites, 2,000 pairs. Six matched-batch reruns replaced the original records. All 1,711 checks on each of 76,886 same-input requests passed. Independent runs could still diverge visually."
+      "zh": "四套共 40 个任务，每个任务 50 个初态。六例按相同分组复跑后替换原记录。两端实际遇到的观测均交给两个模型回放。76,886 次请求各检查 1,711 项，共 131,551,946 项，其中 129,399,138 项完全相同，2,152,808 项有差异但在容差内，超差 0 项。",
+      "en": "Four suites covered 40 tasks with 50 initial states each. Six matched-batch reruns replaced the original records. Both models replayed observations from both trajectories. Across 76,886 requests with 1,711 checks each, 129,399,138 of 131,551,946 checks matched exactly, 2,152,808 differed within tolerance and none exceeded tolerance."
     },
     "libero-plus": {
       "zh": "每项扰动任务跑第 0 回合。496,798 份去重输入每份检查 100 项，全部合格。光照扰动中有 19 对首输入不同。",

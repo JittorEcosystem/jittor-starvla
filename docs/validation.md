@@ -4,17 +4,15 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-**12 个基准的推理验证通过**，抽测的 1,851/1,851 个张量检查点均在容差内。其中 1,835 个完全相同，16 个有非零差异。
-
-每项先列实际测试结果，再列设备验收状态。模型输出对比、闭环成败和训练收敛分别统计。
+同输入数值对齐按配对回合统计。仿真成功数由两个后端各自控制机器人得到。仓库整理后的回归抽查单独记录，不重复计入正式实验。AMD / ROCm、Ascend 尚未验证。
 
 [功能与芯片支持](support.md) · [测试说明](testing.md) · [维护约定](../support/README.md#validation-template) · [闭环统计与补充实验](#history)
-
-**CPU 测试通过** · [单元测试 64/64](#unit-tests) · [OpenLambda 小模型测试 35/35](#openlambda) · [UMI 自测 3/3](#umi-pretraining)
 
 <a id="unit-tests"></a>
 
 ## 单元测试
+
+**CPU · 测试通过 64/64**
 
 上游根目录 tests/，不含 examples/ 内的测试。
 
@@ -22,86 +20,90 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 64 个节点 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-official-cpu-db52b2a) | — |
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| CPU | 64 个用例 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-official-cpu-db52b2a) | — |
 
 <a id="libero"></a>
 
 ## LIBERO 物体操作
 
-**推理 110/110、闭环 1/1 通过**
+**同输入数值对齐 2,000/2,000 回合**
 
-LIBERO-Goal 第一个任务，两端各完成 1 个回合。另用相同的双相机输入比对 8 × 7 个动作值，56/56 合格，最大绝对差 2.38 × 10⁻⁷，夹爪开合指令一致。两端各返回 16 组动作。两端退出时均报告 EGL 资源清理异常。
+四套共 40 个任务，每个任务 50 个初态。六例按相同分组复跑后替换原记录。两端实际遇到的观测均交给两个模型回放。76,886 次请求各检查 1,711 项，共 131,551,946 项，其中 129,399,138 项完全相同，2,152,808 项有差异但在容差内，超差 0 项。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
-
-[独立闭环统计](#history) · PyTorch 1,967/2,000 · Jittor 1,963/2,000
+[独立仿真成功](#history) · PyTorch 1,967/2,000 · Jittor 1,963/2,000 · 两端均成功 1,947/2,000
 
 在 Spatial、Object、Goal、10 四套任务上运行策略与仿真器。LIBERO-90 另计。
 
 [`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-cuda) | 完整四套闭环单独统计。抽测回合退出时出现 EGL 清理异常。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-cuda) | 完整四套闭环单独统计。抽测回合退出时出现 EGL 清理异常。 |
+
+</details>
 
 <a id="libero-plus"></a>
 
 ## LIBERO-plus 鲁棒性
 
-**同输入对比通过 110/110**
+**同输入数值对齐 10,030/10,030 回合**
 
-动作形状 8 × 7，最终动作最大绝对差 2.38e-07。本次检查模型输出，未运行闭环。
+每项扰动任务跑第 0 回合。496,798 份去重输入每份检查 100 项，全部合格。光照扰动中有 19 对首输入不同。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
-
-[独立闭环统计](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030
+[独立仿真成功](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030 · 两端均成功 7,353/10,030
 
 在四套扰动任务上比较闭环表现，记录首个图像输入是否一致。
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-plus-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-plus-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="vla-arena"></a>
 
 ## VLA-Arena 安全与泛化
 
-**同输入对比通过 110/110**
+**同输入数值对齐 1,700/1,700 回合**
 
-动作形状 8 × 7，最终动作最大绝对差 4.77e-07。本次检查模型输出，未运行闭环。
+170 个任务和难度组合各 10 回合。116,511 份去重输入各 100 项检查通过。两端各有 53 个仅本端成功的回合。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
-
-[独立闭环统计](#history) · PyTorch 374/1,700 · Jittor 374/1,700
+[独立仿真成功](#history) · PyTorch 374/1,700 · Jittor 374/1,700 · 两端均成功 321/1,700
 
 按任务、难度和回合评测安全、干扰、外推与长程操作。
 
 [`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vla-arena-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vla-arena-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="metaworld"></a>
 
 ## MetaWorld MT50 操作
 
-**预处理未通过**
+**整理后回归检查 · 预处理未通过**
 
 Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作输出。
 
-[独立闭环统计](#history) · PyTorch 377/500 · Jittor 381/500
+**正式实验 · 同输入数值对齐 500/500 回合**
+
+50 项任务各 10 回合，未重复计入预筛。15,740 份去重输入各核对 356 个摘要及动作数组，全部一致。39 对首图各有三个通道值相差 1。
+
+[独立仿真成功](#history) · PyTorch 377/500 · Jittor 381/500 · 两端均成功 375/500
 
 评测 50 个操作任务，按回合和动作块记录图像、语言与噪声。
 
@@ -110,8 +112,6 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 预处理未通过 | 未验证 | — | 未达到整项验收条件。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="qwenpi-training"></a>
 
@@ -128,150 +128,166 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 两步权重通过，前向超差 | 未验证 | — | 未达到整项验收条件。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="simplerenv"></a>
 
 ## SimplerEnv 策略评测
 
-**同输入对比通过 110/110**
+**同输入动作对齐 5/5 回合**
 
-只测 oxe_bridge。动作形状 16 × 7，最终动作最大绝对差 4.47e-08。本次检查模型输出，未运行闭环。
+五对短评测。此前还测试了 oxe_bridge 与 oxe_rt1 两个反归一化键。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
+核对了 600 个动作块，另抽查 1,650 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 3/5 · Jittor 3/5
+[独立仿真成功](#history) · PyTorch 3/5 · Jittor 3/5 · 两端均成功 2/5
 
 按机器人分别验证动作反归一化、服务响应与闭环任务。
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-simplerenv-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-simplerenv-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="robocasa-tabletop"></a>
 
 ## RoboCasa 桌面操作
 
-**同输入对比通过 110/110**
+**同输入动作对齐 5/5 回合**
 
-动作形状 16 × 29，最终动作最大绝对差 1.43e-06。本次检查模型输出，未运行闭环。
+五对，使用兼容场景和夹具。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
+核对了 300 个动作块，另抽查 1,650 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 2/5 · Jittor 3/5
+[独立仿真成功](#history) · PyTorch 2/5 · Jittor 3/5 · 两端均成功 2/5
 
 验证桌面任务及场景配置，注明夹具和机器人差异。
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-tabletop-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-tabletop-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="robotwin"></a>
 
 ## RoboTwin 双臂操作
 
-**同输入对比通过 110/110**
+**同输入动作对齐 5/5 回合**
 
-动作形状 16 × 14，最终动作最大绝对差 9.54e-07。本次检查模型输出，未运行闭环。
+五对，仅测试已见指令。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
+核对了 36 个动作块，另抽查 1,320 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 5/5 · Jittor 5/5
+[独立仿真成功](#history) · PyTorch 5/5 · Jittor 5/5 · 两端均成功 5/5
 
 分别评估已见与未见指令下的双臂任务。
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robotwin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robotwin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="domino"></a>
 
 ## DOMINO 操作
 
-**同输入对比通过 110/110**
+**同输入动作对齐 5/5 回合**
 
-动作形状 32 × 14，最终动作最大绝对差 3.81e-06。本次检查模型输出，未运行闭环。
+五对已见指令。两端均未完成任务，同输入动作检查通过。
 
-完全相同 108/110，非零差异在容差内 2/110，超差 0。
+核对了 65 个动作块，另抽查 1,650 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 0/5 · Jittor 0/5
+[独立仿真成功](#history) · PyTorch 0/5 · Jittor 0/5 · 两端均成功 0/5
 
 按任务模板、指令与策略配置运行仿真。
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-domino-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-domino-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="calvin"></a>
 
 ## CALVIN 长程序列
 
-**同输入对比通过 205/205**
+**同输入动作对齐 5/5 序列**
 
-动作形状 8 × 7，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。
+五对序列，使用公开 D 调试配置。
 
-完全相同 205/205，非零差异在容差内 0/205，超差 0。
+核对了 250 个动作块，另抽查 3,075 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 4/5 · Jittor 4/5
+[独立仿真成功](#history) · PyTorch 4/5 · Jittor 4/5 · 两端均成功 4/5
 
 逐条运行指令序列，标明数据划分和调试配置。
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 205/205 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-calvin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-calvin-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="robocasa-365"></a>
 
 ## RoboCasa 365 家庭操作
 
-**同输入对比通过 319/319**
+**同输入动作对齐 5/5 回合**
 
-动作形状 50 × 12，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。
+五对，使用第三方 seen-34、50k 策略。两端均未完成任务，同输入动作检查通过。
 
-完全相同 319/319，非零差异在容差内 0/319，超差 0。
+核对了 315 个动作块，另抽查 4,785 个中间和输出张量。
 
-[独立闭环统计](#history) · PyTorch 0/5 · Jittor 0/5
+[独立仿真成功](#history) · PyTorch 0/5 · Jittor 0/5 · 两端均成功 0/5
 
 按策略权重和场景划分评测家庭任务。
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
 
+<details>
+<summary>仓库整理后的回归抽查与设备记录</summary>
+
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 319/319 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-365-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robocasa-365-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+
+</details>
 
 <a id="behavior"></a>
 
 ## BEHAVIOR 家庭任务
 
-**同输入对比通过 227/227**
+**固定输入推理验证通过**
 
 包含 R1Pro 动作反归一化。动作形状 50 × 23，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。
 
-完全相同 227/227，非零差异在容差内 0/227，超差 0。
+共检查 227 个张量，227 个完全相同，0 个有差异但在容差内，超差 0 个。
 
 完整闭环需要 OmniGibson 环境及获准使用的场景资产。
 
@@ -279,19 +295,17 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 227/227 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-behavior-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 固定输入推理验证通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-behavior-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
 
 <a id="evodexbench"></a>
 
 ## EvoDexBench 灵巧操作
 
-**同输入对比通过 220/220**
+**固定输入推理验证通过**
 
 单手、双手各一次。动作形状 50 × 30 / 50 × 60，最终动作最大绝对差 3.74e-07。本次检查模型输出，未运行闭环。
 
-完全相同 218/220，非零差异在容差内 2/220，超差 0。
+共检查 220 个张量，218 个完全相同，2 个有差异但在容差内，超差 0 个。
 
 单手与双手仿真需要可用的 PartNet-Mobility 资产。
 
@@ -299,19 +313,17 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 220/220 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-evodexbench-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 固定输入推理验证通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-evodexbench-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
 
 <a id="robodojo"></a>
 
 ## RoboDojo 机器人评测
 
-**同输入对比通过 110/110**
+**固定输入推理验证通过**
 
 动作形状 50 × 14，最终动作最大绝对差 0。本次检查模型输出，未运行闭环。
 
-完全相同 110/110，非零差异在容差内 0/110，超差 0。
+共检查 110 个张量，110 个完全相同，0 个有差异但在容差内，超差 0 个。
 
 真实场景评测需要 Isaac Sim 和外部 XPolicyLab 部署。
 
@@ -319,9 +331,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到动作�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 策略推理通过 110/110 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robodojo-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| NVIDIA / CUDA | 固定输入推理验证通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robodojo-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
 
 <a id="vln-ce"></a>
 
@@ -338,8 +348,6 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 预处理未通过 | 未验证 | — | 未达到整项验收条件。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="policy-serving"></a>
 
@@ -356,8 +364,6 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | WebSocket 双相机请求及动作响应 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-policy-serving-cuda) | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="umi-pretraining"></a>
 
@@ -374,9 +380,6 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 损失、注册表、数据加载 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-umi-pretraining-cpu) | — |
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="cotrain"></a>
 
@@ -386,11 +389,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="vlm-training"></a>
 
@@ -400,11 +399,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="vln-training"></a>
 
@@ -414,11 +409,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="local-libero"></a>
 
@@ -428,11 +419,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="discrete-diffusion"></a>
 
@@ -448,10 +435,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 1 个节点 · AMD EPYC 7763 64-Core Processor | 部分验证 | [执行摘要](#execution-discrete-head-cpu) | 仅动作头。固定构造的 FP32 权重，未运行视觉语言主干或闭环。 |
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| CPU | 1 个用例 · AMD EPYC 7763 64-Core Processor | 部分验证 | [执行摘要](#execution-discrete-head-cpu) | 仅动作头。固定构造的 FP32 权重，未运行视觉语言主干或闭环。 |
 
 <a id="robotmanip"></a>
 
@@ -461,11 +445,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="neural-vla"></a>
 
@@ -475,11 +455,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="franka"></a>
 
@@ -489,11 +465,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="realman"></a>
 
@@ -503,11 +475,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="egovla"></a>
 
@@ -517,11 +485,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="robochallenge"></a>
 
@@ -531,11 +495,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="unitree-g1"></a>
 
@@ -545,11 +505,7 @@ Jittor 加载 AutoVideoProcessor 时未识别到 Torchvision，未得到导航�
 
 [`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)
 
-| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
-|---|---|---|---|---|
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+尚无设备验证记录。
 
 <a id="roboscope"></a>
 
@@ -565,10 +521,8 @@ LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 19 个节点 · AMD EPYC 7763 64-Core Processor | 部分验证 | [执行摘要](#execution-roboscope-cpu) | 只核对四种策略接口。19 项已包含在 64 项单测内，真实动作调用单列。 |
+| CPU | 19 个用例 · AMD EPYC 7763 64-Core Processor | 部分验证 | [执行摘要](#execution-roboscope-cpu) | 只核对四种策略接口。19 项已包含在 64 项单测内，真实动作调用单列。 |
 | NVIDIA / CUDA | 19 项 CPU 接口加一次真实策略调用 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-roboscope-cuda) | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="openlambda"></a>
 
@@ -580,10 +534,7 @@ LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| CPU | 35 个节点 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-openlambda-cpu-db52b2a) | — |
-| NVIDIA / CUDA | — | 未验证 | — | — |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
+| CPU | 35 个用例 · AMD EPYC 7763 64-Core Processor | 已验证 | [执行摘要](#execution-openlambda-cpu-db52b2a) | — |
 
 <a id="simple"></a>
 
@@ -600,8 +551,6 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 原版运行失败 | 未验证 | — | 未达到整项验收条件。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 <a id="humano"></a>
 
@@ -618,8 +567,6 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 原版运行失败 | 未验证 | — | 未达到整项验收条件。 |
-| AMD / ROCm | — | 未验证 | — | — |
-| Ascend | — | 未验证 | — | — |
 
 ## 执行摘要
 
@@ -1144,22 +1091,22 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 ## 闭环统计与补充实验
 
-以下为独立批次的实验汇总。上方抽测单独计数，不外推为全量复测。
+以下为各项正式实验的汇总。仓库整理后只做了回归抽查，未重复运行整批回合。
 
 每对指两个后端针对同一编号各自运行一个闭环回合，CALVIN 按序列计。LIBERO、LIBERO-plus、VLA-Arena 与 MT50 共 14,230 对。其余六项仅做了小批量试验。
 
-| 场景 | 配对数 | PyTorch 成功 | Jittor 成功 | 两端都成功 |
-|---|---:|---:|---:|---:|
-| [LIBERO 物体操作](#libero) | 2,000 | 1,967 | 1,963 | 1,947 |
-| [LIBERO-plus 鲁棒性](#libero-plus) | 10,030 | 7,567 | 7,582 | 7,353 |
-| [VLA-Arena 安全与泛化](#vla-arena) | 1,700 | 374 | 374 | 321 |
-| [MetaWorld MT50 操作](#metaworld) | 500 | 377 | 381 | 375 |
-| [SimplerEnv 策略评测](#simplerenv) | 5 | 3 | 3 | 2 |
-| [RoboCasa 桌面操作](#robocasa-tabletop) | 5 | 2 | 3 | 2 |
-| [RoboTwin 双臂操作](#robotwin) | 5 | 5 | 5 | 5 |
-| [DOMINO 操作](#domino) | 5 | 0 | 0 | 0 |
-| [CALVIN 长程序列](#calvin) | 5 | 4 | 4 | 4 |
-| [RoboCasa 365 家庭操作](#robocasa-365) | 5 | 0 | 0 | 0 |
+| 场景 | 配对数 | 同输入对齐 | PyTorch 成功 | Jittor 成功 | 两端都成功 |
+|---|---:|---:|---:|---:|---:|
+| [LIBERO 物体操作](#libero) | 2,000 | 2,000 | 1,967 | 1,963 | 1,947 |
+| [LIBERO-plus 鲁棒性](#libero-plus) | 10,030 | 10,030 | 7,567 | 7,582 | 7,353 |
+| [VLA-Arena 安全与泛化](#vla-arena) | 1,700 | 1,700 | 374 | 374 | 321 |
+| [MetaWorld MT50 操作](#metaworld) | 500 | 500 | 377 | 381 | 375 |
+| [SimplerEnv 策略评测](#simplerenv) | 5 | 5 | 3 | 3 | 2 |
+| [RoboCasa 桌面操作](#robocasa-tabletop) | 5 | 5 | 2 | 3 | 2 |
+| [RoboTwin 双臂操作](#robotwin) | 5 | 5 | 5 | 5 | 5 |
+| [DOMINO 操作](#domino) | 5 | 5 | 0 | 0 | 0 |
+| [CALVIN 长程序列](#calvin) | 5 | 5 | 4 | 4 | 4 |
+| [RoboCasa 365 家庭操作](#robocasa-365) | 5 | 5 | 0 | 0 | 0 |
 
 六项小批量试验共 30 对，首输入均相同。1,566 个同输入动作块全部合格。只对部分请求做了逐层比较，抽查的 14,130 项均合格。检查点可以是一个完整张量。
 
@@ -1168,17 +1115,7 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 各项观察点不同。同输入比较合格仍可能出现独立轨迹和任务成败差异。
 
 - **[单元测试](#unit-tests)** 原项目在两个隔离 CPU 环境分别运行根目录测试。PyTorch 与 Jittor 各通过 45/45 项。
-- **[LIBERO 物体操作](#libero)** 四套共 2,000 对。六例按相同分组重跑后替换原记录。76,886 次同输入请求各检查 1,711 项，全部合格。独立运行的后续画面仍可能不同。
-- **[LIBERO-plus 鲁棒性](#libero-plus)** 每项扰动任务跑第 0 回合。496,798 份去重输入每份检查 100 项，全部合格。光照扰动中有 19 对首输入不同。
-- **[VLA-Arena 安全与泛化](#vla-arena)** 170 个任务和难度组合各 10 回合。116,511 份去重输入各 100 项检查通过。两端各有 53 个仅本端成功的回合。
-- **[MetaWorld MT50 操作](#metaworld)** 50 项任务各 10 回合，未重复计入预筛。15,740 份去重输入各核对 356 个摘要及动作数组，全部一致。39 对首图各有三个通道值相差 1。
 - **[QwenPI 训练](#qwenpi-training)** 单卡冻结主干，每卡批量 1。受控 20 步和 3 次留出前向通过。另一次 DeepSpeed 两步对照中，保存的 834 个张量相同。开发版两步入口仅确认两端能保存模型。未完成 80,000 步、解冻主干、多卡、断点恢复或训练后仿真。
-- **[SimplerEnv 策略评测](#simplerenv)** 五对短评测。此前还测试了 oxe_bridge 与 oxe_rt1 两个反归一化键。
-- **[RoboCasa 桌面操作](#robocasa-tabletop)** 五对，使用兼容场景和夹具。
-- **[RoboTwin 双臂操作](#robotwin)** 五对，仅测试已见指令。
-- **[DOMINO 操作](#domino)** 五对已见指令。两端均未完成任务，同输入动作检查通过。
-- **[CALVIN 长程序列](#calvin)** 五对序列，使用公开 D 调试配置。
-- **[RoboCasa 365 家庭操作](#robocasa-365)** 五对，使用第三方 seen-34、50k 策略。两端均未完成任务，同输入动作检查通过。
 - **[BEHAVIOR 家庭任务](#behavior)** 仅做 QwenDual 模型对照，含腕部图像和 R1Pro 动作反归一化。固定输入 227 项一致。未跑闭环。
 - **[EvoDexBench 灵巧操作](#evodexbench)** 仅做 OFT 单手和双手模型对照。共 220 项，218 项一致，2 项在容差内。未跑闭环。
 - **[RoboDojo 机器人评测](#robodojo)** 仅做 OFT 动作预测对照，固定输入 110 项一致。未跑闭环。

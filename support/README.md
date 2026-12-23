@@ -15,7 +15,7 @@ python -m unittest discover -s tests -p "test_support*.py"
 | [tasks.json](tasks.json) | 按人工优先级排列的中英文任务名。首项固定为 `unit-tests`，任务 ID 同时用作稳定锚点。 |
 | [scope.json](scope.json) | 每项的上游路径、验证范围、设备清单及 CPU 验证计划。 |
 | [results.json](results.json) | 与 [compatibility.json](../compatibility.json) 绑定的当前集成包记录。未登记的组合均为未验证。 |
-| [history.json](history.json) | 早期独立项目的公开摘要，仅用于说明已探索范围与局限，不决定当前状态。 |
+| [history.json](history.json) | 正式配对实验的同输入数值对齐、闭环成败和补充记录。它们不改变当前设备的整项验收状态。 |
 
 <a id="validation-template"></a>
 
@@ -26,9 +26,9 @@ python -m unittest discover -s tests -p "test_support*.py"
 - `tasks.json` 仅保存 `zh`、`en` 两个名称，每种语言最多 80 个字符。任务 ID 与 `scope.json` 的场景一一对应，保留 `history` 和 `execution-` 前缀供生成器使用。
 - `unit-tests` 首行固定。其余官方任务按常用工作流、主流扩展、规模化和专项集成的优先级手工排序。新增任务时明确选择位置，保留原有任务 ID、证据和来源覆盖。
 - 同一工作流的模型、启动器和设备变体合并。链接到锁定提交中真实的目录或代表文件。集合目录、内部工具和辅助脚本不单列。本地示例单独记录，不能提升官方任务的状态。
-- `SUPPORT_DEVICES` 只控制公开的 CUDA、ROCm 和 Ascend 列。每个状态链接到验证页的固定任务锚点。单元测试、OpenLambda 小模型测试和 UMI 自测通过 CPU 验收后，在项目名下显示成绩并链接到执行摘要。CPU 成绩不改变加速卡状态。
-- 支持表中“推理验证通过”按同输入张量检查点计数。验证页的“整项验收”依据设备记录，单独说明闭环覆盖范围和缺口。
-- 每个任务一张摘要表，包含设备、选定范围、结果、证据和未覆盖范围。实际通过的配置链接到生成的执行摘要，列出节点、硬件、配置及证据摘要值。历史实验在验证页末尾单列。
+- 支持表为 `runs` 或 `checks` 中有记录的设备生成列。无记录的平台统一说明，单项缺少该设备记录时用“—”。验证详情只列该项有记录的设备。CPU、CUDA、ROCm 和 Ascend 仍按同一套规则校验证据。
+- 在 `history.json` 中按正式实验填入设备 `device`、配对总数 `pairs` 和同输入合格数 `aligned`。两端都完成仿真的数量单独填入 `both`。小批量实验另记动作块数 `action_chunks` 和抽查张量数 `sampled_checks`。
+- 仅在相同设备有复核过的同输入回归结果且抽查通过时，支持表才引用正式实验的对齐回合数。抽查失败优先显示问题。验证页保留正式实验结果，并单列整理后回归的设备记录和局限。数值对齐不改变整项设备验收状态。
 
 ## 登记抽测与问题
 

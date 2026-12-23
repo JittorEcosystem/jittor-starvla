@@ -12,7 +12,11 @@ Run the pinned **StarVLA** APIs with **Jittor + jittor-compat**. The `run.py` la
 | Jittor / jittor-compat | 2.0.2 at [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | This adapter | 2.0.0.dev2 (development) |
 
-On Linux x86_64 with an AMD EPYC 7763 CPU, Jittor and native PyTorch each passed **64/64 upstream tests** and **35/35 OpenLambda small-model tests**. On an RTX 4090, **1,851/1,851 same-input checks passed** for sampled policies across 12 simulation benchmarks. LIBERO also passed a sample rollout. After two QwenPI training steps, saved weights met tolerance but some forward outputs did not. See [feature and device support](docs/support.en.md).
+On CPU, Jittor and native PyTorch each passed **64/64 StarVLA unit tests** and **35/35 OpenLambda small-model tests**.
+
+On an RTX 4090, **2,000/2,000 paired [LIBERO](docs/validation.en.md#libero) episodes passed same-input numerical checks**. In independent rollouts, PyTorch completed the task in 1,967 episodes, Jittor in 1,963 and both in 1,947. Same-input checks also passed across 10,030 [LIBERO-plus](docs/validation.en.md#libero-plus) episodes and 1,700 [VLA-Arena](docs/validation.en.md#vla-arena) episodes.
+
+These counts come from the original evaluations. We ran separate regression samples after reorganizing the repository. After two QwenPI training steps, saved weights met tolerance but some forward outputs did not. See [feature and device support](docs/support.en.md).
 
 ## Getting started
 
