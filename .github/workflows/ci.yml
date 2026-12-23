@@ -34,7 +34,7 @@ jobs:
       - name: Build and verify adapter distributions
         run: |
           python -m build --no-isolation --outdir "$RUNNER_TEMP/adapter-artifacts"
-          python tools/check_artifacts.py "$RUNNER_TEMP/adapter-artifacts"
+          python tools/check_package.py "$RUNNER_TEMP/adapter-artifacts"
       - name: Exercise the installed adapter against the pinned frontend without native Jittor
         run: |
           sha=$(python -c 'import json; print(json.load(open("compatibility.json"))["framework_source"]["compat_commit"])')

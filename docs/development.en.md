@@ -43,4 +43,4 @@ python tools/upstream_inventory.py
 python tools/run_host_tests.py
 ```
 
-Open a PR to this repository’s `main`. Report source revisions, hardware, executed cases, skips and limitations. Submit shared core or compatibility fixes from a personal fork to [Jittor](https://github.com/Jittor/jittor/blob/master/AGENTS.md#L17-L29). After merge, update pins, dependencies and source checks, then rerun affected tasks. Preserve upstream licenses and keep weights, raw logs and private paths outside Git.
+Open a PR to this repository’s `main`. Report source revisions, hardware, executed cases, skips and limitations. Submit shared core or compatibility fixes from a personal fork to [Jittor](https://github.com/Jittor/jittor/blob/2.0-refactor/AGENTS.md). After merge, update pins, dependencies and source checks, then rerun affected tasks. Preserve upstream licenses and keep weights, raw logs and private paths outside Git.

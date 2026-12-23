@@ -34,6 +34,8 @@ The default uses the [two sample images](../examples/libero/) and a text instruc
 
 ## 3. Choose a simulation benchmark
 
+Robotwin, DOMINO, EvoDexBench, RoboDojo and VLN-CE require external clients. The launcher lists their entry points. Install the selected evaluator and obtain its assets separately.
+
 For SIMPLE and HUMANO, use the [Lambda0 environment and evaluator instructions](lambda-sim.en.md). The OpenLambda interpreter is separate from the Python 3.10 model environment.
 
 ```bash

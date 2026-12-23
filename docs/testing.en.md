@@ -25,6 +25,12 @@ python tools/run_host_tests.py
 
 Inventory and path checks establish source availability only. Some benchmarks need external clients.
 
+<a id="acceptance-criteria"></a>
+
+## Acceptance criteria
+
+An upstream suite passes when every expected case is collected and passes setup, execution and teardown with zero skips, failures and backend fallbacks. For numerical comparisons, use the same device, weights and inputs in two independent environments. Match shapes and dtypes, require finite outputs and check each value against the PyTorch reference `p` using `abs(j - p) <= atol + rtol * abs(p)`. For FP32 use `atol=1e-5` and `rtol=1.3e-6`. For BF16 use `atol=1e-5` and `rtol=0.016`. Compare integer and Boolean outputs exactly. Record simulation success separately.
+
 ## 2. Run upstream tests
 
 Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs 64 CPU tests from twelve files.
@@ -51,7 +57,7 @@ Use the maintenance environment from step 1 in a clean Git checkout.
 ```bash
 out="$(mktemp -d)"
 python -m build --no-isolation --outdir "$out"
-python tools/check_artifacts.py "$out"
+python tools/check_package.py "$out"
 ```
 
 The checker loads the wheel entry point in an isolated interpreter, checks for premature framework imports and verifies each tracked source file byte for byte. GitHub Actions covers host tests and packaging. Run device workloads separately on target hardware.

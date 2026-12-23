@@ -13,9 +13,21 @@ python -m unittest discover -s tests -p "test_support*.py"
 | 源文件 | 用途 |
 |---|---|
 | [tasks.json](tasks.json) | 按人工优先级排列的中英文任务名。首项固定为 `unit-tests`，任务 ID 同时用作稳定锚点。 |
-| [scope.json](scope.json) | 每项的上游路径、验证范围、设备清单及需要显示的 CPU 任务。 |
+| [scope.json](scope.json) | 每项的上游路径、验证范围、设备清单及 CPU 验证计划。 |
 | [results.json](results.json) | 与 [compatibility.json](../compatibility.json) 绑定的当前集成包记录。未登记的组合均为未验证。 |
 | [history.json](history.json) | 早期独立项目的公开摘要，仅用于说明已探索范围与局限，不决定当前状态。 |
+
+<a id="validation-template"></a>
+
+## 验证模板约定
+
+遵循 [JittorEcosystem 支持矩阵规范](https://github.com/JittorEcosystem/jittor-dev-skills/blob/main/skills/jittor-ecosystem-workflow/references/support-template.md)。只编辑源数据，四份生成页由同一工具同步更新。[验收标准和复现方法](../docs/testing.md#acceptance-criteria)单独维护。
+
+- `tasks.json` 仅保存 `zh`、`en` 两个名称，每种语言最多 80 个字符。任务 ID 与 `scope.json` 的场景一一对应，保留 `history` 和 `execution-` 前缀供生成器使用。
+- `unit-tests` 首行固定。其余官方任务按常用工作流、主流扩展、规模化和专项集成的优先级手工排序。新增任务时明确选择位置，保留原有任务 ID、证据和来源覆盖。
+- 同一工作流的模型、启动器和设备变体合并。链接到锁定提交中真实的目录或代表文件。集合目录、内部工具和辅助脚本不单列。本地示例单独记录，不能提升官方任务的状态。
+- `SUPPORT_DEVICES` 只控制公开的 CUDA、ROCm 和 Ascend 列。每个状态链接到验证页的固定任务锚点。CPU 保留在验证工具中，仅当有设备记录时显示。加速卡验收可直接在目标设备上进行。
+- 每个任务一张摘要表，包含设备、选定范围、结果、证据和未覆盖范围。实际通过的配置链接到生成的执行摘要，列出节点、硬件、配置及证据摘要值。历史实验在验证页末尾单列。
 
 ## 记录一次设备验证
 

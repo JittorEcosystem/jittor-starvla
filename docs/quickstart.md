@@ -4,8 +4,16 @@
 
 在 Linux x86_64 上使用 CPython 3.10、venv、Git 和 Bash。Jittor 首次运行需 C++ 编译器、Python 开发头文件和可写的编译缓存。GPU 推理需要 NVIDIA 驱动、完整 CUDA 工具链、cuBLAS、cuDNN 和支持 BF16 的设备。DeepSpeed 训练还需 NCCL。以下命令从本仓根目录执行。
 
-## 1. 查看任务与安装计划
+先克隆适配仓库。wheel 仅包含插件，启动器、示例、配置和验证工具随仓库提供。
 
+```bash
+git clone https://github.com/JittorEcosystem/jittor-starvla.git
+cd jittor-starvla
+```
+
+使用下方安装脚本。脚本从 `starVLA_dev` 检出固定提交 `db52b2a`。上游标签 `starVLA-v1.6` 的包版本同为 1.0.1，两者的测试和示例有差异，运行前须核对提交。
+
+## 1. 查看任务与安装计划
 
 ```bash
 python3.10 run.py sim --list
@@ -27,7 +35,6 @@ bash tools/setup_env.sh jittor --dry-run
 
 ### Jittor
 
-
 ```bash
 bash tools/setup_env.sh jittor
 source .venv-jittor/bin/activate
@@ -40,7 +47,6 @@ python run.py tests --backend jittor
 
 在另一个终端进入本仓运行。
 
-
 ```bash
 bash tools/setup_env.sh pytorch
 source .venv-pytorch/bin/activate
@@ -50,7 +56,6 @@ python run.py tests --backend pytorch
 原生参考环境使用 PyTorch 2.6.0 和 torchvision 0.21.0 的 cu124 版本。Linux 下 `run.py` 优先选择与 `--backend` 匹配的本地虚拟环境。仿真客户端沿用当前解释器。
 
 ## 3. 准备推理或训练
-
 
 ```bash
 python run.py sim --check

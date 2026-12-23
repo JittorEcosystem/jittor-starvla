@@ -34,6 +34,8 @@ python run.py predict --backend jittor --output outputs/jittor-actions.json
 
 ## 3. 选择仿真基准
 
+Robotwin、DOMINO、EvoDexBench、RoboDojo 和 VLN-CE 的完整评测依赖外部客户端。`sim --list` 可查对应入口。请按任务另行安装评测器、准备仿真资源。
+
 SIMPLE 与 HUMANO 使用独立的 OpenLambda 解释器，环境和命令见 [Lambda0 策略与评测器](lambda-sim.md)。
 
 ```bash

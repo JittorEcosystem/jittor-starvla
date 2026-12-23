@@ -2,21 +2,21 @@
 
 [English](README.en.md) · [使用文档](docs/index.md)
 
-让固定版本的 **StarVLA** 通过 **Jittor + jittor.compat** 运行。使用 `run.py` 选择 Jittor 或原生 PyTorch，运行上游测试、预测机器人动作、启动仿真评测或训练 QwenPI 动作头。
+通过 **Jittor + jittor-compat** 运行固定版本的 **StarVLA**。用 `run.py` 选择 Jittor 或原生 PyTorch，运行上游测试、调用官方 `predict_action` 接口、启动仿真或训练 QwenPI 动作头。
 
 ## 版本与状态
 
 | 组件 | 配套版本 |
 |---|---|
-| StarVLA | 1.0.1，固定在 [db52b2a](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) |
+| StarVLA | 1.0.1（`starVLA_dev`），固定在 [db52b2a](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) |
 | Jittor / jittor-compat | 2.0.2，固定在 [5825968](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd) |
 | 本 adapter | 2.0.0.dev2（开发版） |
 
-在 Linux CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游根目录测试**（含 19 项 [RoboScope Kit](docs/roboscope.md) 用例）和 **35/35 项 [OpenLambda 小模型测试](docs/openlambda.md)**。`sim` 已提供上游 16 个仿真基准的入口，包括 [SIMPLE 与 HUMANO](docs/lambda-sim.md)。入口接通与真实闭环评测分别记录。[模型检查](docs/model-smoke.md)提供架构清单、导入检查和固定输入对比。实测边界见[功能与芯片支持](docs/support.md)和[验证记录](docs/validation.md)。
+在 Linux x86_64 的 AMD EPYC 7763 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项上游测试**和 **35/35 项 OpenLambda 小模型测试**。目录列出 16 个仿真基准。完整仿真、训练和性能需按设备分别验收。详见[功能与芯片支持](docs/support.md)。
 
 ## 开始使用
 
-1. 按[安装与运行](docs/quickstart.md)创建独立环境，先运行无需权重的官方测试。
+1. 按[安装与运行](docs/quickstart.md)启用 Jittor 前端，运行无需模型权重的官方 CPU 测试。
 2. 按[官方教程与运行示例](docs/upstream-guide.md)准备模型，使用两张样例图预测动作。
 3. 按[测速指南](docs/benchmarks.md)记录推理时间、动作输出与仿真表现。
 
@@ -45,4 +45,4 @@ docs/            使用者与维护者文档
 
 本仓独立维护 StarVLA 的接入代码。通用算子问题反馈至 Jittor，Torch 公共接口问题反馈至 compat。模型权重、数据集与仿真器按需另行准备。
 
-[许可证](LICENSE.txt) · [官方 StarVLA](https://github.com/starVLA/starVLA) · [Jittor](https://github.com/Jittor/jittor)
+[许可证](LICENSE.txt) · [官方 StarVLA](https://github.com/starVLA/starVLA)

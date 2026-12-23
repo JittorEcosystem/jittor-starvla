@@ -7,7 +7,7 @@ import sys
 import unittest
 from urllib.parse import unquote, urlsplit
 
-from tools import check_artifacts, check_compatibility, checkout
+from tools import check_compatibility, check_package, checkout
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,9 +36,29 @@ class RepositoryTests(unittest.TestCase):
     def test_bad_archive_paths(self):
         for files in (["/root"], ["../other"], ["C:/secret"], ["a\\b"], ["a/a", "a/a"], ["./a"]):
             with self.assertRaises(ValueError):
-                check_artifacts.members(files)
+                check_package.members(files)
         with self.assertRaises(ValueError):
-            check_artifacts.compare({"needed"}, {"extra"})
+            check_package.compare({"needed"}, {"extra"})
+
+    def test_paired_landing_pages(self):
+        sections = (("版本与状态", "开始使用", "文档", "仓库结构"),
+                    ("Versions and status", "Getting started", "Documentation", "Repository layout"))
+        navigation = ["quickstart", "support", "testing", "validation", "benchmarks", "development"]
+        directories = ["jittor_starvla", "upstream", "tests", "examples", "support", "tools", "docs"]
+        for language, other, headings in zip(("", ".en"), (".en", ""), sections):
+            name = f"README{language}.md"
+            with self.subTest(page=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertIn(f"](README{other}.md)", text)
+                self.assertIn(f"](docs/index{language}.md)", text)
+                self.assertEqual(re.findall(r"^## (.+)$", text, re.M), list(headings))
+                _, versions, start, docs, layout = text.split("\n## ")
+                self.assertIn(f"](docs/support{language}.md)", versions)
+                self.assertEqual(re.findall(r"^(\d+)\. ", start, re.M), ["1", "2", "3"])
+                links = re.findall(r"\]\((docs/[^)]+)\)", docs)
+                self.assertEqual(links, [f"docs/{page}{language}.md" for page in navigation])
+                self.assertEqual(re.findall(r"^(\w+)/\s+", layout, re.M), directories)
+                self.assertIn("](LICENSE.txt)", layout)
 
     def test_guides(self):
         for name in ("index", "quickstart", "benchmarks", "upstream-guide",

@@ -25,6 +25,12 @@ python tools/run_host_tests.py
 
 目录检查通过只说明上游文件和启动路径存在。部分基准需要外部客户端。
 
+<a id="acceptance-criteria"></a>
+
+## 验收标准
+
+官方测试须收集全部预期用例，每项均通过准备、执行和清理，且无跳过、失败或后端回退。数值对比使用相同设备、权重和输入，在独立环境运行两端。要求形状和类型一致、输出有限。以 PyTorch 输出 `p` 为准，逐元素检查 `abs(j - p) <= atol + rtol * abs(p)`。FP32 使用 `atol=1e-5`、`rtol=1.3e-6`，BF16 使用 `atol=1e-5`、`rtol=0.016`。整数和布尔量须完全相同。闭环仿真成功率另行统计。
+
 ## 2. 验证官方用例
 
 按[安装说明](quickstart.md)单独准备两个模型环境。以下命令各自运行固定版本的 12 个文件、64 个 CPU 用例。
@@ -51,7 +57,7 @@ python run.py tests --backend jittor
 ```bash
 out="$(mktemp -d)"
 python -m build --no-isolation --outdir "$out"
-python tools/check_artifacts.py "$out"
+python tools/check_package.py "$out"
 ```
 
 检查器在隔离解释器中加载 wheel 入口，确认没有提前导入框架，并逐字节比对源码包中的 Git 文件。GitHub Actions 执行主机测试和打包检查。设备实测须在目标机器另行运行。

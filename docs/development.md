@@ -43,4 +43,4 @@ python tools/upstream_inventory.py
 python tools/run_host_tests.py
 ```
 
-向本仓 `main` 提交 PR，写清上游提交、设备、实际运行范围、跳过项和已知限制。通用核心或兼容层修复从个人 fork 提交至 [Jittor 主仓](https://github.com/Jittor/jittor/blob/master/AGENTS.md#L17-L29)。合入后同步版本锁、依赖与源码检查，再重跑受影响的任务。保留上游许可，权重、原始日志与私有路径留在仓外。
+向本仓 `main` 提交 PR，写清上游提交、设备、实际运行范围、跳过项和已知限制。通用核心或兼容层修复从个人 fork 提交至 [Jittor 主仓](https://github.com/Jittor/jittor/blob/2.0-refactor/AGENTS.md)。合入后同步版本锁、依赖与源码检查，再重跑受影响的任务。保留上游许可，权重、原始日志与私有路径留在仓外。

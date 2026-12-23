@@ -4,14 +4,14 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-[功能与芯片支持](support.md) · [记录规则](../support/README.md)
+任务顺序与支持表一致。仅列有记录的 CPU 结果。数值一致性、训练收敛和仿真成功率需要独立验证。
 
-[`jittor-starvla 2.0.0.dev2`](../compatibility.json) · [starVLA 1.0.1 `db52b2aeb2e2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733)
+[功能与芯片支持](support.md) · [测试说明](testing.md) · [维护约定](../support/README.md#validation-template) · [历史实验](#history)
+
+[`jittor-starvla 2.0.0.dev2`](../compatibility.json) · [StarVLA 1.0.1 `db52b2aeb2e2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733)
 
 - [Jittor `5825968f1e669d9dcedac25c77790b415d5fb1dd`](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd)
 - [jittor-compat `5825968f1e669d9dcedac25c77790b415d5fb1dd`](https://github.com/Jittor/jittor/tree/5825968f1e669d9dcedac25c77790b415d5fb1dd)
-
-下列状态只说明所列官方场景的执行情况。数值一致性、训练收敛和仿真成功率需另行验证。CPU 仅列已选任务或已有证据的任务。
 
 <a id="unit-tests"></a>
 
@@ -21,80 +21,12 @@
 
 [`tests`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/tests)
 
-本次验证配置
-
-- StarVLA tests/ · CPU · fixture dtype
-- 64 pytest nodes
-- full suite, all phases, zero fallback
-
-CPU **已验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
-
-- CPU [`official-cpu-db52b2a`](../support/results.json)
-  - AMD EPYC 7763 64-Core Processor · SHA-256 `90f7ecb945e3fbfa542e270db23e406532beacdc441c2d12ce8cdca46725047f`
-  - `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_defaults_flags_and_missing_ckpt`
-  - `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
-  - `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_load_and_act_match_eval_calvin_preprocessing`
-  - `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_bare_string_config_overrides_is_rejected`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_checkpoint_config_file_is_not_modified`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_duplicate_override_later_value_wins`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_list_config_overrides_is_valid_noop`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_string_config_overrides_is_rejected`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_tuple_config_overrides_is_valid_noop`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_false_override_resolves_to_bool_false_before_build_framework`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_from_pretrained_without_overrides_preserves_checkpoint_config`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_invalid_override_syntax_has_clear_error`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_override_has_precedence_over_checkpoint_yaml`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_repeatable_overrides_are_accepted`
-  - `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_unrelated_interpolation_is_not_resolved_when_override_applies`
-  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_empty_or_unset_use_canonical_forward_preserves_old_command`
-  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_invalid_use_canonical_forward_fails_before_server_command`
-  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_false_passes_exact_override`
-  - `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_true_passes_exact_override`
-  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_metadata_uses_resolved_config`
-  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_passes_config_overrides_to_from_pretrained`
-  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_rejects_bare_string_config_overrides`
-  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_cli_parses_repeated_config_override_values`
-  - `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_main_logs_override_keys_not_values`
-  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_get_action_matches_bridge_contract`
-  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_missing_state_key_is_reported_not_fatal`
-  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_modality_config_reports_contract`
-  - `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_ping_and_reset`
-  - `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
-  - `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_flags_validation_and_missing_ckpt`
-  - `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_load_and_act_parity_and_truncation`
-  - `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
-  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_ee6d_is_mapped_to_left_arm_slot`
-  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_group_loss_ignores_masked_channels`
-  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_configurable_dtype_and_image_size`
-  - `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_incomplete_action_chunks_are_never_sampled`
-  - `tests/test_model_tools.py::PreprocessImagesTest::test_different_sample_resolutions_are_padded_before_stacking`
-  - `tests/test_model_tools.py::PreprocessImagesTest::test_different_view_resolutions_are_padded_before_stacking`
-  - `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_forward_without_cache_position_mask_parameter`
-  - `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_tiny_action_expert_forward`
-  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_images_resized_to_224`
-  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_default_keeps_sincos_state`
-  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_false_omits_state_key`
-  - `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_unnorm_key_forwarded_in_request`
-  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
-  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
-  - `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_missing_ckpt_and_option_values_fail_without_invoking_roboscope`
-  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_load_and_act_match_xpolicylab_client`
-  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
-  - `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_rejects_bad_execute_horizon_and_state_size`
-  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
-  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
-  - `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_missing_ckpt_exits_nonzero_without_invoking_roboscope`
-  - `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_load_and_act_parity_truncation_and_no_double_remap`
-  - `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
-  - `tests/test_simpler_env_evaluation_utils.py::test_build_and_write_evaluation_summary`
-  - `tests/test_simpler_env_evaluation_utils.py::test_build_evaluation_summary_rejects_server_seed_mismatch`
-  - `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_rejects_seeds_numpy_cannot_represent`
-  - `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_repeats_python_numpy_and_torch_streams`
-  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_cotrain_prepare_data_safe_without_process_group`
-  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_prepare_data_safe_without_process_group`
-  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvlm_prepare_data_safe_without_process_group`
-  - `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_trainer_utils_safe_without_process_group`
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 64 个节点 · AMD EPYC 7763 64-Core Processor | 已验证 | [Jittor · official-cpu-db52b2a](#execution-official-cpu-db52b2a) | — |
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="libero"></a>
 
@@ -104,13 +36,11 @@ CPU **已验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · 
 
 [`examples/simBenchmarks/LIBERO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft_4in1 · CUDA · BF16 + FP32 head
-- 2 x RGB 224x224 + text -> 8x7
-- 4 x 10 x 50 episodes, seed 7, record all outcomes
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="libero-plus"></a>
 
@@ -120,13 +50,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft_4in1 · CUDA · BF16 + FP32 head
-- 2 x RGB + text -> 8x7
-- 4 suite JSON files and per-perturbation counts
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="vla-arena"></a>
 
@@ -136,13 +64,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/VLA-Arena`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft · CUDA · BF16 + FP32 head
-- RGB + text -> 8x7
-- record outcomes by task, difficulty and seed
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="metaworld"></a>
 
@@ -152,13 +78,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/MetaWorld`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld)
 
-计划配置（尚需按设备验收）
-
-- la_finetune · CUDA · checkpoint config
-- image + instruction + fixed policy noise
-- all MT50 tasks with seed and per-task counts
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="qwenpi-training"></a>
 
@@ -168,13 +92,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
 
-计划配置（尚需按设备验收）
-
-- QwenPI / Qwen3.5-0.8B · CUDA · BF16 / FP32 optimizer
-- libero_goal, batch 1, two updates
-- finite loss, trainable gradients, two updates and checkpoint, frozen backbone
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="simplerenv"></a>
 
@@ -184,13 +106,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/SimplerEnv`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft · CUDA · BF16 + FP32 head
-- RGB + text -> 16x7
-- check oxe_bridge and oxe_rt1 separately, record per-task outcomes
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robocasa-tabletop"></a>
 
@@ -200,13 +120,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/Robocasa_tabletop`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft · CUDA · BF16 + FP32 head
-- RGB + instruction -> 16x29
-- check gr1 statistics, per-scene outcomes
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robotwin"></a>
 
@@ -216,13 +134,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/Robotwin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin)
 
-计划配置（尚需按设备验收）
-
-- qwen3_oft · CUDA · BF16 + FP32 head
-- multi-view RGB + instruction -> 16x14
-- check both arms and record seen/unseen splits
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="domino"></a>
 
@@ -232,13 +148,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/DOMINO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/DOMINO)
 
-计划配置（尚需按设备验收）
-
-- vlact_oft · CUDA · BF16 + FP32 head
-- RGB + instruction -> 32x14
-- template and action statistics, per-task outcomes
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="calvin"></a>
 
@@ -248,13 +162,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/calvin`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/calvin)
 
-计划配置（尚需按设备验收）
-
-- gr00t_d_d_30000 · CUDA · checkpoint config
-- static and wrist RGB + instructions
-- record split and completed subgoals per sequence
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robocasa-365"></a>
 
@@ -264,13 +176,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/Robocasa_365`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_365)
 
-计划配置（尚需按设备验收）
-
-- qwenpi_seen34_50k · CUDA · checkpoint config
-- RGB, state and instruction
-- report per scene and seen task split
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="behavior"></a>
 
@@ -280,13 +190,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/Behavior`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Behavior)
 
-计划配置（尚需按设备验收）
-
-- qwendual_taskall · CUDA · checkpoint config
-- RGB + wrist imagery + R1Pro state
-- R1Pro action shape and licensed environment rollouts
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="evodexbench"></a>
 
@@ -296,13 +204,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/EvoDexBench`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/EvoDexBench)
 
-计划配置（尚需按设备验收）
-
-- qwenoft-single / qwenoft-dual · CUDA · BF16 + FP32 head
-- observations -> 50x30 or 50x60
-- per-hand outcomes with licensed assets
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robodojo"></a>
 
@@ -312,13 +218,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/RoboDojo`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/RoboDojo)
 
-计划配置（尚需按设备验收）
-
-- oft · CUDA · BF16 + FP32 head
-- RGB + text -> 50x14
-- arx_x5 statistics and XPolicyLab rollouts
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="vln-ce"></a>
 
@@ -328,13 +232,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/simBenchmarks/VLN-CE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE)
 
-计划配置（尚需按设备验收）
-
-- qwen3vl_navigation · CUDA · checkpoint config
-- images + navigation instructions
-- report R2R or RxR split and completed routes
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="policy-serving"></a>
 
@@ -344,13 +246,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`deployment/readme-deployment.md`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md)
 
-计划配置（尚需按设备验收）
-
-- LIBERO OFT · CUDA · BF16
-- images and text over WebSocket
-- client receives finite 8x7 actions
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="umi-pretraining"></a>
 
@@ -360,13 +260,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/human2robots/UMI4Pretraining`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining)
 
-计划配置（尚需按设备验收）
-
-- QwenOFT / UMI · CPU · FP32 for loss
-- mask [1,2,2] and synthetic UMI samples
-- masked 2.0, unmasked 51.0, empty mask rejected. Data checks alone give partial coverage
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="cotrain"></a>
 
@@ -376,7 +274,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="vlm-training"></a>
 
@@ -386,7 +288,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="vln-training"></a>
 
@@ -396,7 +302,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="local-libero"></a>
 
@@ -406,7 +316,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/modelExtensions/Gemma4`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) · [`examples/modelExtensions/MiniCPM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="discrete-diffusion"></a>
 
@@ -416,7 +330,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/modelExtensions/DiscreteDiffusion`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robotmanip"></a>
 
@@ -426,7 +344,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="neural-vla"></a>
 
@@ -436,7 +358,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/modelExtensions/NeuralVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="franka"></a>
 
@@ -446,7 +372,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/realRobots/Franka`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="realman"></a>
 
@@ -456,7 +386,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/realRobots/Realman`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Realman)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="egovla"></a>
 
@@ -466,7 +400,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/realRobots/EgoVLA`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/EgoVLA)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="robochallenge"></a>
 
@@ -476,13 +414,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/realRobots/RoboChallenge_table30v2`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/RoboChallenge_table30v2)
 
-计划配置（尚需按设备验收）
-
-- Table30v2 / UR5 · CUDA · BF16
-- synthetic camera observations and robot state
-- 1 warmup + 3 measured runs, finite actions. Offline timing alone gives partial coverage
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="unitree-g1"></a>
 
@@ -492,7 +428,11 @@ NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
 
 [`examples/realRobots/UnitreeG1_WholeBody`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody)
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="roboscope"></a>
 
@@ -502,13 +442,11 @@ LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另�
 
 [`examples/modelExtensions/RoboScope-Kit`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit)
 
-计划配置（尚需按设备验收）
-
-- RoboScope Kit 0.12.1 · CPU / CUDA · BF16 for policy
-- four policy contracts + LIBERO 2x224x224 RGB
-- 19 upstream tests plus a real LIBERO policy response. No simulator credit
-
-CPU **未验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="openlambda"></a>
 
@@ -518,51 +456,12 @@ CPU **未验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · 
 
 [`examples/modelExtensions/OpenLambda`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda)
 
-本次验证配置
-
-- lambda0-vla 0.1.0 · CPU · fixture dtype
-- official tiny fixtures, no released weights
-- all 35 parametrized cases without skips or fallback
-
-CPU **已验证** · NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
-
-- CPU [`openlambda-cpu-db52b2a`](../support/results.json)
-  - AMD EPYC 7763 64-Core Processor · SHA-256 `6baf241bc732e55bb1c8b60d334e84de511acbc1ecf8b23bad3696061865e9c0`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[False]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[True]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_embodiment_mismatch_fails_at_startup`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_roundtrip_strict_and_portable`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_duplicate_training_datasets_are_rejected`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_explicit_module_avoids_unrelated_optional_imports`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[3-3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[5-5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[False]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[True]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_parquet_video_to_training_batch`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_bundle_requires_explicit_embodiment`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_shared_suite_requires_and_checks_embodiment`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_legacy_namespace_uses_auto_discovery`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_checkpoint_is_explicit`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_midtrain_action_head_has_actionable_error`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[5]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_normalization_roundtrip_no_clipping`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_rgb_and_framework_import_without_lambda`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_seed_reset_and_single_normalization`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_shared_suite_normalization_is_checked`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simple_parquet_video_to_training_batch[3]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simulation_launchers_forward_arguments`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_state_order_and_wire_horizon`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[HUMANO]`
-  - `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[SIMPLE]`
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 35 个节点 · AMD EPYC 7763 64-Core Processor | 已验证 | [Jittor · openlambda-cpu-db52b2a](#execution-openlambda-cpu-db52b2a) | — |
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="simple"></a>
 
@@ -572,13 +471,11 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 [`examples/simBenchmarks/SIMPLE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE)
 
-计划配置（尚需按设备验收）
-
-- Lambda0 / xmove_pick · NVIDIA CUDA · checkpoint dtype
-- SIMPLE observations
-- paired checkpoint prediction (50 x 36) and evaluator episode
-
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
 <a id="humano"></a>
 
@@ -588,13 +485,152 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 [`examples/simBenchmarks/HUMANO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO)
 
-计划配置（尚需按设备验收）
+| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | — | 未验证 | — | — |
+| AMD / ROCm | — | 未验证 | — | — |
+| Ascend | — | 未验证 | — | — |
 
-- Lambda0 / basic · NVIDIA CUDA · checkpoint dtype
-- HUMANO observations
-- paired checkpoint prediction (40 x 78) and evaluator episode
+## 执行摘要
 
-NVIDIA / CUDA **未验证** · AMD / ROCm **未验证** · Ascend **未验证**
+<a id="execution-official-cpu-db52b2a"></a>
+
+### [单元测试](#unit-tests) · CPU · `official-cpu-db52b2a`
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 64 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7763 64-Core Processor · StarVLA tests/ · fixture dtype
+- 64 pytest nodes
+- full suite, all phases, zero fallback
+- Jittor SHA-256 `90f7ecb945e3fbfa542e270db23e406532beacdc441c2d12ce8cdca46725047f`
+- PyTorch SHA-256 `a0b037d7b9d12212042bb69069ac6d5d91594efbd0c59156685ac456910b95bb`
+
+<details>
+<summary>已通过节点</summary>
+
+- `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_defaults_flags_and_missing_ckpt`
+- `tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
+- `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_load_and_act_match_eval_calvin_preprocessing`
+- `tests/test_calvin_roboscope_policy.py::RoboscopeCalvinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_bare_string_config_overrides_is_rejected`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_checkpoint_config_file_is_not_modified`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_duplicate_override_later_value_wins`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_list_config_overrides_is_valid_noop`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_string_config_overrides_is_rejected`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_empty_tuple_config_overrides_is_valid_noop`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_false_override_resolves_to_bool_false_before_build_framework`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_from_pretrained_without_overrides_preserves_checkpoint_config`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_invalid_override_syntax_has_clear_error`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_override_has_precedence_over_checkpoint_yaml`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_repeatable_overrides_are_accepted`
+- `tests/test_config_overrides.py::ConfigOverrideLoadTest::test_unrelated_interpolation_is_not_resolved_when_override_applies`
+- `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_empty_or_unset_use_canonical_forward_preserves_old_command`
+- `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_invalid_use_canonical_forward_fails_before_server_command`
+- `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_false_passes_exact_override`
+- `tests/test_config_overrides.py::LiberoLauncherOverrideTest::test_use_canonical_forward_true_passes_exact_override`
+- `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_metadata_uses_resolved_config`
+- `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_passes_config_overrides_to_from_pretrained`
+- `tests/test_config_overrides.py::PolicyServerOverrideTest::test_policy_server_wrapper_rejects_bare_string_config_overrides`
+- `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_cli_parses_repeated_config_override_values`
+- `tests/test_config_overrides.py::PolicyServerOverrideTest::test_server_main_logs_override_keys_not_values`
+- `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_get_action_matches_bridge_contract`
+- `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_missing_state_key_is_reported_not_fatal`
+- `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_modality_config_reports_contract`
+- `tests/test_gr00t_zmq_compat_server.py::Gr00tZmqCompatServerTest::test_ping_and_reset`
+- `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd`
+- `tests/test_libero_roboscope_policy.py::LiberoEvalLauncherTest::test_launcher_flags_validation_and_missing_ckpt`
+- `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_load_and_act_parity_and_truncation`
+- `tests/test_libero_roboscope_policy.py::RoboscopeLiberoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+- `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_ee6d_is_mapped_to_left_arm_slot`
+- `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipActionTest::test_group_loss_ignores_masked_channels`
+- `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_configurable_dtype_and_image_size`
+- `tests/test_minicpm_robotmanip.py::MiniCPMRobotManipDataPackingTest::test_incomplete_action_chunks_are_never_sampled`
+- `tests/test_model_tools.py::PreprocessImagesTest::test_different_sample_resolutions_are_padded_before_stacking`
+- `tests/test_model_tools.py::PreprocessImagesTest::test_different_view_resolutions_are_padded_before_stacking`
+- `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_forward_without_cache_position_mask_parameter`
+- `tests/test_openpi_gemma_transformers_compat.py::OpenPIGemmaTransformersCompatTest::test_tiny_action_expert_forward`
+- `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_images_resized_to_224`
+- `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_default_keeps_sincos_state`
+- `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_send_state_false_omits_state_key`
+- `tests/test_robocasa_tabletop_interface.py::PolicyWarperRequestTest::test_unnorm_key_forwarded_in_request`
+- `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
+- `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
+- `tests/test_robodojo_roboscope_policy.py::RoboDojoStartEvalLauncherTest::test_missing_ckpt_and_option_values_fail_without_invoking_roboscope`
+- `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_load_and_act_match_xpolicylab_client`
+- `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+- `tests/test_robodojo_roboscope_policy.py::RoboscopeRoboDojoPolicyTest::test_rejects_bad_execute_horizon_and_state_size`
+- `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_defaults_k1_g1_passthrough_and_autotune`
+- `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_detects_local_runtime_without_changing_cwd`
+- `tests/test_robotwin_roboscope_policy.py::RoboTwinStartEvalLauncherTest::test_missing_ckpt_exits_nonzero_without_invoking_roboscope`
+- `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_load_and_act_parity_truncation_and_no_double_remap`
+- `tests/test_robotwin_roboscope_policy.py::RoboscopeRoboTwinPolicyTest::test_main_cli_flags_and_chdir_to_repo_root`
+- `tests/test_simpler_env_evaluation_utils.py::test_build_and_write_evaluation_summary`
+- `tests/test_simpler_env_evaluation_utils.py::test_build_evaluation_summary_rejects_server_seed_mismatch`
+- `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_rejects_seeds_numpy_cannot_represent`
+- `tests/test_simpler_env_evaluation_utils.py::test_set_seed_everywhere_repeats_python_numpy_and_torch_streams`
+- `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_cotrain_prepare_data_safe_without_process_group`
+- `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvla_prepare_data_safe_without_process_group`
+- `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_train_starvlm_prepare_data_safe_without_process_group`
+- `tests/test_single_process_dist_safety.py::SingleProcessDistSafetyTest::test_trainer_utils_safe_without_process_group`
+
+</details>
+
+<a id="execution-openlambda-cpu-db52b2a"></a>
+
+### [OpenLambda 小模型测试](#openlambda) · CPU · `openlambda-cpu-db52b2a`
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 35 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7763 64-Core Processor · lambda0-vla 0.1.0 · fixture dtype
+- official tiny fixtures, no released weights
+- all 35 parametrized cases without skips or fallback
+- Jittor SHA-256 `6baf241bc732e55bb1c8b60d334e84de511acbc1ecf8b23bad3696061865e9c0`
+- PyTorch SHA-256 `fd55dc8c0bdc9cafb3075251aafddbffbd7e05dfb38a74f0b6a72caecd663f78`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[False]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_bfloat16_policy_preserves_upstream_rotary_buffers[True]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_embodiment_mismatch_fails_at_startup`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_checkpoint_roundtrip_strict_and_portable`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_dim-7-5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[action_horizon-40-5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_dimension_mismatches_fail_before_model_loading[state_dim-1-5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_duplicate_training_datasets_are_rejected`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_explicit_module_avoids_unrelated_optional_imports`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[3-3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_forward_gradients_and_upstream_prediction[5-5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_framework_defaults_and_overrides[5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[False]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_embodiment_reaches_policy_and_suite_check[True]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_humano_parquet_video_to_training_batch`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_bundle_requires_explicit_embodiment`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_inference_only_shared_suite_requires_and_checks_embodiment`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_legacy_namespace_uses_auto_discovery`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_checkpoint_is_explicit`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_missing_midtrain_action_head_has_actionable_error`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_native_trainer_step_and_artifacts[5]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_normalization_roundtrip_no_clipping`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_rgb_and_framework_import_without_lambda`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_seed_reset_and_single_normalization`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_shared_suite_normalization_is_checked`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simple_parquet_video_to_training_batch[3]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_simulation_launchers_forward_arguments`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_state_order_and_wire_horizon`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[HUMANO]`
+- `examples/modelExtensions/OpenLambda/test_lambda0.py::test_training_launcher_is_location_independent[SIMPLE]`
+
+</details>
 
 <a id="history"></a>
 

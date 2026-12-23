@@ -1,5 +1,12 @@
 # 固定上游测试 / Pinned upstream tests
 
+本目录只保存测试、配置和示例原件。以下两次上游提交分别保留来源链接，完整历史见 StarVLA。
+
+This directory holds selected upstream originals. Follow each commit for authorship and history.
+
+- [快照提交 / Snapshot · db52b2a](https://github.com/starVLA/starVLA/commit/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733)
+- [直接父提交 / Parent · eb45118](https://github.com/starVLA/starVLA/commit/eb4511803ed87c3f85b3791160d3005e6c0d9c2b)
+
 [starVLA/](starVLA/) 保存 StarVLA 1.0.1 在 [db52b2ae](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733) 的 50 份原件，包括完整 `tests/`、[原许可证](starVLA/LICENSE)、根配置、依赖清单、评测协议、各示例的说明和测试引用的三个示例文件。[lock.json](lock.json) 记录每份原件的 SHA-256。[catalog.json](catalog.json) 静态列出 12 个文件中的 64 个测试、16 个仿真基准以及 14 个其他示例。目录条目初始状态均为未验证。
 
 The 50 original files include every upstream test, the original license, root metadata, requirements, the evaluation protocol, representative example documentation and three example files referenced by the tests. The SHA-256 inventory covers the original Git blobs. The discovery index identifies 64 cases in twelve files, 16 simulation benchmarks and 14 other examples. Discovery alone supplies no acceptance evidence.

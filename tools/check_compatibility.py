@@ -40,11 +40,20 @@ def check():
     if project["entry-points"]["jittor.module_patches"] != {"jittor_starvla": "jittor_starvla:register"}:
         raise ValueError("Unexpected entry point")
     tar = "https://codeload.github.com/Jittor/jittor/tar.gz/" + pins.JITTOR_COMMIT
-    if set(project["dependencies"]) != {f"jittor @ {tar}", f"jittor-compat @ {tar}#subdirectory=compat"}:
-        raise ValueError("Jittor and compat sources must match the pinned commit")
+    expected = {f"jittor @ {tar}", f"jittor-compat @ {tar}#subdirectory=compat",
+                f"starVLA=={pins.STARVLA_VERSION}"}
+    if set(project["dependencies"]) != expected or len(project["dependencies"]) != len(expected):
+        raise ValueError("Package requirements must match the pinned sources and version")
     source = "starVLA @ https://codeload.github.com/starVLA/starVLA/tar.gz/" + pins.STARVLA_COMMIT
     if project["optional-dependencies"]["upstream"] != [source]:
         raise ValueError("StarVLA source mismatch")
+    for name in ("README.md", "README.en.md"):
+        rows = [line for line in (ROOT / name).read_text(encoding="utf-8").splitlines()
+                if line.startswith("| ")][1:4]
+        if (len(rows) != 3 or pins.STARVLA_VERSION not in rows[0] or pins.STARVLA_COMMIT not in rows[0]
+                or pins.JITTOR_VERSION not in rows[1] or pins.JITTOR_COMMIT not in rows[1]
+                or pins.ADAPTER_VERSION not in rows[2]):
+            raise ValueError(f"{name} must display the version and revision pins from compatibility.json")
     for profile in ("inference", "train"):
         lines = (ROOT / f"requirements/{profile}.txt").read_text(encoding="utf-8").splitlines()
         for package, version in contract["profiles"][profile].items():

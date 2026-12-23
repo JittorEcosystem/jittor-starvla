@@ -4,8 +4,16 @@
 
 Use Linux x86_64 with CPython 3.10, venv, Git and Bash. Jittor needs a C++ compiler, Python development headers and a writable cache. GPU inference requires an NVIDIA driver, the complete CUDA toolkit, cuBLAS, cuDNN and a BF16-capable device. DeepSpeed training also needs NCCL. Run all commands from the repository root.
 
-## 1. Inspect tasks and setup commands
+Clone the adapter first. The wheel contains the plugin. The launcher, examples, configurations and validation tools live in this repository.
 
+```bash
+git clone https://github.com/JittorEcosystem/jittor-starvla.git
+cd jittor-starvla
+```
+
+Use the setup script below. It checks out StarVLA 1.0.1 at `db52b2a` from `starVLA_dev`. The upstream release tag `starVLA-v1.6` has the same package version and a different source tree. The commit determines which tests and examples are available.
+
+## 1. Inspect tasks and setup commands
 
 ```bash
 python3.10 run.py sim --list
@@ -27,7 +35,6 @@ Setup fetches missing defaults using the [version manifest](../compatibility.jso
 
 ### Jittor
 
-
 ```bash
 bash tools/setup_env.sh jittor
 source .venv-jittor/bin/activate
@@ -40,7 +47,6 @@ Setup installs matching editable Jittor and jittor-compat revisions and register
 
 In another terminal, enter this checkout and run the following.
 
-
 ```bash
 bash tools/setup_env.sh pytorch
 source .venv-pytorch/bin/activate
@@ -50,7 +56,6 @@ python run.py tests --backend pytorch
 The reference environment uses PyTorch 2.6.0 and torchvision 0.21.0 from the cu124 index. On Linux, `run.py` prefers the local environment matching `--backend`. Simulator clients use the current interpreter.
 
 ## 3. Prepare for inference or training
-
 
 ```bash
 python run.py sim --check

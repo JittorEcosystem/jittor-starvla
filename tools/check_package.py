@@ -51,6 +51,9 @@ def check_wheel(path):
         if metadata["Name"] != CONFIG["package"] or metadata["Version"] != CONFIG["version"]:
             raise ValueError("Invalid wheel metadata")
         requirements = metadata.get_all("Requires-Dist", [])
+        exact = "starvla==" + CONFIG["upstream"]["default_version"]
+        if exact not in {item.lower().replace(" ", "") for item in requirements}:
+            raise ValueError(f"Missing wheel requirement: {exact}")
         for name, revision in (("jittor", CONFIG["framework_source"]["commit"]),
                                ("jittor-compat", CONFIG["framework_source"]["compat_commit"]),
                                ("starvla", CONFIG["upstream"]["source_commit"])):
@@ -95,9 +98,14 @@ def check_source(path):
 
 
 def main():
+    if __package__:
+        from . import check_compatibility
+    else:
+        import check_compatibility
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     folder = parser.parse_args().directory
+    check_compatibility.check()
     if not folder.is_dir():
         parser.error(f"No artifact directory: {folder}")
     wheel = folder / (STEM + "-py3-none-any.whl")

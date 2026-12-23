@@ -13,9 +13,21 @@ python -m unittest discover -s tests -p "test_support*.py"
 | Source | Purpose |
 |---|---|
 | [tasks.json](tasks.json) | Bilingual names in priority order, starting with `unit-tests`. IDs double as stable anchors. |
-| [scope.json](scope.json) | Upstream paths, scope, devices and selected CPU tasks. |
+| [scope.json](scope.json) | Upstream paths, scope, devices and planned CPU tasks. |
 | [results.json](results.json) | Current integration runs bound to [compatibility.json](../compatibility.json). Unlisted combinations are unverified. |
 | [history.json](history.json) | Summary of earlier standalone experiments. These provide context only and never determine current status. |
+
+<a id="validation-template"></a>
+
+## Validation template
+
+Follow the [JittorEcosystem support matrix specification](https://github.com/JittorEcosystem/jittor-dev-skills/blob/main/skills/jittor-ecosystem-workflow/references/support-template.md). Edit the source data and regenerate all four pages together. Maintain [acceptance criteria and reproduction steps](../docs/testing.en.md#acceptance-criteria) separately.
+
+- Each `tasks.json` entry contains only `zh` and `en` names of up to 80 characters each. Task IDs must match the cases in `scope.json`. Reserve `history` and the `execution-` prefix for the generator.
+- Keep `unit-tests` first. Order the remaining upstream tasks by priority, from core workflows through common extensions, scaling and specialized integrations. Place new tasks explicitly and preserve existing IDs, evidence and source coverage.
+- Group model, launcher and device variants of each workflow. Link to a real directory or representative file at the pinned revision. Omit collection directories, internal tools and helpers. Track local examples separately without changing official task status.
+- `SUPPORT_DEVICES` controls the public CUDA, ROCm and Ascend columns. Each status links to a stable task anchor in the validation page. The tools retain CPU coverage and display CPU rows only for recorded cases. Accelerator validation may start directly on the target device.
+- Each task has one table showing the device, selected scope, result, evidence and uncovered scope. Executed configurations link to generated summaries with nodes, hardware, configuration and evidence digests. Earlier experiments appear separately at the end of the validation page.
 
 ## Recording a device run
 

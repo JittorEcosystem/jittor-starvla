@@ -4,17 +4,13 @@
 
 [中文](support.md) · [English](support.en.md)
 
-按实施优先级列出 jittor-starvla 2.0.0.dev2 的目标任务。点击任务查看上游源码，点击设备状态查看证据。
+任务按建议实施优先级排列。点击芯片状态查看该任务的验证范围和结果。
 
-仅本集成包在对应设备上实际执行并经复核的官方场景计入支持状态。早期项目的实验单独列出。
+[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)
 
-已在 CPU 上通过 64 项单元测试、35 项OpenLambda 小模型测试。下表单列加速卡状态。
-
-[验证记录](validation.md) · [历史实验](validation.md#history)
-
-| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |
+| 项目 | NVIDIA / CUDA | AMD / ROCm | Ascend |
 |---|---|---|---|
-| [单元测试](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/tests) | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) |
+| [单元测试](testing.md) | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) | [未验证](validation.md#unit-tests) |
 | [LIBERO 物体操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | [未验证](validation.md#libero) | [未验证](validation.md#libero) | [未验证](validation.md#libero) |
 | [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [未验证](validation.md#libero-plus) | [未验证](validation.md#libero-plus) | [未验证](validation.md#libero-plus) |
 | [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [未验证](validation.md#vla-arena) | [未验证](validation.md#vla-arena) | [未验证](validation.md#vla-arena) |

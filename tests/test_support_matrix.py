@@ -16,7 +16,7 @@ class SupportMatrixTests(unittest.TestCase):
         cls.data = matrix.load_data(matrix.ROOT)
 
     def test_bilingual_pages_cover_the_same_ordered_cases(self):
-        tasks, scope, pins, _, _ = self.data
+        tasks, scope, pins, runs, history = self.data
         self.assertEqual(next(iter(tasks)), "unit-tests")
         self.assertIn("qwenpi-training", tasks)
         self.assertEqual(
@@ -29,19 +29,83 @@ class SupportMatrixTests(unittest.TestCase):
             ),
             16,
         )
+        executions = []
+        for task in tasks:
+            for device in matrix.DEVICES:
+                run_id, run = runs.get((task, device), (None, {}))
+                if run.get("status") in ("partial", "verified"):
+                    executions.append(run_id)
         for lang, suffix in (("zh", ".md"), ("en", ".en.md")):
             pages = matrix.render(self.data, lang)
             support = "\n".join(pages["support" + suffix])
             detail = "\n".join(pages["validation" + suffix])
             anchors = re.findall(r'<a id="([^"]+)"></a>', detail)
-            self.assertEqual(anchors, [*tasks, "history"])
-            self.assertEqual(support.count(pins["upstream"]["source_commit"]), len(tasks))
-            for task in tasks:
-                self.assertEqual(support.count(f"(validation{suffix}#{task})"), 3)
-                self.assertIn(tasks[task][lang], support)
-            cpu_case = detail.split('<a id="unit-tests">', 1)[1].split("<a id=", 1)[0]
-            self.assertIn("CPU **", cpu_case)
+            self.assertEqual(anchors, [*tasks, *(f"execution-{i}" for i in executions), "history"])
+            self.assertTrue(set(re.findall(r"\]\(#([^)]+)\)", detail)) <= set(anchors))
+            self.assertIn(f"(testing{suffix}#acceptance-criteria)", support)
+            self.assertIn(f"(validation{suffix})", support)
+            self.assertIn(f"(../support/README{suffix}#validation-template)", detail)
+            for page, anchor in (("support/README", "validation-template"), ("docs/testing", "acceptance-criteria")):
+                target = (matrix.ROOT / (page + suffix)).read_text(encoding="utf-8")
+                self.assertEqual(target.count(f'<a id="{anchor}"></a>'), 1)
+            self.assertNotIn("#history", support)
+            self.assertNotIn("CPU", support)
+            self.assertNotIn("support/results.json", detail)
+            self.assertIn(history["overview"][lang], detail.split('<a id="history"></a>')[1])
+            rows = [line for line in support.splitlines() if line.startswith("| ")]
+            self.assertTrue(rows[0].endswith("| NVIDIA / CUDA | AMD / ROCm | Ascend |"))
+            self.assertEqual(len(rows), len(tasks) + 1)
+            for row, task in zip(rows[1:], tasks):
+                section = detail.split(f'<a id="{task}"></a>', 1)[1].split('<a id="', 1)[0]
+                self.assertIn(f"## {tasks[task][lang]}\n", section)
+                paths = scope["cases"][task]["upstream"]
+                for path in paths:
+                    self.assertIn(matrix.official(path, pins["upstream"]["source_commit"]), section)
+                target = (f"testing{suffix}" if task == "unit-tests"
+                          else matrix.official(paths[0], pins["upstream"]["source_commit"]))
+                self.assertTrue(row.startswith(f"| [{tasks[task][lang]}]({target}) |"))
+                self.assertEqual(row.count(f"(validation{suffix}#{task})"), 3)
+                heading = ("| 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |" if lang == "zh"
+                           else "| Device | Selected scope | Result | Evidence | Not covered |")
+                self.assertEqual(section.count(heading), 1)
+                for device, label in matrix.DEVICES.items():
+                    expected = device != "cpu" or (task, device) in runs
+                    self.assertEqual(section.count(f"| {label} |"), int(expected))
+                    if (task, device) not in runs:
+                        continue
+                    run_id, run = runs[task, device]
+                    if run_id in executions:
+                        self.assertEqual(section.count(f"(#execution-{run_id})"), 1)
+                        summary = detail.split(f'<a id="execution-{run_id}"></a>', 1)[1].split('<a id="', 1)[0]
+                        self.assertIn(run["raw_sha256"], summary)
+                        if "reference_sha256" in run:
+                            self.assertIn(run["reference_sha256"], summary)
+                        for node in run["passed_nodes"]:
+                            self.assertIn(node, summary)
         self.assertEqual(matrix.generate(), len(tasks))
+
+    def test_invalid_names_and_ambiguous_task_anchors_are_rejected(self):
+        names = {"zh": "单元测试", "en": "x" * 80}
+        matrix.validate_task("unit-tests", names)
+        for task in ("history", "execution-sample", "bad id", "-bad", "bad--id"):
+            with self.subTest(task=task), self.assertRaisesRegex(ValueError, "anchor"):
+                matrix.validate_task(task, names)
+        for value in (None, {}, dict(names, status="verified"), {"zh": "单测"},
+                      *(dict(names, en=s) for s in ("", "x" * 81, "trailing ", "a|b", "a\nb", "[link]"))):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "task name"):
+                matrix.validate_task("unit-tests", value)
+
+    def test_unrecorded_cpu_rows_hidden_and_limits_stay_in_one_cell(self):
+        tasks, scope, pins, _, history = self.data
+        empty = matrix.render((tasks, scope, pins, {}, history), "en")["validation.en.md"]
+        self.assertNotIn("| CPU |", "\n".join(empty))
+        run = dict(case="unit-tests", device="cpu", pins=pins, status="blocked",
+                   scope_sha256=matrix.case_hash(scope["cases"]["unit-tests"]),
+                   limitations={"en": "library | missing\nrequest access", "zh": "缺少运行库"})
+        runs = matrix.check_runs({"sample": run}, scope["cases"], pins)
+        lines = matrix.render((tasks, scope, pins, runs, history), "en")["validation.en.md"]
+        self.assertIn(r"| CPU | — | Blocked | — | library \| missing<br>request access |", lines)
+        self.assertNotIn("execution-sample", "\n".join(lines))
 
     def test_history_cannot_promote_a_device(self):
         tasks, scope, pins, _, history = self.data
@@ -91,6 +155,7 @@ class SupportMatrixTests(unittest.TestCase):
             hardware="",
             passed_nodes=[],
             raw_sha256="",
+            reference_sha256="bad digest",
             engine="torch",
             reviewed=False,
             setup_ok=False,

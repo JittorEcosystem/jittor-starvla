@@ -95,6 +95,9 @@ def main(argv=None):
         install(*constraints, "astunparse", "cloudpickle>=2.2")
         install(*constraints, "--no-build-isolation", "--config-settings", "editable_mode=compat",
                 "-e", src, "-e", src / "compat")
+        # Register the verified upstream checkout without looking up a same-named PyPI release.
+        upstream = Path(env.get("STARVLA_DIR") or ROOT / ".sources" / "starVLA")
+        install("--no-build-isolation", "--no-deps", "-e", upstream)
         # Resolve the front end and runtime from the same editable source revision.
         install("--no-build-isolation", "--no-deps", "-e", ROOT)
         run(python, "-c", check + "; assert {'jittor', 'jittor-compat'} <= names")
