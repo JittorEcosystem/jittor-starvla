@@ -106,15 +106,27 @@ def matches_adapter(task, recorded):
         "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
         "behavior", "evodexbench", "robodojo", "vln-ce",
     }
-    # Only the optional UR5 launcher imports the added module. Require the exact
-    # audited tree and rehash every pre-existing file before accepting older runs.
-    if current != "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9":
+    # The Franka name alias is visible only with its own PYTHONPATH entry.
+    # Require both the reviewed tree and an exact reconstruction of its parent.
+    if current != "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b":
         return False
+    franka = ROOT / "jittor_starvla/franka_client"
+    added = {franka / "__init__.py", franka / "websocketclient.py"}
+    files = sorted(set((ROOT / "jittor_starvla").rglob("*.py")) - added)
+    parent = hashlib.sha256()
+    for file in files:
+        parent.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
+        parent.update(hashlib.sha256(file.read_bytes()).digest())
+    if parent.hexdigest() != "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9":
+        return False
+    if recorded == parent.hexdigest():
+        return task == "robochallenge"
+    # Only the optional UR5 launcher imports the added module.
     if task not in unaffected | {"qwenpi-training", "vlm-training", "robotmanip", "cotrain", "simple", "humano"}:
         return False
     ur5 = ROOT / "jittor_starvla/ur5.py"
     previous = hashlib.sha256()
-    for file in sorted((ROOT / "jittor_starvla").rglob("*.py")):
+    for file in files:
         if file != ur5:
             previous.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
             previous.update(hashlib.sha256(file.read_bytes()).digest())
@@ -132,7 +144,7 @@ def matches_adapter(task, recorded):
         "precision", "step_one", "training_head",
     )}
     prior = hashlib.sha256()
-    for file in sorted((ROOT / "jittor_starvla").rglob("*.py")):
+    for file in files:
         if file == ur5 or file in additions:
             continue
         prior.update(file.relative_to(ROOT).as_posix().encode() + b"\0")

@@ -120,3 +120,26 @@ python run.py train --backend "$backend" --model "$model" --dataset-root "$data"
 两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。两步用于检查前向、反向、更新和最终保存。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
 
 [上游训练配置](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [训练器](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [全部示例目录](../upstream/catalog.json)
+
+## 5. 加载 Franka 单臂与双臂客户端
+
+[上游 Franka 示例](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka/eval_files) 以 `websocketclient` 为模块名导入客户端。下列命令只为当前进程提供这个名称，指向同一份 StarVLA 源码中的 `WebsocketClientPolicy`。客户端与模型后端无关，可以配合 PyTorch 或 Jittor 策略服务。
+
+```bash
+export STARVLA_DIR="${STARVLA_DIR:-$PWD/.sources/starVLA}"
+PYTHONPATH="$PWD/jittor_starvla/franka_client:$PWD:$STARVLA_DIR" .venv-jittor/bin/python - <<'PY'
+import os
+from pathlib import Path
+import runpy
+import numpy as np
+
+folder = Path(os.environ["STARVLA_DIR"]) / "examples/realRobots/Franka/eval_files"
+for mode in ("single", "dual"):
+    api = runpy.run_path(str(folder / f"inference_{mode}_example.py"))
+    images = [np.zeros((224, 224, 3), dtype=np.uint8)]
+    request = api["build_request"](images, "Pick up the cup")
+    print(mode, request["examples"][0]["lang"])
+PY
+```
+
+这段代码只在本机构造请求。接入策略服务时，使用示例中的 `parse_response` 和 `unnormalize_actions` 处理返回值，并使用训练时保存的归一化统计。单臂动作有 7 维，双臂有 14 维。上游相机与机器人控制代码是占位示例，加载客户端不代表已完成模型训练或实机验证。

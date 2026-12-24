@@ -120,3 +120,26 @@ python run.py train --backend "$backend" --model "$model" --dataset-root "$data"
 Both plans freeze the vision-language backbone and use one GPU, BF16, ZeRO-2 and batch size 1. Two steps exercise forward, backward, updates and final saving. The longer plan uses the step count from the [upstream launcher](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh), which uses batch size 16 per device and an empty freeze list. Full optimizer and RNG restoration is unavailable. Training-time action evaluation uses training data. Measure simulation success separately.
 
 [Training config](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [Trainer](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [Example inventory](../upstream/catalog.json)
+
+## 5. Load the single-arm and dual-arm Franka clients
+
+The [upstream Franka examples](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka/eval_files) import the client as `websocketclient`. The command below supplies this name only for the example process and resolves it to `WebsocketClientPolicy` in the same StarVLA checkout. The client is independent of the model backend and can talk to either a PyTorch or a Jittor policy server.
+
+```bash
+export STARVLA_DIR="${STARVLA_DIR:-$PWD/.sources/starVLA}"
+PYTHONPATH="$PWD/jittor_starvla/franka_client:$PWD:$STARVLA_DIR" .venv-jittor/bin/python - <<'PY'
+import os
+from pathlib import Path
+import runpy
+import numpy as np
+
+folder = Path(os.environ["STARVLA_DIR"]) / "examples/realRobots/Franka/eval_files"
+for mode in ("single", "dual"):
+    api = runpy.run_path(str(folder / f"inference_{mode}_example.py"))
+    images = [np.zeros((224, 224, 3), dtype=np.uint8)]
+    request = api["build_request"](images, "Pick up the cup")
+    print(mode, request["examples"][0]["lang"])
+PY
+```
+
+This snippet only builds requests locally. When using a policy server, use the example's `parse_response` and `unnormalize_actions` with the normalization statistics saved during training. Single-arm actions have 7 dimensions and dual-arm actions have 14. The upstream camera and robot controls are placeholders. Loading the client does not verify model training or hardware operation.
