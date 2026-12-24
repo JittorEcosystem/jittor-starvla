@@ -383,7 +383,7 @@
         "input": "RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds",
         "precision": "BF16 MT50 backbone, FP32 head",
         "device": "CUDA",
-        "acceptance": "action head and end-to-end inference against PyTorch"
+        "acceptance": "action head and end-to-end inference against PyTorch, including RTC with a five-step delay and an unchanged 11-step prefix"
       }
     },
     "robotmanip": {

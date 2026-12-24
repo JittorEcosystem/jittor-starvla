@@ -26,6 +26,9 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--backend", choices=("pytorch", "jittor"), required=True)
     parser.add_argument(
+        "--rtc", action="store_true", help="Also test real-time chunking with a five-step delay"
+    )
+    parser.add_argument(
         "--source", type=Path, help="Pinned StarVLA checkout (defaults to STARVLA_DIR or .sources/starVLA)"
     )
     parser.add_argument(
@@ -251,6 +254,8 @@ def main(argv=None):
         )
         if jt:
             baseline = json.loads((args.output / "pytorch.json").read_text(encoding="utf-8"))
+            if bool(baseline.get("rtc_rounds")) != args.rtc:
+                raise ValueError("Both runs must use the same --rtc option")
             for name in ("weight_sha256", "image_sha256", "language_sha256"):
                 if info[name] != baseline[name]:
                     raise RuntimeError(f"Reference differs at {name}")
@@ -291,6 +296,47 @@ def main(argv=None):
         ):
             raise RuntimeError("Incomplete MaskGIT decode or invalid FP32 action block")
         info.update(rounds=rounds, shape=list(actions.shape), finite=True)
+        if args.rtc:
+            # The pinned decoder indexes its known prefix starting at position zero.
+            # Supply the eleven unexecuted actions after consuming five.
+            previous = np.zeros_like(actions)
+            previous[:, :11] = actions[:, 5:]
+            predict = head.predict_action_realtime
+            rounds = 0
+            with (
+                patch.object(head, "predict_action_realtime", widened),
+                patch.object(head, "_forward_logits", counted),
+            ):
+                result = model.predict_action_realtime(
+                    examples=[dict(image=list(image), lang=lang)],
+                    prev_action_chunk_normalized=previous,
+                    inference_delay=5,
+                    execution_horizon=5,
+                    choice_temperature=0.0,
+                    decode_temperature=0.0,
+                )
+            rtc = np.asarray(result["normalized_actions"])
+            check(jt, torch)
+            if (
+                rounds != 2
+                or rtc.shape != actions.shape
+                or rtc.dtype != actions.dtype
+                or not np.isfinite(rtc).all()
+            ):
+                raise RuntimeError("Bad RTC decode with five new positions")
+            if not np.array_equal(rtc[:, :11], previous[:, :11]):
+                raise RuntimeError("RTC changed the unexecuted prefix")
+            info.update(rtc_rounds=rounds, prefix_preserved=True)
+            if jt:
+                reference = np.load(args.output / "pytorch-rtc.npy", allow_pickle=False)
+                if (
+                    reference.shape != rtc.shape
+                    or reference.dtype != rtc.dtype
+                    or not np.isfinite(reference).all()
+                ):
+                    raise ValueError("Invalid PyTorch RTC reference")
+                info.update(rtc_changed=int(np.count_nonzero(rtc != reference)), rtc_total=int(rtc.size))
+            np.save(args.output / (args.backend + "-rtc.npy"), rtc, allow_pickle=False)
         passed = True
         if jt:
             jt.sync_all()
@@ -300,7 +346,7 @@ def main(argv=None):
                 raise ValueError("Invalid PyTorch reference")
             # Decoded bin centers are exactly representable, so require equality.
             changed = int(np.count_nonzero(actions != ref))
-            passed = changed == 0 and delta == 0
+            passed = changed == 0 and delta == 0 and info.get("rtc_changed", 0) == 0
             info.update(
                 fallback_delta=delta,
                 changed=changed,
