@@ -43,6 +43,24 @@ RTX 4090 上的配对测试使用独立进程，二者加载同一套 CUDA 数�
 
 **测试通过**只针对列明的输出或用例。**部分验证**表示该设备已有通过记录，仍有其他验收条件，例如全部任务或真实环境闭环。训练单列前向结果和保存的权重，单项通过不能覆盖另一项的超差。
 
+<a id="ee6d-vlm"></a>
+
+### MiniCPM 数据与 VLM 单步训练的验证范围
+
+这两项使用独立的实验启动脚本。下面列出重现实验需要的输入、设置与上游调用点。原始数据与实验脚本保留在仓外。
+
+**MiniCPM-RobotManip** 使用 [固定提交的 LIBERO EE6D 数据](https://huggingface.co/datasets/openbmb/MiniCPM-RobotManip-LIBERO/tree/4660b9fbcb06b948316ef639f0924a4232e71b8c)。在四个套件各自的副本上运行 `train_files/install_modality.py`。读取元数据和首个 Parquet 分片，核对帧数与各套件总数，四套合计 261,872 帧。
+
+1. 只保留同一回合内帧号相差 30 的起止帧。在合格起点中按 `np.linspace(0, len(valid) - 1, 32, dtype=int)` 取样。
+2. 通过 `MiniCPMRobotManipLiberoEE6DConfig` 读取当前状态及未来 30 步动作。分别用 CPU 和 CUDA 调用 `_to_80d`，校验第 7 至 16 列（从 0 开始）与原 10 维输入完全相同，其他列为零，掩码只标记这 10 列。
+3. 把相邻动作差的平方和对应掩码传给 `_reduce_qwenvla`。检查两端结果，并以 NumPy FP64 计算的原始 10 维均值为独立参考。此项不涉及模型前向或反向传播。
+
+**VLM 单步训练** 使用 DOMINO 第 100,000 步的 Qwen3-VL-4B-Instruct-Action 主干和 MT50 的 `button-press-topdown-v3` 相机 0 首帧。用图像和问题 “What is the robot instructed to do?” 构造输入，任务原文作为监督答案。两端核对 714 项主干权重与五项预处理输出。
+
+1. Jittor 进程在调用 `ds_compat.verify()` 前进入 `vision_support()`，并保持到模型导入完成。旧顺序下 Transformers 构建模型文档时读取到空映射。实验启动脚本对 Qwen3 使用现有设备与推理适配，保留末层原始 RMSNorm 前向以计算梯度。
+2. 使用单进程 Accelerate、SDPA、批量 1，关闭分布式 DeepSpeed。冻结 BF16 主干，只训练 FP32 末层 RMSNorm。调用 `train_starvlm.VLAMTrainer._train_step` 一次，AdamW 学习率为 `1e-5`，损失乘以 0.1，梯度裁剪上限为 1。
+3. 分别比较 logits、缩放前后的损失、优化器读取的梯度、更新前后权重及更新量。原始损失为 10.58133888，缩放后为 1.05813396。[验证结果](validation.md#vlm-training) 只覆盖这一步。
+
 ## 2. 验证官方用例
 
 按[安装说明](quickstart.md)单独准备两个模型环境。以下命令分别运行 StarVLA 上游 `tests/` 中 12 个文件的全部 64 项用例。

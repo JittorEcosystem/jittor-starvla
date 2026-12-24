@@ -1205,6 +1205,140 @@
       "fallback_delta": 0,
       "reviewed": true,
       "launcher_sha256": "c2a8415dc23f61f7672f979c5516e112400a96625be3ae638cf1128d4543b887"
+    },
+    "robotmanip-cpu": {
+      "case": "robotmanip",
+      "device": "cpu",
+      "engine": "jittor",
+      "hardware": "AMD EPYC 7543 32-Core Processor",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "c169b1cc132c359395a683c8f06660bef29f9d2fd8d21acbf52b866c2a1b509a",
+      "raw_sha256": "4f8b538a114c4672fc11ad2ea47f776049e350701c8ce7aa355c5ca66eb57f54",
+      "reference_sha256": "f56f41992982c9f41fbc6935a9bd367b752380198a7bf18c778cdb3171a7d571",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "selection": {
+        "zh": "数据与掩码 128/128，四套损失对比通过",
+        "en": "Data and masks 128/128, loss checks passed on all four suites"
+      },
+      "passed_nodes": [
+        "examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py",
+        "examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "覆盖数据变换、80 维打包和掩码损失归约。未载入模型权重或微调。",
+        "en": "Covers data transforms, 80-dimensional packing and masked reduction. Model loading and fine-tuning remain untested."
+      }
+    },
+    "robotmanip-cuda": {
+      "case": "robotmanip",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "c169b1cc132c359395a683c8f06660bef29f9d2fd8d21acbf52b866c2a1b509a",
+      "raw_sha256": "75d472fbbced03804d7001854ae461006a8e991ad8c9d3bc7a056ac50806611e",
+      "reference_sha256": "4ac7c4a0cd4285c9e5993b2c332927fe1ce89f41d300098eb3200bbaa98beece",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "selection": {
+        "zh": "数据与掩码 128/128，四套损失对比通过",
+        "en": "Data and masks 128/128, loss checks passed on all four suites"
+      },
+      "passed_nodes": [
+        "examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py",
+        "examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "覆盖数据变换、80 维打包和掩码损失归约。未载入模型权重或微调。",
+        "en": "Covers data transforms, 80-dimensional packing and masked reduction. Model loading and fine-tuning remain untested."
+      }
+    },
+    "vlm-training-cuda": {
+      "case": "vlm-training",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "bbf658325c72f5ea6722253d7d2414f4f06b28f4faf3777034b6899c68b8ad68",
+      "raw_sha256": "514a07cee09149ca4493c0ebfa682cd28a1a4c37a86b23245b10022704311bef",
+      "reference_sha256": "d476907c0323dafdf9a2f7410abf323c419c73766d90a091c85755666de515b8",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "selection": {
+        "zh": "末层 RMSNorm 单步训练通过 7/7",
+        "en": "One final RMSNorm training step passed 7/7 checks"
+      },
+      "passed_nodes": [
+        "starVLA/training/train_starvlm.py::VLAMTrainer::_train_step"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只执行单卡单批次 _train_step。未运行完整训练循环、保存与恢复或多卡 DeepSpeed。",
+        "en": "One single-GPU batch in _train_step. The complete training loop, save and resume, and distributed DeepSpeed remain untested."
+      }
     }
   },
   "checks": {
@@ -1744,6 +1878,52 @@
         "7755b6a94b01784c2df0418c028811e5c336b1d9b5888d64c0e5bb5a62db2bce",
         "7def2ef0d496b8816b18ea1f08037dbd71bc676e45a578373997bc90c1496a51",
         "a5372dd0b14197b0b9e9944bfdb1e41e1a22d87fa5839648ef6cf59963c6b02c"
+      ]
+    },
+    "robotmanip": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "数据与掩码 128/128，四套损失对比通过",
+        "en": "Data and masks 128/128, loss checks passed on all four suites"
+      },
+      "detail": {
+        "zh": "四套真实 EE6D 数据各取 32 个连续窗口。CPU 和 RTX 4090 使用相同的 128 个窗口。两端的状态、未来 30 步动作和有效维度掩码完全相同。用相邻动作差的平方检查掩码归约，最大绝对差 1.17 × 10⁻¹⁰ 以内，未测模型训练损失。[抽样与计算方法](testing.md#ee6d-vlm)",
+        "en": "Each of the four EE6D suites contributed 32 windows. CPU and RTX 4090 used the same 128 windows. States, 30 future actions and validity masks matched exactly. The masked reduction of squared adjacent action differences agreed within 1.17 × 10⁻¹⁰. Model training loss was not evaluated. [Sampling and calculation](testing.en.md#ee6d-vlm)"
+      },
+      "scope_sha256": "c169b1cc132c359395a683c8f06660bef29f9d2fd8d21acbf52b866c2a1b509a",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "evidence": [
+        "f56f41992982c9f41fbc6935a9bd367b752380198a7bf18c778cdb3171a7d571",
+        "4f8b538a114c4672fc11ad2ea47f776049e350701c8ce7aa355c5ca66eb57f54",
+        "4ac7c4a0cd4285c9e5993b2c332927fe1ce89f41d300098eb3200bbaa98beece",
+        "75d472fbbced03804d7001854ae461006a8e991ad8c9d3bc7a056ac50806611e",
+        "798adfcf56051a7ec5665ea199853b7ffd42d8d4796982599de30bbdffa0a5b7",
+        "fa80e0117214f47e9b955f80b0b38582f6d642879bc9ea493bccb81b2b6fd3ea",
+        "a1ed477ee12379bda6625b5c739ff01acf1d62ee4f96fb92716d36bf93d2fda3"
+      ]
+    },
+    "vlm-training": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "末层 RMSNorm 单步训练通过 7/7",
+        "en": "One final RMSNorm training step passed 7/7 checks"
+      },
+      "detail": {
+        "zh": "使用同一张 MT50 图像、任务指令和 DOMINO 权重。13,858,560 个 logits、原始损失、缩放损失、更新前后权重及更新量完全相同。2,560 个梯度中有 24 个存在差异，最大绝对差 1.46 × 10⁻¹¹，超差 0 个。AdamW 实际更新全部 2,560 个可训练参数。[训练设置与导入顺序](testing.md#ee6d-vlm)",
+        "en": "Both backends used the same MT50 image, instruction and DOMINO weights. All 13,858,560 logits, raw and scaled losses, initial and updated weights and weight changes matched exactly. Of 2,560 gradients, 24 differed by at most 1.46 × 10⁻¹¹ and none exceeded tolerance. AdamW changed all 2,560 trainable parameters. [Training setup and import order](testing.en.md#ee6d-vlm)"
+      },
+      "scope_sha256": "bbf658325c72f5ea6722253d7d2414f4f06b28f4faf3777034b6899c68b8ad68",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "evidence": [
+        "d476907c0323dafdf9a2f7410abf323c419c73766d90a091c85755666de515b8",
+        "514a07cee09149ca4493c0ebfa682cd28a1a4c37a86b23245b10022704311bef",
+        "5e1c72c855af8ca2fa54edec2387f11882ccef39730034ed4910edcb6efb6b2b",
+        "c740d70afb824c18577987c2cb155e4ac1d6df557367acb3cad69e8dbc218e7a",
+        "08dd93bed5bb9ca56a3f01b3dd5084af7722275a63adabdf506e2d92634e620d",
+        "c37e303a5152033250d08f61873f8e55b517fa475db6529d42c49944db2aa79c",
+        "d158525c8da1fecacbbe8743a62186d3fc561226c01b272500f07ce6f55e7646"
       ]
     }
   }

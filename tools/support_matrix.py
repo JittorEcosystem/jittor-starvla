@@ -436,6 +436,8 @@ def render(data, lang):
         if (task, device) == ("roboscope", "cpu") and run.get("status") == "partial":
             n = len(run["passed_nodes"])
             return tr(f"已计入单测的 {n} 项接口测试通过", f"{n} interface tests passed within the unit suite")
+        if device == "cpu" and run.get("status") == "partial" and "selection" in run:
+            return table_cell(run["selection"][lang])
         if device == "cpu" and run.get("status") == "verified":
             n = len(run["passed_nodes"])
             return tr(f"测试通过 {n}/{n}", f"Tests passed {n}/{n}")

@@ -43,6 +43,24 @@ The RTX 4090 comparisons used separate processes with shared cuBLAS and cuBLASLt
 
 **Passed** describes the named output or test. **Partial** means the device has passed a subset while other requirements, such as a full task suite or simulator runs, remain open. Training reports forward agreement and saved weights independently.
 
+<a id="ee6d-vlm"></a>
+
+### MiniCPM data and one VLM training step
+
+The two checks used separate experiment launchers. The following settings identify the inputs and upstream calls needed to repeat them. Raw data and experiment launchers are kept outside the repository.
+
+**MiniCPM-RobotManip** used [a pinned LIBERO EE6D snapshot](https://huggingface.co/datasets/openbmb/MiniCPM-RobotManip-LIBERO/tree/4660b9fbcb06b948316ef639f0924a4232e71b8c). Run `train_files/install_modality.py` on copies of all four suites. Read each suite’s metadata and first Parquet shard. Check that the frame count matches the suite total. The four suites contained 261,872 frames.
+
+1. Keep windows whose endpoints are 30 frames apart within one episode. Select starting indices from the valid list using `np.linspace(0, len(valid) - 1, 32, dtype=int)`.
+2. Read the current state and the next 30 actions with `MiniCPMRobotManipLiberoEE6DConfig`. Call `_to_80d` on CPU and CUDA. Zero-based columns 7 through 16 must match the ten input dimensions exactly. The other columns must be zero and the mask must select only those ten columns.
+3. Pass the squared differences between adjacent actions and the corresponding mask to `_reduce_qwenvla`. Compare the two backend results and check against a NumPy FP64 mean over the original ten dimensions. This check excludes model forward and backward passes.
+
+**One VLM training step** used the DOMINO Qwen3-VL-4B-Instruct-Action backbone at step 100,000 and the first frame from camera 0 of MT50 `button-press-topdown-v3`. Pair the image with “What is the robot instructed to do?” and use the original instruction as the target. Check all 714 backbone entries and five preprocessing outputs across the two backends.
+
+1. In the Jittor process, enter `vision_support()` before `ds_compat.verify()` and keep it active during model import. The previous order left a missing mapping in Transformers docstring generation. The experiment launcher used the existing Qwen3 device and inference adaptations while preserving the original final RMSNorm forward for gradient computation.
+2. Run single-process Accelerate with SDPA and batch size 1, without distributed DeepSpeed. Freeze the BF16 backbone and train only the FP32 final RMSNorm. Call `train_starvlm.VLAMTrainer._train_step` once with AdamW at `1e-5`, a loss multiplier of 0.1 and a gradient clipping limit of 1.
+3. Compare logits, raw and scaled losses, gradients at the optimizer step, initial weights, updated weights and their changes. The raw loss was 10.58133888 and the scaled loss was 1.05813396. [Results](validation.en.md#vlm-training) cover this step only.
+
 ## 2. Run upstream tests
 
 Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs all 64 cases from the twelve files in the upstream StarVLA `tests/` directory.
