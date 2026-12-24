@@ -94,7 +94,7 @@ def adapter_digest():
 
 
 def matches_adapter(task, recorded):
-    """Retain original report identities across the isolated frozen-training addition."""
+    """Check historical digests only for reviewed, isolated additions."""
     current = adapter_digest()
     if recorded == current:
         return True
@@ -104,9 +104,25 @@ def matches_adapter(task, recorded):
         "unit-tests", "openlambda", "roboscope", "discrete-diffusion", "umi-pretraining",
         "policy-serving", "neural-vla", "libero", "libero-plus", "vla-arena", "metaworld",
         "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
-        "behavior", "evodexbench", "robodojo", "vln-ce", "simple", "humano", "robochallenge",
+        "behavior", "evodexbench", "robodojo", "vln-ce",
     }
-    if task not in unaffected or current != "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c":
+    # Only the optional UR5 launcher imports the added module. Require the exact
+    # audited tree and rehash every pre-existing file before accepting older runs.
+    if current != "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9":
+        return False
+    if task not in unaffected | {"qwenpi-training", "vlm-training", "robotmanip", "cotrain", "simple", "humano"}:
+        return False
+    ur5 = ROOT / "jittor_starvla/ur5.py"
+    previous = hashlib.sha256()
+    for file in sorted((ROOT / "jittor_starvla").rglob("*.py")):
+        if file != ur5:
+            previous.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
+            previous.update(hashlib.sha256(file.read_bytes()).digest())
+    if previous.hexdigest() != "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c":
+        return False
+    if recorded == previous.hexdigest():
+        return True
+    if task not in unaffected:
         return False
     # Reconstruct the previous whole-tree digest using every unchanged byte
     # and the original digest of the single modified, training-only module.
@@ -117,7 +133,7 @@ def matches_adapter(task, recorded):
     )}
     prior = hashlib.sha256()
     for file in sorted((ROOT / "jittor_starvla").rglob("*.py")):
-        if file in additions:
+        if file == ur5 or file in additions:
             continue
         prior.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
         if file == folder / "ds_grad.py":

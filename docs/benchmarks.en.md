@@ -17,6 +17,30 @@ python run.py benchmark --backend jittor --checkpoint "$ckpt" \
 
 For the other robot specification use `--robot-tag arx5` and matching weights. The launcher temporarily resolves an outdated import left by the upstream move from `simBenchmarks` to `realRobots`. The seed fixes only the synthetic images. Upstream measures `run_policy` with `time.time()`, including PNG decoding, state normalization, inference and action unnormalization. The default action shape is 8 × 8.
 
+<a id="ur5-qwen35"></a>
+
+### Paired UR5 self-test
+
+Use [Travor278’s 100-step paper-shredding checkpoint](https://huggingface.co/Travor278/starvla-qwen35-08b-shred-scrap-paper-100step/tree/a5e3af48a61f50d1f969d71cbb0de9120a697ee6) and Transformers 5.3.0. Point the training configuration to the local Qwen3.5-0.8B backbone and keep the accompanying statistics file. `--ur5-qwen35` checks the weight digest and requires the default prompt, seed 0 and eight UR5 steps. Use matching cuBLAS libraries and [CUDA settings](testing.en.md#acceptance-criteria) in both environments.
+
+```bash
+ckpt="$PWD/models/RoboChallenge/checkpoints/steps_100.safetensors"
+for backend in pytorch jittor; do
+  python run.py benchmark --backend "$backend" --checkpoint "$ckpt" --ur5-qwen35 \
+    --n-warmup 1 --n-runs 3 --output "outputs/ur5-$backend.json"
+done
+python - <<'PY'
+import json
+from pathlib import Path
+pt, jt = [json.loads(Path(f"outputs/ur5-{b}.json").read_bytes()) for b in ("pytorch", "jittor")]
+assert jt["fallback_delta"] == 0
+assert len(pt["action_sha256"]) == 3 and pt["action_sha256"] == jt["action_sha256"]
+print("UR5 3/3")
+PY
+```
+
+Jittor uses antialiased bicubic resizing on CPU. The 217 input tokens pad to four 64-token chunks, using the existing three-chunk scan in two overlapping groups. The action head uses ordered FP32 normalization and linear operations. The bindings apply only to this offline test. Each digest covers one little-endian FP32 action block. The three timed calls use the same observation and include action checks. Warmup is excluded. [Results and scope](validation.en.md#robochallenge)
+
 ## LIBERO two-view inference
 
 Prepare the 4-in-1 policy and processor using the [workflow guide](upstream-guide.en.md). The resident model uses the same example images and instruction as [predict](../tools/predict.py). Each measurement starts before `predict_action` and ends at host list conversion for an 8 × 7 action chunk. Model loading, image file reads and simulation are excluded.

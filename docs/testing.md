@@ -61,6 +61,14 @@ RTX 4090 上的配对测试使用独立进程，二者加载同一套 CUDA 数�
 2. 使用单进程 Accelerate、SDPA、批量 1，关闭分布式 DeepSpeed。冻结 BF16 主干，只训练 FP32 末层 RMSNorm。调用 `train_starvlm.VLAMTrainer._train_step` 一次，AdamW 学习率为 `1e-5`，损失乘以 0.1，梯度裁剪上限为 1。
 3. 分别比较 logits、缩放前后的损失、优化器读取的梯度、更新前后权重及更新量。原始损失为 10.58133888，缩放后为 1.05813396。[验证结果](validation.md#vlm-training) 只覆盖这一步。
 
+<a id="cotrain-step"></a>
+
+### 图文与动作联合训练的一步检查
+
+独立实验脚本将 `CoTrainVLM` 配置用于 LIBERO QwenOFT 50k 权重，调用上游 `train_starvla_cotrain.VLAMTrainer._train_step` 一次。两个分支分别使用一个 LIBERO-Goal 双相机样本（8 × 7 动作）和上文的 MT50 图文样本。单卡运行，语言损失乘以 0.1，梯度裁剪上限为 1。AdamW 对语言末层 RMSNorm 和动作输出层分别使用 `1e-5`、`1e-4` 的学习率。
+
+动作分支读取末层归一化之前的特征，单独反传时该 RMSNorm 没有梯度。图文分支反传后再检查语言梯度。Jittor 在图像预处理时关闭自动混合精度，在冻结的动作头前段复用有序 LayerNorm 和固定线性计算，保留末层梯度。分别比较两路输出和损失、裁剪前后的梯度、权重和更新量。[结果](validation.md#cotrain) 只适用于这项单步实验。
+
 ## 2. 验证官方用例
 
 按[安装说明](quickstart.md)单独准备两个模型环境。以下命令分别运行 StarVLA 上游 `tests/` 中 12 个文件的全部 64 项用例。
