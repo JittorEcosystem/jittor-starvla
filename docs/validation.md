@@ -760,11 +760,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 视觉语言与动作联合训练
 
+**图文与动作联合训练一步通过 20/20**
+
+上游训练器分别读取一个 LIBERO-Goal 双相机动作样本和一个 MT50 图文样本。只训练语言末层 RMSNorm 和动作输出层。20 项中 13 项完全相同，7 项差异在容差内，超差元素由 1,344 个降至 0 个。38,407 个可训练参数全部更新，动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差 1.87 × 10⁻⁹ 以内。[单步设置](testing.md#cotrain-step)
+
 混合视觉语言与机器人动作数据训练。
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | 图文与动作联合训练一步通过 20/20 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-cotrain-cuda) | 只验证 QwenOFT 单卡一步，未运行默认 QwenGR00T 全量训练。 |
 
 <a id="vlm-training"></a>
 
@@ -885,9 +891,9 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## RoboChallenge 桌面任务
 
-**UR5 数据转换通过，自测动作超差**
+**UR5 离线自测通过 192/192 个动作值**
 
-Table30v2 第 188 条轨迹的 954 帧转换为 953 条记录，6,671 个状态值和 7,624 个动作值完全一致。采用第三方 Travor278 的 100 步碎纸任务权重和相同构造输入，预热一次后测三次。归一化动作仅 1/192 在容差内，实际动作 4/192，最大绝对差 0.010634。两个本地模拟请求都返回 HTTP 200，输入不同，仅验证通信。未使用真机。
+第 188 条轨迹由 954 帧转换成 953 条记录，6,671 个状态值和 7,624 个动作值相同。第三方碎纸策略使用官方构造的同一观测，预热一次后测三次。原先实际动作仅 4/192 在容差内。修正分块累加和动作头精度后，首轮采集的 70 个检查点全部相同，三次归一化及反归一化动作分别有 192/192 个值完全相同。通过[仓库入口](benchmarks.md#ur5-qwen35)独立复测，最终动作与原生 PyTorch 参考逐字节相同。
 
 验证 Table30v2 数据转换与评测。
 
@@ -895,7 +901,7 @@ Table30v2 第 188 条轨迹的 954 帧转换为 953 条记录，6,671 个状态�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | UR5 数据转换通过，自测动作超差 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | UR5 离线自测通过 192/192 个动作值 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robochallenge-cuda) | 仅覆盖固定权重的官方本地自测，未接入真机或远端评测。 |
 
 <a id="unitree-g1"></a>
 
@@ -940,9 +946,9 @@ LIBERO、CALVIN、RoboTwin 与 RoboDojo 的策略接口和启动器。闭环另�
 
 ## SIMPLE 人形机器人操作
 
-**真实权重推理完成，动作超差**
+**前段 124/124 相同，最终动作超差**
 
-改用 CUDA BF16 后，两个后端均完成 xmove_pick 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 50 × 36 个 FP32 动作值中 588/1,800 符合容差，最大绝对差 0.00615228。尚未运行外部仿真器。
+使用 xmove_pick 权重和相同的构造观测、指令与初始噪声。独立实验脚本保留填充掩码，调整全注意力的缩放顺序。视觉和语言路径采集的 124 个检查点完全相同，Jittor 回退 0 次。10 步采样后，反归一化的动作中有 637/1,800 个值在容差内，最大绝对差小于 0.00571276。尚未运行外部仿真器。
 
 Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
 
@@ -950,15 +956,15 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 真实权重推理完成，动作超差 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 前段 124/124 相同，最终动作超差 | 未验证 | — | 未达到整项验收条件。 |
 
 <a id="humano"></a>
 
 ## HUMANO 人形机器人操作
 
-**真实权重推理完成，动作超差**
+**前段 124/124 相同，最终动作超差**
 
-改用 CUDA BF16 后，两个后端均完成 basic 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 40 × 78 个 FP32 动作值中 57/3,120 符合容差，最大绝对差 0.01171875。尚未运行外部仿真器。
+使用 basic 权重和相同的构造观测、指令与初始噪声。独立实验脚本保留填充掩码，调整全注意力的缩放顺序。视觉和语言路径采集的 124 个检查点完全相同，Jittor 回退 0 次。10 步采样后，反归一化的动作中有 153/3,120 个值在容差内，最大绝对差小于 0.00761722。尚未运行外部仿真器。
 
 Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。
 
@@ -966,7 +972,7 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 真实权重推理完成，动作超差 | 未验证 | — | 未达到整项验收条件。 |
+| NVIDIA / CUDA | 前段 124/124 相同，最终动作超差 | 未验证 | — | 未达到整项验收条件。 |
 
 ## 执行摘要
 
@@ -1510,6 +1516,27 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 </details>
 
+<a id="execution-cotrain-cuda"></a>
+
+### [视觉语言与动作联合训练](#cotrain) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
+- One LIBERO-Goal two-view action sample and one MT50 image with its task prompt
+- 整项验收目标 · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
+- Jittor SHA-256 `8c6838fcf0e509a8d6b57e904a4e1ddb35b1eb26d8312e0f144c3e95f3195cd0`
+- PyTorch SHA-256 `232f38f532d5767b3386b7ed49f6c47e87b0b3b5c9411cd271fee4bcba8346d5`
+
+<details>
+<summary>已通过节点</summary>
+
+- `starVLA/training/train_starvla_cotrain.py::VLAMTrainer::_train_step`
+
+</details>
+
 <a id="execution-vlm-training-cuda"></a>
 
 ### [视觉语言模型训练](#vlm-training) · NVIDIA / CUDA
@@ -1617,6 +1644,27 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 - `examples/modelExtensions/NeuralVLA/data_config.py::Libero4in1DataConfig`
 - `examples/modelExtensions/NeuralVLA/eval_libero.py::eval_libero`
+
+</details>
+
+<a id="execution-robochallenge-cuda"></a>
+
+### [RoboChallenge 桌面任务](#robochallenge) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · Table30v2 / UR5 · BF16
+- synthetic camera observations and robot state
+- 整项验收目标 · 1 warmup + 3 measured runs, finite actions. Offline timing alone gives partial coverage
+- Jittor SHA-256 `c7e1627859fa27dfd523bd55c01be3b46a9d7273c5f493cd4be5659b7fdb104b`
+- PyTorch SHA-256 `4497259a655b7c82d8585774419586b7c8f85d3075b188c9b16af656b6d89f10`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/realRobots/RoboChallenge_table30v2/eval_files/local_self_test.py::main`
 
 </details>
 

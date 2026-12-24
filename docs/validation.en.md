@@ -760,11 +760,17 @@ Prepare handheld demonstrations and run pretraining.
 
 ## Vision-language and action co-training
 
+**One joint language and action update passed 20/20 checks**
+
+The upstream trainer used one two-camera LIBERO-Goal action sample and one MT50 image and instruction. Only the final language RMSNorm and action output layer were trainable. Thirteen checks matched exactly and seven were within tolerance. Out-of-tolerance elements fell from 1,344 to zero. All 38,407 trainable parameters changed. The maximum absolute action difference was 4.77 × 10⁻⁷ and the updated action weights differed by less than 1.87 × 10⁻⁹. [Step settings](testing.en.md#cotrain-step)
+
 Train on a mix of vision-language and robot action data.
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | One joint language and action update passed 20/20 checks · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Single-GPU QwenOFT step only. The full default QwenGR00T recipe remains untested. |
 
 <a id="vlm-training"></a>
 
@@ -885,9 +891,9 @@ No device results recorded.
 
 ## RoboChallenge tabletop tasks
 
-**UR5 conversion passed, self-test actions exceeded tolerance**
+**UR5 offline self-test passed for 192/192 action values**
 
-Table30v2 episode 188 yielded 953 records from 954 frames. All 6,671 state and 7,624 action values matched exactly. Using a third-party Travor278 100-step paper-shredding checkpoint and identical synthetic inputs, one warmup preceded three measured requests. Only 1/192 normalized and 4/192 physical action values met tolerance. Maximum absolute physical action difference was 0.010634. Both local mock requests returned HTTP 200 with different inputs, testing communication only. No robot was involved.
+Episode 188 produced 953 records from 954 frames, matching all 6,671 state and 7,624 action values. The third-party paper-shredding policy used the same upstream synthetic observation for one warmup and three timed runs. Initially 4/192 physical action values were within tolerance. After adjusting the chunk scan and action head precision, all 70 first-call checkpoints matched exactly, as did 192/192 normalized and 192/192 physical action values. A separate [CLI run](benchmarks.en.md#ur5-qwen35) matched the native PyTorch action bytes.
 
 Check Table30v2 data conversion and evaluation.
 
@@ -895,7 +901,7 @@ Check Table30v2 data conversion and evaluation.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | UR5 conversion passed, self-test actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | UR5 offline self-test passed for 192/192 action values · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robochallenge-cuda) | Pinned local self-test only. No robot or remote evaluation. |
 
 <a id="unitree-g1"></a>
 
@@ -940,9 +946,9 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 ## SIMPLE humanoid manipulation
 
-**Checkpoint inference ran, actions exceeded tolerance**
+**124/124 early checks exact, final actions outside tolerance**
 
-Both backends completed ten sampling steps with the xmove_pick checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 50 × 36 denormalized FP32 action values, 588/1,800 met tolerance. The maximum absolute difference was 0.00615228. External simulation has not run.
+The xmove_pick checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 637/1,800 denormalized action values were within tolerance, with maximum absolute error below 0.00571276. The external simulator has not run.
 
 Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
 
@@ -950,15 +956,15 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Checkpoint inference ran, actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | 124/124 early checks exact, final actions outside tolerance | Unverified | — | Full acceptance criteria not met. |
 
 <a id="humano"></a>
 
 ## HUMANO humanoid manipulation
 
-**Checkpoint inference ran, actions exceeded tolerance**
+**124/124 early checks exact, final actions outside tolerance**
 
-Both backends completed ten sampling steps with the basic checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 40 × 78 denormalized FP32 action values, 57/3,120 met tolerance. The maximum absolute difference was 0.01171875. External simulation has not run.
+The basic checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 153/3,120 denormalized action values were within tolerance, with maximum absolute error below 0.00761722. The external simulator has not run.
 
 Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
 
@@ -966,7 +972,7 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Checkpoint inference ran, actions exceeded tolerance | Unverified | — | Full acceptance criteria not met. |
+| NVIDIA / CUDA | 124/124 early checks exact, final actions outside tolerance | Unverified | — | Full acceptance criteria not met. |
 
 ## Execution summaries
 
@@ -1510,6 +1516,27 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 </details>
 
+<a id="execution-cotrain-cuda"></a>
+
+### [Vision-language and action co-training](#cotrain) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
+- One LIBERO-Goal two-view action sample and one MT50 image with its task prompt
+- Full acceptance target · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
+- Jittor SHA-256 `8c6838fcf0e509a8d6b57e904a4e1ddb35b1eb26d8312e0f144c3e95f3195cd0`
+- PyTorch SHA-256 `232f38f532d5767b3386b7ed49f6c47e87b0b3b5c9411cd271fee4bcba8346d5`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `starVLA/training/train_starvla_cotrain.py::VLAMTrainer::_train_step`
+
+</details>
+
 <a id="execution-vlm-training-cuda"></a>
 
 ### [Vision-language model training](#vlm-training) · NVIDIA / CUDA
@@ -1617,6 +1644,27 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 - `examples/modelExtensions/NeuralVLA/data_config.py::Libero4in1DataConfig`
 - `examples/modelExtensions/NeuralVLA/eval_libero.py::eval_libero`
+
+</details>
+
+<a id="execution-robochallenge-cuda"></a>
+
+### [RoboChallenge tabletop tasks](#robochallenge) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · Table30v2 / UR5 · BF16
+- synthetic camera observations and robot state
+- Full acceptance target · 1 warmup + 3 measured runs, finite actions. Offline timing alone gives partial coverage
+- Jittor SHA-256 `c7e1627859fa27dfd523bd55c01be3b46a9d7273c5f493cd4be5659b7fdb104b`
+- PyTorch SHA-256 `4497259a655b7c82d8585774419586b7c8f85d3075b188c9b16af656b6d89f10`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/realRobots/RoboChallenge_table30v2/eval_files/local_self_test.py::main`
 
 </details>
 

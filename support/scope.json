@@ -314,11 +314,11 @@
         "en": "Train on a mix of vision-language and robot action data."
       },
       "profile": {
-        "model": "upstream recipe",
-        "input": "examples/modelExtensions/CoTrainVLM",
-        "precision": "upstream config",
-        "device": "pending",
-        "acceptance": "define and review the exact workload before claiming support"
+        "model": "LIBERO Qwen3-VL-4B-OFT 50k",
+        "input": "One LIBERO-Goal two-view action sample and one MT50 image with its task prompt",
+        "precision": "BF16 backbone, FP32 trainable parameters",
+        "device": "CUDA",
+        "acceptance": "Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights"
       }
     },
     "vlm-training": {

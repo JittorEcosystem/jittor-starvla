@@ -36,12 +36,18 @@ def options(argv=None):
     parser.add_argument("--n-action-steps", "--n_action_steps", type=int)
     parser.add_argument("--n-warmup", "--n_warmup", type=int, default=1)
     parser.add_argument("--n-runs", "--n_runs", type=int, default=3)
+    parser.add_argument("--ur5-qwen35", action="store_true",
+                        help="Use the pinned UR5 100-step offline profile and record action digests")
     parser.add_argument("--seed", type=int, default=0, help="RoboChallenge synthetic observation seed")
     parser.add_argument("--output", type=Path, help="Optional new JSON file")
     parser.add_argument("--dry-run", action="store_true", help="Print the plan without loading models")
     opt = parser.parse_args(argv)
     if opt.n_runs < 1 or opt.n_warmup < 0:
         parser.error("Use positive runs and nonnegative warmup")
+    if opt.ur5_qwen35 and (opt.task != "RoboChallenge" or opt.robot_tag not in (None, "ur5")
+                           or opt.n_action_steps not in (None, 8) or opt.seed != 0
+                           or opt.prompt not in (None, "shred the paper")):
+        parser.error("--ur5-qwen35 requires the default UR5 prompt, seed 0 and 8 action steps")
     if opt.task == "RoboChallenge":
         if opt.vlm:
             parser.error("RoboChallenge loads the backbone specified in its training configuration")
@@ -152,6 +158,41 @@ def robochallenge(opt):
                 **summarize(handler.times))
 
 
+def ur5_offline(opt, jt, torch):
+    """Run the same upstream timing loop and hash the measured FP32 actions locally."""
+    from contextlib import nullcontext
+    from hashlib import sha256
+    import numpy as np
+    from jittor_starvla.ur5 import self_test
+
+    policy = import_module(BRIDGE).RoboChallengePolicy
+    original = policy.run_policy
+    digests = []
+    before = int(jt.core.backend_fallback_count()) if jt is not None else 0
+
+    def record(instance, *args, **kwargs):
+        result = original(instance, *args, **kwargs)
+        a = np.asarray(result, dtype="<f4")
+        if a.shape != (8, 8) or not np.isfinite(a).all():
+            raise ValueError("Expected finite 8 x 8 UR5 actions")
+        digests.append(sha256(a.tobytes()).hexdigest())
+        return result
+
+    hooks = self_test(policy, jt, torch) if jt is not None else nullcontext()
+    with hooks, patch.object(policy, "run_policy", record):
+        report = robochallenge(opt)
+    if len(digests) != opt.n_warmup + opt.n_runs:
+        raise RuntimeError("Incomplete UR5 self-test")
+    if jt is not None:
+        delta = int(jt.core.backend_fallback_count()) - before
+        if delta:
+            raise RuntimeError(f"UR5 backend fallbacks: {delta}")
+        report["fallback_delta"] = delta
+    report["timing"] = "run_policy including FP32 action checks"
+    report["action_sha256"] = digests[opt.n_warmup:]
+    return report
+
+
 def libero(opt, jt, torch):
     from jittor_starvla.oft import policy_server
 
@@ -183,6 +224,8 @@ def main(argv=None):
     report = dict(task=opt.task, backend=opt.backend, checkpoint=str(opt.checkpoint),
                   device="cuda", precision="bf16", n_runs=opt.n_runs, n_warmup=opt.n_warmup,
                   source_commit=checkout.SHA, dry_run=opt.dry_run)
+    if opt.ur5_qwen35:
+        report["profile"] = "ur5-qwen35"
     if not opt.dry_run:
         checkout.validate(opt.star)
         if not opt.checkpoint.is_file():
@@ -193,8 +236,14 @@ def main(argv=None):
         with redirect_stdout(sys.stderr):
             from jittor_starvla.sim_eval.backend import activate
 
+            if opt.ur5_qwen35:
+                from jittor_starvla.ur5 import check_weights
+                check_weights(opt.checkpoint)
             jt, torch = activate(opt)
-            report.update(robochallenge(opt) if opt.task == "RoboChallenge" else libero(opt, jt, torch))
+            if opt.ur5_qwen35:
+                report.update(ur5_offline(opt, jt, torch))
+            else:
+                report.update(robochallenge(opt) if opt.task == "RoboChallenge" else libero(opt, jt, torch))
     content = json.dumps(report, indent=2, allow_nan=False, ensure_ascii=False)
     if opt.output and not opt.dry_run:
         opt.output.parent.mkdir(exist_ok=True, parents=True)

@@ -1339,6 +1339,94 @@
         "zh": "只执行单卡单批次 _train_step。未运行完整训练循环、保存与恢复或多卡 DeepSpeed。",
         "en": "One single-GPU batch in _train_step. The complete training loop, save and resume, and distributed DeepSpeed remain untested."
       }
+    },
+    "robochallenge-cuda": {
+      "case": "robochallenge",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "bb8afbbb2840e3be000a66f0470dca0baf8a54f140d77655dee1fbdf333aa435",
+      "raw_sha256": "c7e1627859fa27dfd523bd55c01be3b46a9d7273c5f493cd4be5659b7fdb104b",
+      "reference_sha256": "4497259a655b7c82d8585774419586b7c8f85d3075b188c9b16af656b6d89f10",
+      "adapter_sha256": "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9",
+      "selection": {
+        "zh": "UR5 离线自测通过 192/192 个动作值",
+        "en": "UR5 offline self-test passed for 192/192 action values"
+      },
+      "passed_nodes": [
+        "examples/realRobots/RoboChallenge_table30v2/eval_files/local_self_test.py::main"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "仅覆盖固定权重的官方本地自测，未接入真机或远端评测。",
+        "en": "Pinned local self-test only. No robot or remote evaluation."
+      }
+    },
+    "cotrain-cuda": {
+      "case": "cotrain",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "0ab03508885ea8529e297ec38c7ebbf80a422fa74716f0093d2f0a994b6de555",
+      "raw_sha256": "8c6838fcf0e509a8d6b57e904a4e1ddb35b1eb26d8312e0f144c3e95f3195cd0",
+      "reference_sha256": "232f38f532d5767b3386b7ed49f6c47e87b0b3b5c9411cd271fee4bcba8346d5",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "selection": {
+        "zh": "图文与动作联合训练一步通过 20/20",
+        "en": "One joint language and action update passed 20/20 checks"
+      },
+      "passed_nodes": [
+        "starVLA/training/train_starvla_cotrain.py::VLAMTrainer::_train_step"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "只验证 QwenOFT 单卡一步，未运行默认 QwenGR00T 全量训练。",
+        "en": "Single-GPU QwenOFT step only. The full default QwenGR00T recipe remains untested."
+      }
     }
   },
   "checks": {
@@ -1778,16 +1866,19 @@
       "device": "cuda",
       "outcome": "mismatch",
       "summary": {
-        "zh": "真实权重推理完成，动作超差",
-        "en": "Checkpoint inference ran, actions exceeded tolerance"
+        "zh": "前段 124/124 相同，最终动作超差",
+        "en": "124/124 early checks exact, final actions outside tolerance"
       },
       "detail": {
-        "zh": "改用 CUDA BF16 后，两个后端均完成 xmove_pick 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 50 × 36 个 FP32 动作值中 588/1,800 符合容差，最大绝对差 0.00615228。尚未运行外部仿真器。",
-        "en": "Both backends completed ten sampling steps with the xmove_pick checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 50 × 36 denormalized FP32 action values, 588/1,800 met tolerance. The maximum absolute difference was 0.00615228. External simulation has not run."
+        "zh": "使用 xmove_pick 权重和相同的构造观测、指令与初始噪声。独立实验脚本保留填充掩码，调整全注意力的缩放顺序。视觉和语言路径采集的 124 个检查点完全相同，Jittor 回退 0 次。10 步采样后，反归一化的动作中有 637/1,800 个值在容差内，最大绝对差小于 0.00571276。尚未运行外部仿真器。",
+        "en": "The xmove_pick checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 637/1,800 denormalized action values were within tolerance, with maximum absolute error below 0.00571276. The external simulator has not run."
       },
       "scope_sha256": "b6f314675364316c70f4d17c6f552110caec600f29e7504d698316df20cb8039",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "evidence": [
+        "16775d51688ba07766621601c2295855bde7c0a18df216a9c1fbcc8092352820",
+        "695a73e4502377e5494cdf11733c912c1f029f7a88289d4f1c5bdbe7bfa8e255",
+        "a6c709c0dcd014ded6e88a0ee2cd954da2596b0f80756e0200bbaccc332fcc7e",
         "5e6d9c75974e2bd95a31e4b84dcbc5e388c207134f0c5dba2cd3caffeba389d3",
         "97b8160632162921affb14872a067436175bee2ec24f09af8b3c84c8d21182a5",
         "dbd10d3c99ee66c58d7cd9ac02fcdf107229efaf2603a2fd2aae24d37cefe5db",
@@ -1799,16 +1890,19 @@
       "device": "cuda",
       "outcome": "mismatch",
       "summary": {
-        "zh": "真实权重推理完成，动作超差",
-        "en": "Checkpoint inference ran, actions exceeded tolerance"
+        "zh": "前段 124/124 相同，最终动作超差",
+        "en": "124/124 early checks exact, final actions outside tolerance"
       },
       "detail": {
-        "zh": "改用 CUDA BF16 后，两个后端均完成 basic 权重的 10 步采样。使用同一份构造观测，像素、指令、状态和初始噪声均一致，Jittor 回退 0 次。反归一化的 40 × 78 个 FP32 动作值中 57/3,120 符合容差，最大绝对差 0.01171875。尚未运行外部仿真器。",
-        "en": "Both backends completed ten sampling steps with the basic checkpoint using CUDA BF16. The synthetic observation had identical pixels, instruction, state and initial noise. Jittor recorded zero fallbacks. Of the 40 × 78 denormalized FP32 action values, 57/3,120 met tolerance. The maximum absolute difference was 0.01171875. External simulation has not run."
+        "zh": "使用 basic 权重和相同的构造观测、指令与初始噪声。独立实验脚本保留填充掩码，调整全注意力的缩放顺序。视觉和语言路径采集的 124 个检查点完全相同，Jittor 回退 0 次。10 步采样后，反归一化的动作中有 153/3,120 个值在容差内，最大绝对差小于 0.00761722。尚未运行外部仿真器。",
+        "en": "The basic checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 153/3,120 denormalized action values were within tolerance, with maximum absolute error below 0.00761722. The external simulator has not run."
       },
       "scope_sha256": "77e1b3d67bdc91ec86fe622caa3d0656bb30fad0dbca9cd779ffa12b0ff96e64",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "evidence": [
+        "a425d44fd987d1c3ca7494f0e58a70a2a15caf8f06e362d23bdeeaa6e4494f01",
+        "56b611fdfe10f38b15d9fd9a6d6b3cefb029e9a33c350836a3252c3705316f41",
+        "b51720ba80a9ebc5b631bde287defa979af916f79556d2809669ad78837dd744",
         "818317f7ca724c562514ceac44572aff16bd4191460a6756c086bada5a999a27",
         "c9914700aa8f3fa73b23953b1dea1ca29765231936ba23cb47cbc6cef5d3eb42",
         "8e5572289e2a416562faf8ae0c0ab9e0c98193b2fcce57af0c6f2713c6b88529",
@@ -1860,18 +1954,26 @@
     },
     "robochallenge": {
       "device": "cuda",
-      "outcome": "mismatch",
+      "outcome": "passed",
       "summary": {
-        "zh": "UR5 数据转换通过，自测动作超差",
-        "en": "UR5 conversion passed, self-test actions exceeded tolerance"
+        "zh": "UR5 离线自测通过 192/192 个动作值",
+        "en": "UR5 offline self-test passed for 192/192 action values"
       },
       "detail": {
-        "zh": "Table30v2 第 188 条轨迹的 954 帧转换为 953 条记录，6,671 个状态值和 7,624 个动作值完全一致。采用第三方 Travor278 的 100 步碎纸任务权重和相同构造输入，预热一次后测三次。归一化动作仅 1/192 在容差内，实际动作 4/192，最大绝对差 0.010634。两个本地模拟请求都返回 HTTP 200，输入不同，仅验证通信。未使用真机。",
-        "en": "Table30v2 episode 188 yielded 953 records from 954 frames. All 6,671 state and 7,624 action values matched exactly. Using a third-party Travor278 100-step paper-shredding checkpoint and identical synthetic inputs, one warmup preceded three measured requests. Only 1/192 normalized and 4/192 physical action values met tolerance. Maximum absolute physical action difference was 0.010634. Both local mock requests returned HTTP 200 with different inputs, testing communication only. No robot was involved."
+        "zh": "第 188 条轨迹由 954 帧转换成 953 条记录，6,671 个状态值和 7,624 个动作值相同。第三方碎纸策略使用官方构造的同一观测，预热一次后测三次。原先实际动作仅 4/192 在容差内。修正分块累加和动作头精度后，首轮采集的 70 个检查点全部相同，三次归一化及反归一化动作分别有 192/192 个值完全相同。通过[仓库入口](benchmarks.md#ur5-qwen35)独立复测，最终动作与原生 PyTorch 参考逐字节相同。",
+        "en": "Episode 188 produced 953 records from 954 frames, matching all 6,671 state and 7,624 action values. The third-party paper-shredding policy used the same upstream synthetic observation for one warmup and three timed runs. Initially 4/192 physical action values were within tolerance. After adjusting the chunk scan and action head precision, all 70 first-call checkpoints matched exactly, as did 192/192 normalized and 192/192 physical action values. A separate [CLI run](benchmarks.en.md#ur5-qwen35) matched the native PyTorch action bytes."
       },
       "scope_sha256": "bb8afbbb2840e3be000a66f0470dca0baf8a54f140d77655dee1fbdf333aa435",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "adapter_sha256": "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9",
       "evidence": [
+        "4497259a655b7c82d8585774419586b7c8f85d3075b188c9b16af656b6d89f10",
+        "c7e1627859fa27dfd523bd55c01be3b46a9d7273c5f493cd4be5659b7fdb104b",
+        "d5c5e3d116cfc2e5deea35b738832b6390f7c7aae2a1af8541b6800ff92394ef",
+        "b69386902bc1bb3500b3aae9ff98ca1b2315fe59a2a8570129edbb07c1fef454",
+        "0127f5b0c8c570718231d97c7a0e5a63e9e5db0efa97ed2d2e7290d61ebcba2e",
+        "bda169ade0575cfda1a2babed4ad41f5a830484c0746c9244a211c083063ebb9",
+        "a6712498524b425ea3156ef4ee166127f7564e71cb6cae3e0dfd4cb8341ca266",
+        "d507c9549b3914450dfa25b27f60493f8fb9bdcb6fc5d862756b06b19397a85a",
         "e6e4f144d4f1b6472287825dd0d5d747571fe2fce950725215d22ff31c034c13",
         "f6d5a4c95f54682458b91f9c5486809ff66abec7836c3a0ae2da684bd2ec0bd4",
         "09ca263ebcbba917b8c5992f4d946d26f1a563bc19c71c2dca7e191b5c778edb",
@@ -1924,6 +2026,30 @@
         "08dd93bed5bb9ca56a3f01b3dd5084af7722275a63adabdf506e2d92634e620d",
         "c37e303a5152033250d08f61873f8e55b517fa475db6529d42c49944db2aa79c",
         "d158525c8da1fecacbbe8743a62186d3fc561226c01b272500f07ce6f55e7646"
+      ]
+    },
+    "cotrain": {
+      "device": "cuda",
+      "outcome": "passed",
+      "summary": {
+        "zh": "图文与动作联合训练一步通过 20/20",
+        "en": "One joint language and action update passed 20/20 checks"
+      },
+      "detail": {
+        "zh": "上游训练器分别读取一个 LIBERO-Goal 双相机动作样本和一个 MT50 图文样本。只训练语言末层 RMSNorm 和动作输出层。20 项中 13 项完全相同，7 项差异在容差内，超差元素由 1,344 个降至 0 个。38,407 个可训练参数全部更新，动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差 1.87 × 10⁻⁹ 以内。[单步设置](testing.md#cotrain-step)",
+        "en": "The upstream trainer used one two-camera LIBERO-Goal action sample and one MT50 image and instruction. Only the final language RMSNorm and action output layer were trainable. Thirteen checks matched exactly and seven were within tolerance. Out-of-tolerance elements fell from 1,344 to zero. All 38,407 trainable parameters changed. The maximum absolute action difference was 4.77 × 10⁻⁷ and the updated action weights differed by less than 1.87 × 10⁻⁹. [Step settings](testing.en.md#cotrain-step)"
+      },
+      "scope_sha256": "0ab03508885ea8529e297ec38c7ebbf80a422fa74716f0093d2f0a994b6de555",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "evidence": [
+        "232f38f532d5767b3386b7ed49f6c47e87b0b3b5c9411cd271fee4bcba8346d5",
+        "8c6838fcf0e509a8d6b57e904a4e1ddb35b1eb26d8312e0f144c3e95f3195cd0",
+        "f66663e1fb37d34642bf9488a6342006220cb24a4366b17b1dc790b67eb76672",
+        "844f7fde38585dc59362c6a6960634c0a1926090a334eab8fdab455a5c52d6ab",
+        "69742abf7498cdfa6580f472f54a17955b2f93376a40f42cfd5df66adb8c3788",
+        "76a662299f4af26895f597df8cb28d30cfb9a15644834ada721be0f65e40d83d",
+        "ab16b08bdb422430fb50958aa7bdd2427223615e3df6e6d39f5fa43f036ae1ed",
+        "8be89d9dd8e6a5526dc0c38af8b4e4fd7eadeac71ba8edca05fea0690dd7f95e"
       ]
     }
   }

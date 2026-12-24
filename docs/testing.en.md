@@ -61,6 +61,14 @@ The two checks used separate experiment launchers. The following settings identi
 2. Run single-process Accelerate with SDPA and batch size 1, without distributed DeepSpeed. Freeze the BF16 backbone and train only the FP32 final RMSNorm. Call `train_starvlm.VLAMTrainer._train_step` once with AdamW at `1e-5`, a loss multiplier of 0.1 and a gradient clipping limit of 1.
 3. Compare logits, raw and scaled losses, gradients at the optimizer step, initial weights, updated weights and their changes. The raw loss was 10.58133888 and the scaled loss was 1.05813396. [Results](validation.en.md#vlm-training) cover this step only.
 
+<a id="cotrain-step"></a>
+
+### One joint vision-language and action training step
+
+A separate experiment launcher used the CoTrainVLM configuration with the LIBERO QwenOFT 50k checkpoint. It called the upstream `train_starvla_cotrain.VLAMTrainer._train_step` once with one two-camera LIBERO-Goal sample (8 × 7 actions) and the MT50 image and instruction above. The single-GPU run scaled language loss by 0.1 and clipped gradients at 1. AdamW used `1e-5` for the final language RMSNorm and `1e-4` for the action output layer.
+
+The action branch reads features before the final normalization, so the RMSNorm gradient is absent after action backpropagation alone. Check it after the language branch runs. Jittor disabled autocast during image preprocessing and used ordered LayerNorm and fixed linear products only in the frozen action layers, preserving gradients in the final projection. Compare both outputs and losses, gradients before and after clipping, weights and updates. [Results](validation.en.md#cotrain) cover this step only.
+
 ## 2. Run upstream tests
 
 Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs all 64 cases from the twelve files in the upstream StarVLA `tests/` directory.

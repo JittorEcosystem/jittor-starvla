@@ -17,6 +17,30 @@ python run.py benchmark --backend jittor --checkpoint "$ckpt" \
 
 模仿另一台机械臂时使用 `--robot-tag arx5` 和匹配的策略。启动器临时纠正该提交中示例由 `simBenchmarks` 移到 `realRobots` 后遗留的导入路径。`--seed` 只固定输入图像。保留上游 `time.time()` 对 `run_policy` 的逐次计时，包含 PNG 解码、状态归一化、推理与动作反归一化。默认返回 8 × 8 动作。
 
+<a id="ur5-qwen35"></a>
+
+### UR5 固定权重对照
+
+使用 [Travor278 的 100 步碎纸策略](https://huggingface.co/Travor278/starvla-qwen35-08b-shred-scrap-paper-100step/tree/a5e3af48a61f50d1f969d71cbb0de9120a697ee6) 和 Transformers 5.3.0。将训练配置中的底座指向已准备的本地 Qwen3.5-0.8B 目录，保留配套的统计文件。`--ur5-qwen35` 会先检查权重摘要，只接受默认指令、种子 0 和 8 步 UR5 输出。两个环境使用相同的 cuBLAS 库与 [CUDA 设置](testing.md#acceptance-criteria)。
+
+```bash
+ckpt="$PWD/models/RoboChallenge/checkpoints/steps_100.safetensors"
+for backend in pytorch jittor; do
+  python run.py benchmark --backend "$backend" --checkpoint "$ckpt" --ur5-qwen35 \
+    --n-warmup 1 --n-runs 3 --output "outputs/ur5-$backend.json"
+done
+python - <<'PY'
+import json
+from pathlib import Path
+pt, jt = [json.loads(Path(f"outputs/ur5-{b}.json").read_bytes()) for b in ("pytorch", "jittor")]
+assert jt["fallback_delta"] == 0
+assert len(pt["action_sha256"]) == 3 and pt["action_sha256"] == jt["action_sha256"]
+print("UR5 3/3")
+PY
+```
+
+Jittor 在 CPU 执行抗锯齿双三次缩放。217 个语言输入 token 补齐为四块，每块 64 个 token，分块累加复用已有的三块实现。动作头以 FP32 执行有序归一化与线性计算。适配只作用于本次离线自测。每次输出按小端 FP32 计算 SHA-256，预热不计入三次正式结果。该模式计时包含动作检查，三个请求使用同一份观测。[结果与范围](validation.md#robochallenge)
+
 ## LIBERO 双图推理
 
 按[运行指南](upstream-guide.md)准备 4-in-1 策略与处理器。下面的常驻模型使用 [predict](../tools/predict.py) 的示例图和指令。每次从 `predict_action` 调用前计时至结果转成主机端列表，包含 8 × 7 的动作块，不包含模型加载、图片文件读取或仿真。
