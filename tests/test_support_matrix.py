@@ -224,7 +224,9 @@ class SupportMatrixTests(unittest.TestCase):
         _, scope, pins, runs, _ = self.data
         key, record = runs["discrete-diffusion", "cuda"]
         self.assertEqual(record["status"], "verified")
-        for mutation in (dict(launcher_sha256="b" * 64), dict(passed_nodes=record["passed_nodes"][:1])):
+        nodes = record["passed_nodes"]
+        for mutation in (dict(launcher_sha256="b" * 64), *(
+                dict(passed_nodes=nodes[:i] + nodes[i + 1:]) for i in range(len(nodes)))):
             with self.assertRaises(ValueError):
                 matrix.check_runs({key: dict(record, **mutation)}, scope["cases"], pins)
 

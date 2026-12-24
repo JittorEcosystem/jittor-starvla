@@ -12,8 +12,8 @@
 |---|---|
 | [单元测试](testing.md) | [CPU · 测试通过 64/64](validation.md#unit-tests) |
 | [LIBERO 物体操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO) | [NVIDIA / CUDA · 同输入数值对齐 2,000/2,000 回合](validation.md#libero) |
-| [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合](validation.md#libero-plus) |
-| [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合](validation.md#vla-arena) |
+| [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合 · 四套七类扰动补测通过](validation.md#libero-plus) |
+| [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合 · 四类场景双向回放通过](validation.md#vla-arena) |
 | [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 同输入数值对齐 500/500 回合 · MT50 全部 50 项补测通过](validation.md#metaworld) |
 | [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 冻结主干两步训练数值对齐通过](validation.md#qwenpi-training) |
 | [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 两种机器人闭环测试通过](validation.md#simplerenv) |
@@ -32,7 +32,7 @@
 | [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [未验证](validation.md#vlm-training) |
 | [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [未验证](validation.md#vln-training) |
 | [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
-| [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · 未训练动作头单帧推理对齐 224/224](validation.md#discrete-diffusion) |
+| [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · 常规推理与实时分块各对齐 224/224](validation.md#discrete-diffusion) |
 | [MiniCPM-RobotManip · LIBERO 微调](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip) | [未验证](validation.md#robotmanip) |
 | [NeuroVLA 历史状态支持](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/NeuralVLA) | [CPU · 历史状态窗口测试通过 144/144](validation.md#neural-vla) |
 | [Franka 实机操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka) | [未验证](validation.md#franka) |

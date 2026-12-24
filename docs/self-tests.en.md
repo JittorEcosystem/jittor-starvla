@@ -96,13 +96,15 @@ mt="$PWD/models/mt50-la"
 python run.py weights --benchmark MetaWorld --variant la_finetune --base --assets-only --directory "$vlm" --download
 python run.py weights --benchmark MetaWorld --variant la_finetune --directory "$mt" --download
 for backend in pytorch jittor; do
-  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" \
+  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" --rtc \
     --vlm "$vlm" --checkpoint "$mt/checkpoints/steps_60000_pytorch_model.pt" \
     --input "$PWD/observation.npz" --output "$out" || break
 done
 ```
 
 Only the vision-language backbone comes from the MT50 checkpoint. PyTorch initializes the discrete action head with seed 42. Jittor loads that same initial state. Both backends widen features to FP32 at the head boundary and run eight zero-temperature MaskGIT rounds. In `jittor.json`, `aligned` requires matching inputs and weights, exact equality of all 224 normalized action values and zero fallbacks. The untrained head is for numerical checks only. Never use these outputs to control a robot.
+
+With `--rtc`, the checker simulates consuming five actions, moves the remaining eleven to the start of the next chunk and calls upstream `predict_action_realtime` for five new actions. Both backends must preserve the eleven actions and run two decoding rounds. All 224 output values must match exactly. Omit `--rtc` on both runs for standard inference only. Use a fresh output directory for each comparison.
 
 ## Results
 

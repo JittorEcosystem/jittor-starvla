@@ -107,6 +107,10 @@
 
 [独立仿真成功](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030 · 两端均成功 7,353/10,030
 
+**单独补测 · 四套七类扰动补测通过**
+
+每套每类选一个任务，种子 7，初态 0。28 对回合的首图均相同。两端都完成 27/28，其中机器人初态扰动为 3/4，其余六类各 4/4。回放 PyTorch 轨迹，561/561 个动作块的 31,416 个值均在容差内，最大绝对差 7.15 × 10⁻⁷。四份套件 JSON 和分扰动统计已核对。
+
 在四套扰动任务上比较闭环表现，记录首个图像输入是否一致。
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
@@ -156,7 +160,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-libero-plus-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | 四套七类扰动补测通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-libero-plus-cuda) | — |
 
 </details>
 
@@ -169,6 +173,10 @@
 170 个任务和难度组合各 10 回合。116,511 份去重输入各 100 项检查通过。两端各有 53 个仅本端成功的回合。
 
 [独立仿真成功](#history) · PyTorch 374/1,700 · Jittor 374/1,700 · 两端均成功 321/1,700
+
+**单独补测 · 四类场景双向回放通过**
+
+每类执行第 0 回合。静态障碍、动态干扰、未见物体、长程任务依次使用任务号 0/1/2/3、难度 0/1/2/0、种子 7/11/13/17。两端都只完成长程任务，各成功 1/4。分别回放两端轨迹，每个方向 129/129 个动作块均在容差内，最大绝对差 9.54 × 10⁻⁷，夹爪开合判定全部一致。
 
 按任务、难度和回合评测安全、干扰、外推与长程操作。
 
@@ -361,7 +369,7 @@
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 同输入推理回归通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vla-arena-cuda) | 只验证策略推理。闭环成功率单列，未验收全部场景。 |
+| NVIDIA / CUDA | 四类场景双向回放通过 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-vla-arena-cuda) | — |
 
 </details>
 
@@ -792,9 +800,9 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 离散扩散动作建模
 
-**未训练动作头单帧推理对齐 224/224**
+**常规推理与实时分块各对齐 224/224**
 
-真实 RoboTwin 三视角图像和指令，MT50 第 60,000 步 Qwen2.5-VL-3B 主干，两个后端共用种子 42 初始化的 36 层动作头。核对了 1,381 个状态张量。常规 MaskGIT 解码 8 轮，16 × 14 个归一化动作值逐值相同，回退 0 次。另一次带中间输出采集的对照中，462 个检查点全部相同。这里验证模型计算路径，不含训练后策略表现或实时分块解码。[复现步骤](self-tests.md)
+真实 RoboTwin 三视角图像和指令，MT50 第 60,000 步 Qwen2.5-VL-3B 主干，种子 42 初始化的共享 36 层动作头。两端 1,381 个状态张量相同。常规推理执行 8 轮，实时分块模拟执行前 5 步后保留余下的 11 步，用 2 轮补出 5 步。两次各 224 个归一化动作值均逐值一致，回退为零。此前常规推理单独采集的 462 个检查点也全部一致。动作头未训练，未评测任务成功率或实时延迟。[复现步骤](self-tests.md)
 
 运行上游离散扩散模型示例。
 
@@ -802,7 +810,7 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 单帧确定性推理，未训练动作头 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-discrete-diffusion-cuda) | — |
+| NVIDIA / CUDA | 确定性单帧推理与实时分块，未训练动作头 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-discrete-diffusion-cuda) | — |
 
 <a id="robotmanip"></a>
 
@@ -1064,18 +1072,45 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 28 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft_4in1 · BF16 + FP32 head
 - 2 x RGB + text -> 8x7
 - 整项验收目标 · 4 suite JSON files and per-perturbation counts
-- Jittor SHA-256 `8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f`
-- PyTorch SHA-256 `6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6`
+- Jittor SHA-256 `066ca31b0e5f5ef59f54c3eb07df1c6d28ad3439b236dd706586e42fe3fd65c6`
+- PyTorch SHA-256 `36410de8e7bf7dd9c21a1133598439f3b8848146cb48cf6c3215eae86403d8ec`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/LIBERO-plus::LIBERO-plus::predict_action`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Light_Conditions::seed_7::episode_0`
 
 </details>
 
@@ -1085,18 +1120,21 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + text -> 8x7
 - 整项验收目标 · record outcomes by task, difficulty and seed
-- Jittor SHA-256 `3f2407b8749e2109506dafe3dfa0c8fa12ad38111dc3ba607b176fd58c3de7ae`
-- PyTorch SHA-256 `2fc0d38165bc021540ab9a2ee4dc0ec90c111ead7440aff14203a81ee67cd0fc`
+- Jittor SHA-256 `048a6bf361b5d13856cb5159f1a05201e2de2e8cd4c084cf18934b435edfc793`
+- PyTorch SHA-256 `d0d003b85da64d6c9d1831ff1fbe658ea56a6cb06004fa12de651ff01ba5ae40`
 
 <details>
 <summary>已通过节点</summary>
 
-- `examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action`
+- `examples/simBenchmarks/VLA-Arena::safety_static_obstacles::task_0::level_0::seed_7::episode_0`
+- `examples/simBenchmarks/VLA-Arena::distractor_dynamic_distractors::task_1::level_1::seed_11::episode_0`
+- `examples/simBenchmarks/VLA-Arena::extrapolation_unseen_objects::task_2::level_2::seed_13::episode_0`
+- `examples/simBenchmarks/VLA-Arena::long_horizon::task_3::level_0::seed_17::episode_0`
 
 </details>
 
@@ -1465,18 +1503,19 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 2 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenDiscreteDiffusion · BF16 MT50 backbone, FP32 head
 - RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds
-- 整项验收目标 · action head and end-to-end inference against PyTorch
-- Jittor SHA-256 `82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a`
-- PyTorch SHA-256 `650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9`
+- 整项验收目标 · action head and end-to-end inference against PyTorch, including RTC with a five-step delay and an unchanged 11-step prefix
+- Jittor SHA-256 `f3548c9db522592064a8440a7277cdbff02fce57831c216b9fb1ab1d7cf31928`
+- PyTorch SHA-256 `087495db60c176eb194b1d30887c1fba8c9109d2ab7922419ac7092fbb693976`
 
 <details>
 <summary>已通过节点</summary>
 
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
+- `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action_realtime`
 - `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
 
 </details>

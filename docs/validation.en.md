@@ -107,6 +107,10 @@ Episode 0 for each perturbation. All 100 checks passed on each of 496,798 distin
 
 [Task success](#history) · PyTorch 7,567/10,030 · Jittor 7,582/10,030 · Both 7,353/10,030
 
+**Separate follow-up · Follow-up passed across four suites and seven perturbation types**
+
+One task per perturbation type in each suite, seed 7 and initial state 0. First images matched for all 28 pairs. Both backends completed the same 27/28 episodes, including 3/4 for changed robot initial states and 4/4 for each other category. Replay of PyTorch observations passed 561/561 action chunks, with all 31,416 values within tolerance and a maximum absolute difference of 7.15 × 10⁻⁷. The four suite JSON files and category counts were checked.
+
 Compare closed-loop performance on four perturbed suites and check the first image inputs.
 
 [`examples/simBenchmarks/LIBERO-plus`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus)
@@ -156,7 +160,7 @@ Combined digest of 943 reports · SHA-256 `651afaea62a8497f8c68d4b1ddfe895b51ee1
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-libero-plus-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Follow-up passed across four suites and seven perturbation types · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-libero-plus-cuda) | — |
 
 </details>
 
@@ -169,6 +173,10 @@ Combined digest of 943 reports · SHA-256 `651afaea62a8497f8c68d4b1ddfe895b51ee1
 Ten episodes per task and difficulty combination across 170 combinations. All 100 checks passed on each of 116,511 distinct inputs. Each backend succeeded alone in 53 episodes.
 
 [Task success](#history) · PyTorch 374/1,700 · Jittor 374/1,700 · Both 321/1,700
+
+**Separate follow-up · Bidirectional replay passed in four scenarios**
+
+Episode 0 for each of static obstacles, dynamic distractors, unseen objects and long-horizon manipulation. The respective task IDs were 0/1/2/3, levels 0/1/2/0 and seeds 7/11/13/17. Both backends completed only the long-horizon task, giving 1/4 each. In each replay direction 129/129 action chunks met tolerance. The maximum absolute difference was 9.54 × 10⁻⁷ and all gripper decisions matched.
 
 Evaluate safety, distractors, extrapolation and long-horizon tasks by task, difficulty and episode.
 
@@ -361,7 +369,7 @@ Combined digest of 181 reports · SHA-256 `4581cf16b5e6fce971b4c0e7bdc673126de01
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Same-input regression passed · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vla-arena-cuda) | Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending. |
+| NVIDIA / CUDA | Bidirectional replay passed in four scenarios · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-vla-arena-cuda) | — |
 
 </details>
 
@@ -792,9 +800,9 @@ No device results recorded.
 
 ## Discrete diffusion for actions
 
-**Single-frame inference with untrained head matched 224/224**
+**Standard and real-time decoding each matched 224/224**
 
-One real three-view RoboTwin observation and instruction, a Qwen2.5-VL-3B backbone from MT50 step 60,000 and a shared 36-block head initialized with seed 42. The two backends matched 1,381 state tensors. After eight standard MaskGIT rounds all 16 × 14 normalized actions matched exactly with zero fallbacks. A separate instrumented comparison matched all 462 checkpoints. This checks model execution only. Trained policy performance and real-time chunking are outside this result. [Reproduction](self-tests.en.md)
+One real three-view RoboTwin observation and instruction, a Qwen2.5-VL-3B backbone from MT50 step 60,000 and a shared 36-block action head initialized with seed 42. The 1,381 state tensors matched. Standard inference ran eight rounds. Real-time chunking preserved the eleven actions left after consuming five, then decoded five new actions in two rounds. All 224 values matched exactly in each mode with zero fallbacks. An earlier instrumented standard run matched all 462 checkpoints. The head is untrained. Task success and real-time latency were not evaluated. [Reproduction](self-tests.en.md)
 
 Run the upstream discrete diffusion example.
 
@@ -802,7 +810,7 @@ Run the upstream discrete diffusion example.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Single-frame deterministic inference with an untrained head · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-discrete-diffusion-cuda) | — |
+| NVIDIA / CUDA | Deterministic single-frame and real-time decoding with an untrained head · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-discrete-diffusion-cuda) | — |
 
 <a id="robotmanip"></a>
 
@@ -1064,18 +1072,45 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 28 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft_4in1 · BF16 + FP32 head
 - 2 x RGB + text -> 8x7
 - Full acceptance target · 4 suite JSON files and per-perturbation counts
-- Jittor SHA-256 `8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f`
-- PyTorch SHA-256 `6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6`
+- Jittor SHA-256 `066ca31b0e5f5ef59f54c3eb07df1c6d28ad3439b236dd706586e42fe3fd65c6`
+- PyTorch SHA-256 `36410de8e7bf7dd9c21a1133598439f3b8848146cb48cf6c3215eae86403d8ec`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/LIBERO-plus::LIBERO-plus::predict_action`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_spatial::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_object::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_goal::Light_Conditions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Background_Textures::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Robot_Initial_States::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Camera_Viewpoints::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Language_Instructions::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Sensor_Noise::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Objects_Layout::seed_7::episode_0`
+- `examples/simBenchmarks/LIBERO-plus::libero_10::Light_Conditions::seed_7::episode_0`
 
 </details>
 
@@ -1085,18 +1120,21 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · qwen3_oft · BF16 + FP32 head
 - RGB + text -> 8x7
 - Full acceptance target · record outcomes by task, difficulty and seed
-- Jittor SHA-256 `3f2407b8749e2109506dafe3dfa0c8fa12ad38111dc3ba607b176fd58c3de7ae`
-- PyTorch SHA-256 `2fc0d38165bc021540ab9a2ee4dc0ec90c111ead7440aff14203a81ee67cd0fc`
+- Jittor SHA-256 `048a6bf361b5d13856cb5159f1a05201e2de2e8cd4c084cf18934b435edfc793`
+- PyTorch SHA-256 `d0d003b85da64d6c9d1831ff1fbe658ea56a6cb06004fa12de651ff01ba5ae40`
 
 <details>
 <summary>Passed nodes</summary>
 
-- `examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action`
+- `examples/simBenchmarks/VLA-Arena::safety_static_obstacles::task_0::level_0::seed_7::episode_0`
+- `examples/simBenchmarks/VLA-Arena::distractor_dynamic_distractors::task_1::level_1::seed_11::episode_0`
+- `examples/simBenchmarks/VLA-Arena::extrapolation_unseen_objects::task_2::level_2::seed_13::episode_0`
+- `examples/simBenchmarks/VLA-Arena::long_horizon::task_3::level_0::seed_17::episode_0`
 
 </details>
 
@@ -1465,18 +1503,19 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 2 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenDiscreteDiffusion · BF16 MT50 backbone, FP32 head
 - RoboTwin RGB x 3 and instruction, shared untrained 36-block MaskGIT head, 8 deterministic rounds
-- Full acceptance target · action head and end-to-end inference against PyTorch
-- Jittor SHA-256 `82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a`
-- PyTorch SHA-256 `650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9`
+- Full acceptance target · action head and end-to-end inference against PyTorch, including RTC with a five-step delay and an unchanged 11-step prefix
+- Jittor SHA-256 `f3548c9db522592064a8440a7277cdbff02fce57831c216b9fb1ab1d7cf31928`
+- PyTorch SHA-256 `087495db60c176eb194b1d30887c1fba8c9109d2ab7922419ac7092fbb693976`
 
 <details>
 <summary>Passed nodes</summary>
 
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
+- `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action_realtime`
 - `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
 
 </details>

@@ -96,13 +96,15 @@ mt="$PWD/models/mt50-la"
 python run.py weights --benchmark MetaWorld --variant la_finetune --base --assets-only --directory "$vlm" --download
 python run.py weights --benchmark MetaWorld --variant la_finetune --directory "$mt" --download
 for backend in pytorch jittor; do
-  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" \
+  ".venv-$backend/bin/python" tools/check_discrete.py --backend "$backend" --rtc \
     --vlm "$vlm" --checkpoint "$mt/checkpoints/steps_60000_pytorch_model.pt" \
     --input "$PWD/observation.npz" --output "$out" || break
 done
 ```
 
 仅从 MT50 策略载入视觉语言主干。PyTorch 以种子 42 初始化离散动作头，Jittor 读取同一份初始权重。两端都在动作头入口将特征转成 FP32，使用零温度完成 8 轮 MaskGIT 解码。`jittor.json` 中的 `aligned` 要求输入、权重一致，224 个归一化动作值逐值相同且回退为零。动作头没有经过训练，输出只用于数值检查，不能用于控制机器人。
+
+加上 `--rtc` 后，程序模拟已经执行前 5 步，将剩余 11 步移到下一块开头，再调用上游 `predict_action_realtime` 补出 5 步。两端都必须保留这 11 步，完成 2 轮解码，且新动作块的 224 个值逐值相同。只检查常规推理时，在两端都省略 `--rtc`。每次对照使用新的输出目录。
 
 ## 查看结果
 

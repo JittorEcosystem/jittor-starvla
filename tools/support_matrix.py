@@ -219,8 +219,9 @@ def check_runs(runs, cases, current):
                 launcher = ROOT / "tools/check_discrete.py"
                 require(run.get("launcher_sha256") == hashlib.sha256(launcher.read_bytes()).hexdigest(),
                         "Discrete diffusion launcher changed")
-                require({node.split("::")[-1] for node in nodes} == {"predict_action", "MaskGIT"},
-                        "Missing end-to-end or action-head check")
+                require({node.split("::")[-1] for node in nodes} ==
+                        {"predict_action", "predict_action_realtime", "MaskGIT"},
+                        "Missing standard, real-time or action-head check")
             if key[0] == "openlambda":
                 require(run.get("launcher_sha256") == openlambda_launchers(), f"OpenLambda code changed: {run_id}")
                 prefix = "examples/modelExtensions/OpenLambda/test_lambda0.py::test_"

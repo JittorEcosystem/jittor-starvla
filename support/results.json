@@ -300,8 +300,8 @@
       "device": "cuda",
       "engine": "jittor",
       "hardware": "NVIDIA GeForce RTX 4090",
-      "status": "partial",
-      "full_scope": false,
+      "status": "verified",
+      "full_scope": true,
       "pins": {
         "package": "jittor-starvla",
         "version": "2.0.0.dev2",
@@ -315,15 +315,42 @@
         }
       },
       "scope_sha256": "45ca7dd70600f7f0103114f344173f565953884299ce9353cf79224c6770e8b6",
-      "raw_sha256": "8d8c7ce93520949a3128164dd88910bf4bd30c6e5610e4f4618a256f7b6a442f",
-      "reference_sha256": "6de9d18d0d3da1a68d717c39dacde4b4605d1458a9da134a2da55b28d47c3da6",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "raw_sha256": "066ca31b0e5f5ef59f54c3eb07df1c6d28ad3439b236dd706586e42fe3fd65c6",
+      "reference_sha256": "36410de8e7bf7dd9c21a1133598439f3b8848146cb48cf6c3215eae86403d8ec",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "selection": {
-        "zh": "策略推理通过 110/110",
-        "en": "Policy checks passed 110/110"
+        "zh": "四套七类扰动补测通过",
+        "en": "Follow-up passed across four suites and seven perturbation types"
       },
       "passed_nodes": [
-        "examples/simBenchmarks/LIBERO-plus::LIBERO-plus::predict_action"
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Background_Textures::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Robot_Initial_States::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Camera_Viewpoints::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Language_Instructions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Sensor_Noise::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Objects_Layout::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_spatial::Light_Conditions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Background_Textures::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Robot_Initial_States::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Camera_Viewpoints::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Language_Instructions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Sensor_Noise::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Objects_Layout::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_object::Light_Conditions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Background_Textures::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Robot_Initial_States::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Camera_Viewpoints::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Language_Instructions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Sensor_Noise::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Objects_Layout::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_goal::Light_Conditions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Background_Textures::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Robot_Initial_States::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Camera_Viewpoints::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Language_Instructions::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Sensor_Noise::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Objects_Layout::seed_7::episode_0",
+        "examples/simBenchmarks/LIBERO-plus::libero_10::Light_Conditions::seed_7::episode_0"
       ],
       "setup_ok": true,
       "teardown_ok": true,
@@ -334,9 +361,9 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true,
-      "limitations": {
-        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
-        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      "rollout_note": {
+        "zh": "每套每类选一个任务，种子 7，初态 0。28 对回合的首图均相同。两端都完成 27/28，其中机器人初态扰动为 3/4，其余六类各 4/4。回放 PyTorch 轨迹，561/561 个动作块的 31,416 个值均在容差内，最大绝对差 7.15 × 10⁻⁷。四份套件 JSON 和分扰动统计已核对。",
+        "en": "One task per perturbation type in each suite, seed 7 and initial state 0. First images matched for all 28 pairs. Both backends completed the same 27/28 episodes, including 3/4 for changed robot initial states and 4/4 for each other category. Replay of PyTorch observations passed 561/561 action chunks, with all 31,416 values within tolerance and a maximum absolute difference of 7.15 × 10⁻⁷. The four suite JSON files and category counts were checked."
       }
     },
     "vla-arena-cuda": {
@@ -344,8 +371,8 @@
       "device": "cuda",
       "engine": "jittor",
       "hardware": "NVIDIA GeForce RTX 4090",
-      "status": "partial",
-      "full_scope": false,
+      "status": "verified",
+      "full_scope": true,
       "pins": {
         "package": "jittor-starvla",
         "version": "2.0.0.dev2",
@@ -359,15 +386,18 @@
         }
       },
       "scope_sha256": "dfc3bf808ca42cb60ceb748c19358d8ef77ce8a20ae7eb10ed19521f1c6109ec",
-      "raw_sha256": "3f2407b8749e2109506dafe3dfa0c8fa12ad38111dc3ba607b176fd58c3de7ae",
-      "reference_sha256": "2fc0d38165bc021540ab9a2ee4dc0ec90c111ead7440aff14203a81ee67cd0fc",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "raw_sha256": "048a6bf361b5d13856cb5159f1a05201e2de2e8cd4c084cf18934b435edfc793",
+      "reference_sha256": "d0d003b85da64d6c9d1831ff1fbe658ea56a6cb06004fa12de651ff01ba5ae40",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "selection": {
-        "zh": "策略推理通过 110/110",
-        "en": "Policy checks passed 110/110"
+        "zh": "四类场景双向回放通过",
+        "en": "Bidirectional replay passed in four scenarios"
       },
       "passed_nodes": [
-        "examples/simBenchmarks/VLA-Arena::VLA-Arena::new_embodiment::predict_action"
+        "examples/simBenchmarks/VLA-Arena::safety_static_obstacles::task_0::level_0::seed_7::episode_0",
+        "examples/simBenchmarks/VLA-Arena::distractor_dynamic_distractors::task_1::level_1::seed_11::episode_0",
+        "examples/simBenchmarks/VLA-Arena::extrapolation_unseen_objects::task_2::level_2::seed_13::episode_0",
+        "examples/simBenchmarks/VLA-Arena::long_horizon::task_3::level_0::seed_17::episode_0"
       ],
       "setup_ok": true,
       "teardown_ok": true,
@@ -378,9 +408,9 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true,
-      "limitations": {
-        "zh": "只验证策略推理。闭环成功率单列，未验收全部场景。",
-        "en": "Policy inference only. Rollout outcomes are tracked separately. Full simulation coverage is pending."
+      "rollout_note": {
+        "zh": "每类执行第 0 回合。静态障碍、动态干扰、未见物体、长程任务依次使用任务号 0/1/2/3、难度 0/1/2/0、种子 7/11/13/17。两端都只完成长程任务，各成功 1/4。分别回放两端轨迹，每个方向 129/129 个动作块均在容差内，最大绝对差 9.54 × 10⁻⁷，夹爪开合判定全部一致。",
+        "en": "Episode 0 for each of static obstacles, dynamic distractors, unseen objects and long-horizon manipulation. The respective task IDs were 0/1/2/3, levels 0/1/2/0 and seeds 7/11/13/17. Both backends completed only the long-horizon task, giving 1/4 each. In each replay direction 129/129 action chunks met tolerance. The maximum absolute difference was 9.54 × 10⁻⁷ and all gripper decisions matched."
       }
     },
     "simplerenv-cuda": {
@@ -1152,16 +1182,17 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "12bc646abd1a0cb86b4067f9fe0c99440fc93ba7bf949def1f4725a0f8ad4744",
-      "raw_sha256": "82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a",
-      "reference_sha256": "650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "scope_sha256": "c7d3a62ac34f4c3a3020350db79614b8fee0ed32d717aa6793f7429e7d52e2ee",
+      "raw_sha256": "f3548c9db522592064a8440a7277cdbff02fce57831c216b9fb1ab1d7cf31928",
+      "reference_sha256": "087495db60c176eb194b1d30887c1fba8c9109d2ab7922419ac7092fbb693976",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "selection": {
-        "zh": "单帧确定性推理，未训练动作头",
-        "en": "Single-frame deterministic inference with an untrained head"
+        "zh": "确定性单帧推理与实时分块，未训练动作头",
+        "en": "Deterministic single-frame and real-time decoding with an untrained head"
       },
       "passed_nodes": [
         "examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action",
+        "examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action_realtime",
         "starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT"
       ],
       "setup_ok": true,
@@ -1173,7 +1204,7 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true,
-      "launcher_sha256": "9e24f76e46ed1cfa5f0e0f3ac26e7dc4ed5624b51b12d59baa66aa5b7574fa1a"
+      "launcher_sha256": "c2a8415dc23f61f7672f979c5516e112400a96625be3ae638cf1128d4543b887"
     }
   },
   "checks": {
@@ -1181,22 +1212,25 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "未训练动作头单帧推理对齐 224/224",
-        "en": "Single-frame inference with untrained head matched 224/224"
+        "zh": "常规推理与实时分块各对齐 224/224",
+        "en": "Standard and real-time decoding each matched 224/224"
       },
       "detail": {
-        "zh": "真实 RoboTwin 三视角图像和指令，MT50 第 60,000 步 Qwen2.5-VL-3B 主干，两个后端共用种子 42 初始化的 36 层动作头。核对了 1,381 个状态张量。常规 MaskGIT 解码 8 轮，16 × 14 个归一化动作值逐值相同，回退 0 次。另一次带中间输出采集的对照中，462 个检查点全部相同。这里验证模型计算路径，不含训练后策略表现或实时分块解码。[复现步骤](self-tests.md)",
-        "en": "One real three-view RoboTwin observation and instruction, a Qwen2.5-VL-3B backbone from MT50 step 60,000 and a shared 36-block head initialized with seed 42. The two backends matched 1,381 state tensors. After eight standard MaskGIT rounds all 16 × 14 normalized actions matched exactly with zero fallbacks. A separate instrumented comparison matched all 462 checkpoints. This checks model execution only. Trained policy performance and real-time chunking are outside this result. [Reproduction](self-tests.en.md)"
+        "zh": "真实 RoboTwin 三视角图像和指令，MT50 第 60,000 步 Qwen2.5-VL-3B 主干，种子 42 初始化的共享 36 层动作头。两端 1,381 个状态张量相同。常规推理执行 8 轮，实时分块模拟执行前 5 步后保留余下的 11 步，用 2 轮补出 5 步。两次各 224 个归一化动作值均逐值一致，回退为零。此前常规推理单独采集的 462 个检查点也全部一致。动作头未训练，未评测任务成功率或实时延迟。[复现步骤](self-tests.md)",
+        "en": "One real three-view RoboTwin observation and instruction, a Qwen2.5-VL-3B backbone from MT50 step 60,000 and a shared 36-block action head initialized with seed 42. The 1,381 state tensors matched. Standard inference ran eight rounds. Real-time chunking preserved the eleven actions left after consuming five, then decoded five new actions in two rounds. All 224 values matched exactly in each mode with zero fallbacks. An earlier instrumented standard run matched all 462 checkpoints. The head is untrained. Task success and real-time latency were not evaluated. [Reproduction](self-tests.en.md)"
       },
-      "scope_sha256": "12bc646abd1a0cb86b4067f9fe0c99440fc93ba7bf949def1f4725a0f8ad4744",
-      "adapter_sha256": "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf",
+      "scope_sha256": "c7d3a62ac34f4c3a3020350db79614b8fee0ed32d717aa6793f7429e7d52e2ee",
+      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
       "evidence": [
         "650caf8fd42b105528ead774da5af1d942113ee59e81337861f46370214162f9",
         "82df7ccadb950f41bf23c2d5f537cf4a49469ac4f11f2a7822f72382b32e486a",
         "b2b343cc073abc8f6a2aa9e2baac1f7c9f035fbfe0602970204a2e6284a301a5",
         "3ebfdf3cbae69988b6066849ca9298312f430a72d1f2777f6ce4e557c8835a16",
         "a8ff4dce3f6fff22eb6f6212e6733530b224acd688258a6c3744e39a8d895d94",
-        "1e1e0c7ee1e33e368f01f54175ca9abd5478970ba795dfdacfab0ee323586651"
+        "1e1e0c7ee1e33e368f01f54175ca9abd5478970ba795dfdacfab0ee323586651",
+        "087495db60c176eb194b1d30887c1fba8c9109d2ab7922419ac7092fbb693976",
+        "f3548c9db522592064a8440a7277cdbff02fce57831c216b9fb1ab1d7cf31928",
+        "5635e0d3af140befac7b4a590142910b9feab7cd2f82f3f2c5e602d60aa62354"
       ]
     },
     "libero": {
@@ -1301,7 +1335,9 @@
         "832328c9993df63373a9caf608e9bb000bee865b23be11a1687c60eb9771ba79",
         "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
         "8518d9aff771217bf7da6c41d3a60a85f76d4eceb43ec05fecff4ec8e497415c",
-        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328",
+        "54554196b2dc49cef9c29728bcd8b0e78244970eb5ff41ff6051111192c34658",
+        "e6e2887acf9589d61991ab5e165f8f92803c3779cd0281a67a106de369097412"
       ],
       "points": 110,
       "exact": 108
@@ -1323,7 +1359,9 @@
         "cb7bc4212b8bb005a5d92680ef87f2aac304454a1d0fd01051206729f98227c1",
         "577f9f53b631efb416310aee9323dd1e972fbf5d2adc8879c5055d4382abd250",
         "7450ef5d392cb969512104e33564fd1936becdce59f2f60d3e8e5ad43e1dbd64",
-        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328"
+        "fd2d1801782be2830daefc206677a6784df6f03112c124d3bcd74bf3ad72e328",
+        "3244245ab622c3639991e85422e24c2c9575eb80538482c21a1900d74ee2f394",
+        "2da75ed03e615fbe65b81ad3cd743120d02add7d6a4c53ff03e8331abf1cb42b"
       ],
       "points": 110,
       "exact": 108
