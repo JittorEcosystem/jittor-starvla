@@ -770,11 +770,17 @@ No device results recorded.
 
 ## Vision-language model training
 
+**One final RMSNorm training step passed 7/7 checks**
+
+Both backends used the same MT50 image, instruction and DOMINO weights. All 13,858,560 logits, raw and scaled losses, initial and updated weights and weight changes matched exactly. Of 2,560 gradients, 24 differed by at most 1.46 × 10⁻¹¹ and none exceeded tolerance. AdamW changed all 2,560 trainable parameters. [Training setup and import order](testing.en.md#ee6d-vlm)
+
 Exercise the training loop on vision-language data.
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| NVIDIA / CUDA | One final RMSNorm training step passed 7/7 checks · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | One single-GPU batch in _train_step. The complete training loop, save and resume, and distributed DeepSpeed remain untested. |
 
 <a id="vln-training"></a>
 
@@ -816,11 +822,18 @@ Run the upstream discrete diffusion example.
 
 ## MiniCPM-RobotManip · LIBERO fine-tuning
 
+**Data and masks 128/128, loss checks passed on all four suites**
+
+Each of the four EE6D suites contributed 32 windows. CPU and RTX 4090 used the same 128 windows. States, 30 future actions and validity masks matched exactly. The masked reduction of squared adjacent action differences agreed within 1.17 × 10⁻¹⁰. Model training loss was not evaluated. [Sampling and calculation](testing.en.md#ee6d-vlm)
+
 Fine-tune the released MiniCPM-RobotManip model on LIBERO.
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-No device results recorded.
+| Device | Selected scope | Full acceptance | Evidence | Not covered |
+|---|---|---|---|---|
+| CPU | Data and masks 128/128, loss checks passed on all four suites · AMD EPYC 7543 32-Core Processor | Partial | [Execution summary](#execution-robotmanip-cpu) | Covers data transforms, 80-dimensional packing and masked reduction. Model loading and fine-tuning remain untested. |
+| NVIDIA / CUDA | Data and masks 128/128, loss checks passed on all four suites · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-robotmanip-cuda) | Covers data transforms, 80-dimensional packing and masked reduction. Model loading and fine-tuning remain untested. |
 
 <a id="neural-vla"></a>
 
@@ -1497,6 +1510,27 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 
 </details>
 
+<a id="execution-vlm-training-cuda"></a>
+
+### [Vision-language model training](#vlm-training) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
+- MT50 button-press-topdown-v3, one RGB frame and the task instruction, batch 1
+- Full acceptance target · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
+- Jittor SHA-256 `514a07cee09149ca4493c0ebfa682cd28a1a4c37a86b23245b10022704311bef`
+- PyTorch SHA-256 `d476907c0323dafdf9a2f7410abf323c419c73766d90a091c85755666de515b8`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `starVLA/training/train_starvlm.py::VLAMTrainer::_train_step`
+
+</details>
+
 <a id="execution-discrete-diffusion-cuda"></a>
 
 ### [Discrete diffusion for actions](#discrete-diffusion) · NVIDIA / CUDA
@@ -1517,6 +1551,50 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action_realtime`
 - `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
+
+</details>
+
+<a id="execution-robotmanip-cpu"></a>
+
+### [MiniCPM-RobotManip · LIBERO fine-tuning](#robotmanip) · CPU
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7543 32-Core Processor · MiniCPM-RobotManip · FP32 data and loss checks
+- LIBERO EE6D, four suites, 20 Hz, state at t and actions at t+1 through t+30
+- Full acceptance target · Fine-tune the released model on LIBERO and compare gradients and updated parameters
+- Jittor SHA-256 `4f8b538a114c4672fc11ad2ea47f776049e350701c8ce7aa355c5ca66eb57f54`
+- PyTorch SHA-256 `f56f41992982c9f41fbc6935a9bd367b752380198a7bf18c778cdb3171a7d571`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py`
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig`
+
+</details>
+
+<a id="execution-robotmanip-cuda"></a>
+
+### [MiniCPM-RobotManip · LIBERO fine-tuning](#robotmanip) · NVIDIA / CUDA
+
+| Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · MiniCPM-RobotManip · FP32 data and loss checks
+- LIBERO EE6D, four suites, 20 Hz, state at t and actions at t+1 through t+30
+- Full acceptance target · Fine-tune the released model on LIBERO and compare gradients and updated parameters
+- Jittor SHA-256 `75d472fbbced03804d7001854ae461006a8e991ad8c9d3bc7a056ac50806611e`
+- PyTorch SHA-256 `4ac7c4a0cd4285c9e5993b2c332927fe1ce89f41d300098eb3200bbaa98beece`
+
+<details>
+<summary>Passed nodes</summary>
+
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py`
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig`
 
 </details>
 

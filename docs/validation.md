@@ -770,11 +770,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 视觉语言模型训练
 
+**末层 RMSNorm 单步训练通过 7/7**
+
+使用同一张 MT50 图像、任务指令和 DOMINO 权重。13,858,560 个 logits、原始损失、缩放损失、更新前后权重及更新量完全相同。2,560 个梯度中有 24 个存在差异，最大绝对差 1.46 × 10⁻¹¹，超差 0 个。AdamW 实际更新全部 2,560 个可训练参数。[训练设置与导入顺序](testing.md#ee6d-vlm)
+
 在视觉语言数据上验证训练流程。
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| NVIDIA / CUDA | 末层 RMSNorm 单步训练通过 7/7 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 只执行单卡单批次 _train_step。未运行完整训练循环、保存与恢复或多卡 DeepSpeed。 |
 
 <a id="vln-training"></a>
 
@@ -816,11 +822,18 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## MiniCPM-RobotManip · LIBERO 微调
 
+**数据与掩码 128/128，四套损失对比通过**
+
+四套真实 EE6D 数据各取 32 个连续窗口。CPU 和 RTX 4090 使用相同的 128 个窗口。两端的状态、未来 30 步动作和有效维度掩码完全相同。用相邻动作差的平方检查掩码归约，最大绝对差 1.17 × 10⁻¹⁰ 以内，未测模型训练损失。[抽样与计算方法](testing.md#ee6d-vlm)
+
 在 LIBERO 上微调已发布的 MiniCPM-RobotManip 模型。
 
 [`examples/modelExtensions/MiniCPM-RobotManip`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip)
 
-尚无设备验证记录。
+| 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
+|---|---|---|---|---|
+| CPU | 数据与掩码 128/128，四套损失对比通过 · AMD EPYC 7543 32-Core Processor | 部分验证 | [执行摘要](#execution-robotmanip-cpu) | 覆盖数据变换、80 维打包和掩码损失归约。未载入模型权重或微调。 |
+| NVIDIA / CUDA | 数据与掩码 128/128，四套损失对比通过 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-robotmanip-cuda) | 覆盖数据变换、80 维打包和掩码损失归约。未载入模型权重或微调。 |
 
 <a id="neural-vla"></a>
 
@@ -1497,6 +1510,27 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 
 </details>
 
+<a id="execution-vlm-training-cuda"></a>
+
+### [视觉语言模型训练](#vlm-training) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
+- MT50 button-press-topdown-v3, one RGB frame and the task instruction, batch 1
+- 整项验收目标 · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
+- Jittor SHA-256 `514a07cee09149ca4493c0ebfa682cd28a1a4c37a86b23245b10022704311bef`
+- PyTorch SHA-256 `d476907c0323dafdf9a2f7410abf323c419c73766d90a091c85755666de515b8`
+
+<details>
+<summary>已通过节点</summary>
+
+- `starVLA/training/train_starvlm.py::VLAMTrainer::_train_step`
+
+</details>
+
 <a id="execution-discrete-diffusion-cuda"></a>
 
 ### [离散扩散动作建模](#discrete-diffusion) · NVIDIA / CUDA
@@ -1517,6 +1551,50 @@ Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action`
 - `examples/modelExtensions/DiscreteDiffusion::QwenDiscreteDiffusion::predict_action_realtime`
 - `starVLA/model/modules/action_model/LayerwiseDiscreteDiffusion_ActionHeader.py::LayerwiseDiscreteDiffusionActionHead::MaskGIT`
+
+</details>
+
+<a id="execution-robotmanip-cpu"></a>
+
+### [MiniCPM-RobotManip · LIBERO 微调](#robotmanip) · CPU
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- AMD EPYC 7543 32-Core Processor · MiniCPM-RobotManip · FP32 data and loss checks
+- LIBERO EE6D, four suites, 20 Hz, state at t and actions at t+1 through t+30
+- 整项验收目标 · Fine-tune the released model on LIBERO and compare gradients and updated parameters
+- Jittor SHA-256 `4f8b538a114c4672fc11ad2ea47f776049e350701c8ce7aa355c5ca66eb57f54`
+- PyTorch SHA-256 `f56f41992982c9f41fbc6935a9bd367b752380198a7bf18c778cdb3171a7d571`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py`
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig`
+
+</details>
+
+<a id="execution-robotmanip-cuda"></a>
+
+### [MiniCPM-RobotManip · LIBERO 微调](#robotmanip) · NVIDIA / CUDA
+
+| 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | 0 | 0 |
+
+- NVIDIA GeForce RTX 4090 · MiniCPM-RobotManip · FP32 data and loss checks
+- LIBERO EE6D, four suites, 20 Hz, state at t and actions at t+1 through t+30
+- 整项验收目标 · Fine-tune the released model on LIBERO and compare gradients and updated parameters
+- Jittor SHA-256 `75d472fbbced03804d7001854ae461006a8e991ad8c9d3bc7a056ac50806611e`
+- PyTorch SHA-256 `4ac7c4a0cd4285c9e5993b2c332927fe1ce89f41d300098eb3200bbaa98beece`
+
+<details>
+<summary>已通过节点</summary>
+
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/install_modality.py`
+- `examples/modelExtensions/MiniCPM-RobotManip/train_files/data_registry/data_config.py::MiniCPMRobotManipLiberoEE6DConfig`
 
 </details>
 

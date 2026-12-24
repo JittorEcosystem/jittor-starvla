@@ -12,7 +12,8 @@
     "roboscope",
     "openlambda",
     "umi-pretraining",
-    "neural-vla"
+    "neural-vla",
+    "robotmanip"
   ],
   "cases": {
     "unit-tests": {
@@ -329,11 +330,11 @@
         "en": "Exercise the training loop on vision-language data."
       },
       "profile": {
-        "model": "upstream recipe",
-        "input": "starVLA/training/train_starvlm.py",
-        "precision": "upstream config",
-        "device": "pending",
-        "acceptance": "define and review the exact workload before claiming support"
+        "model": "DOMINO Qwen3-VL-4B-Instruct-Action, step 100000",
+        "input": "MT50 button-press-topdown-v3, one RGB frame and the task instruction, batch 1",
+        "precision": "BF16 backbone, FP32 final RMSNorm",
+        "device": "CUDA",
+        "acceptance": "Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights"
       }
     },
     "vln-training": {
@@ -395,11 +396,11 @@
         "en": "Fine-tune the released MiniCPM-RobotManip model on LIBERO."
       },
       "profile": {
-        "model": "upstream recipe",
-        "input": "examples/modelExtensions/MiniCPM-RobotManip",
-        "precision": "upstream config",
-        "device": "pending",
-        "acceptance": "define and review the exact workload before claiming support"
+        "model": "MiniCPM-RobotManip",
+        "input": "LIBERO EE6D, four suites, 20 Hz, state at t and actions at t+1 through t+30",
+        "precision": "FP32 data and loss checks",
+        "device": "CPU / CUDA",
+        "acceptance": "Fine-tune the released model on LIBERO and compare gradients and updated parameters"
       }
     },
     "neural-vla": {
