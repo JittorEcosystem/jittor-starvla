@@ -55,8 +55,9 @@ class UR5Test(unittest.TestCase):
 
     def test_only_unaffected_workloads_accept_the_previous_tree(self):
         old = "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c"
-        self.assertTrue(support_matrix.matches_adapter("qwenpi-training", old))
+        self.assertTrue(support_matrix.matches_adapter("vlm-training", old))
+        self.assertFalse(support_matrix.matches_adapter("qwenpi-training", old))
         self.assertFalse(support_matrix.matches_adapter("robochallenge", old))
         self.assertFalse(support_matrix.matches_adapter("unknown", old))
         with patch.object(support_matrix, "adapter_digest", return_value="1" * 64):
-            self.assertFalse(support_matrix.matches_adapter("qwenpi-training", old))
+            self.assertFalse(support_matrix.matches_adapter("vlm-training", old))

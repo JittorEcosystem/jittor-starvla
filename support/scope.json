@@ -106,10 +106,10 @@
       },
       "profile": {
         "model": "QwenPI / Qwen3.5-0.8B",
-        "input": "libero_goal, batch 1, two updates",
+        "input": "libero_goal, batch 1, five consecutive training steps",
         "precision": "BF16 / FP32 optimizer",
         "device": "CUDA",
-        "acceptance": "finite loss, trainable gradients, two updates and checkpoint, frozen backbone"
+        "acceptance": "frozen backbone, finite losses and gradients, five optimizer steps including one zero-LR step, four weight updates and final checkpoint"
       }
     },
     "simplerenv": {

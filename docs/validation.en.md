@@ -466,9 +466,9 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 ## LIBERO · QwenPI training
 
-**Two frozen-backbone training steps passed parity checks**
+**Five consecutive frozen-backbone steps passed parity checks**
 
-LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. Dropout masks were also fixed for parity. In a separate run, the public Jittor launcher completed two steps and saved a checkpoint on a 112-frame trajectory without injecting comparison inputs. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
+LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -476,7 +476,7 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Single GPU, frozen backbone, two fixed-input steps · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-qwenpi-training-cuda) | — |
+| NVIDIA / CUDA | Single GPU with frozen backbone, five steps and four nonzero learning rate updates · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -1221,19 +1221,22 @@ Offline checks do not count as simulator episodes.
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 3 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
-- libero_goal, batch 1, two updates
-- Full acceptance target · finite loss, trainable gradients, two updates and checkpoint, frozen backbone
-- Jittor SHA-256 `7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde`
-- PyTorch SHA-256 `993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724`
+- libero_goal, batch 1, five consecutive training steps
+- Full acceptance target · frozen backbone, finite losses and gradients, five optimizer steps including one zero-LR step, four weight updates and final checkpoint
+- Jittor SHA-256 `4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949`
+- PyTorch SHA-256 `bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e`
 
 <details>
 <summary>Passed nodes</summary>
 
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>

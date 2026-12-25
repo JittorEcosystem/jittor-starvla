@@ -1140,17 +1140,20 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
-      "raw_sha256": "7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde",
-      "reference_sha256": "993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "8a33b95dcc67dc18ccd8a9ad80fa03ac01ac4ac8c745bf76ea4bc132b4e41804",
+      "raw_sha256": "4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949",
+      "reference_sha256": "bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "selection": {
-        "zh": "单卡冻结主干，固定输入两步",
-        "en": "Single GPU, frozen backbone, two fixed-input steps"
+        "zh": "单卡冻结主干，5 个训练步，4 次非零学习率更新",
+        "en": "Single GPU with frozen backbone, five steps and four nonzero learning rate updates"
       },
       "passed_nodes": [
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1",
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5",
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint"
       ],
       "setup_ok": true,
@@ -1884,26 +1887,29 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "冻结主干两步训练数值对齐通过",
-        "en": "Two frozen-backbone training steps passed parity checks"
+        "zh": "冻结主干连续 5 步训练数值对齐通过",
+        "en": "Five consecutive frozen-backbone steps passed parity checks"
       },
       "detail": {
-        "zh": "LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。对照时还固定了每步的 dropout 掩码。公开 Jittor 入口另用一条 112 帧轨迹独立完成两步和最终保存，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)",
-        "en": "LIBERO-Goal, single-GPU ZeRO-2, batch size 1. Both backends received identical initial weights, processed inputs, noise and timesteps. Of 100 forward checks, 99 matched exactly. The first loss differed by 1.19 × 10⁻⁷ within tolerance. All 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas per step met tolerance. Learning rates were 0 and 2 × 10⁻⁸, so the first step left weights unchanged. All 834 saved tensors matched exactly with zero skipped steps or fallbacks. Dropout masks were also fixed for parity. In a separate run, the public Jittor launcher completed two steps and saved a checkpoint on a 112-frame trajectory without injecting comparison inputs. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)"
+        "zh": "LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步的输入、噪声、时间步及 dropout 掩码。250 项前向检查全部通过，其中 247 项完全相同，3 个损失值相差 1.19 × 10⁻⁷。每步核对 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，全部满足容差和全零一致性要求。学习率依次为 0、2、4、6、8 乘以 10⁻⁸，后 4 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 1 个不同，绝对差 3.73 × 10⁻⁹。对照无跳步、无后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 5 步并保存模型，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)",
+        "en": "LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)"
       },
-      "scope_sha256": "12e73da24f7860d3255d9a70971b3404b0b70805384481acbf492fe4349d8029",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "8a33b95dcc67dc18ccd8a9ad80fa03ac01ac4ac8c745bf76ea4bc132b4e41804",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "evidence": [
-        "993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724",
-        "7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde",
-        "5add295e509afd7f63bcee59a96db51c206458ec8459aed54016ea098c07de5d",
-        "d3f33eacbdabb093e7e23f184e0b2cd4f5eda375211b41095fb4a2f538d3fea7",
-        "98b1c7619cd8cd7020a1db3ed9daa335eab323ee245f05c2a894447f980fc0bb",
-        "646a768013331e10d758251a240c93e2f37dbea7b1e6d0422aa150dd9e37396a",
-        "30ade6180d7ceff3e3392d3f0b56402e3f38e91c491ab645c09314ad5d42e018",
-        "8c9ed92e31d9a5d99d3e05259498c38ad32436d1b06cd48aeb8c302d909b2b12",
-        "5fbd5b85fde73b2359fc8523bf6ab906ed47084f48a0006e1997e2a97d35d049",
-        "05dc0e2c50c5b1316d3217879d964df52520b401e5e79e4a59cd539907669b73"
+        "bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e",
+        "4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949",
+        "ec91083687ac299555517045c4f42b0bfbfdc1bfa9eafec53f75482b4ef746c9",
+        "8a1d30cfa5887e707ba8827357d1500e3028f713d34569f61b6a3a7383568637",
+        "83963b7babb391388112716bbdc9f8e0abacdb93441c0c286d004c32a9985e0f",
+        "9d1d0c85d9f2a298e5e26172719e6385617b445585c88d89ba3efbe0e469a0d3",
+        "d3495083b08e36f25b3ed5dd040414fdc955f974f1e9119c56f345525b751a48",
+        "8d2c07257cc3554c77b339ed90d3b814b2b261e1cba54c3314cecd584a9322d3",
+        "df9d0ff18191077f96ea32ac8ed229371e9458594d411fc3356d707391517259",
+        "f555945c6dce53b84f096b1eef70d867551482ef647acaccc6d3e76f69448ed2",
+        "42219567d1605543077e777cd56700710a56c4be711556f94c0aff30a18642e9",
+        "05dc0e2c50c5b1316d3217879d964df52520b401e5e79e4a59cd539907669b73",
+        "ff6e8319b843963380dc9206de0b9e656cba5a33adcd7a5196c762f1a752bb46"
       ]
     },
     "metaworld": {

@@ -2,6 +2,26 @@
 from types import MethodType
 
 
+def _future_tokens(weight, batch, jt):
+    """Match the BF16 gradient boundary before summing two expanded token copies."""
+    if batch != 2 or str(weight.dtype).split(".")[-1] != "bfloat16":
+        return weight.unsqueeze(0).expand(batch, -1, -1)
+
+    class RepeatTokens(jt.Function):
+        def execute(self, weight):
+            with jt.flag_scope(amp_reg=0, no_fuse=1):
+                return weight.unsqueeze(0).expand(2, -1, -1).float()
+
+        def grad(self, dy):
+            # The concatenation uses FP32 features. Its backward casts each
+            # copy to the token dtype before the expansion sums both copies.
+            with jt.flag_scope(amp_reg=0, no_fuse=1):
+                copies = dy.bfloat16().float()
+                return (copies[0] + copies[1]).bfloat16()
+
+    return RepeatTokens.apply(weight)
+
+
 def install_head_precision(head, jt, torch):
     """Keep the original Jittor-backed model, weights, randomness, layers and loss.
 
@@ -23,7 +43,7 @@ def install_head_precision(head, jt, torch):
             ids = torch.arange(action_features.shape[1], dtype=torch.long, device=actions.device)
             action_features = action_features + self.position_embedding(ids).unsqueeze(0)
         batch = vl_embs_list[0].shape[0]
-        future = self.future_tokens.weight.unsqueeze(0).expand(batch, -1, -1)
+        future = _future_tokens(self.future_tokens.weight, batch, jt)
         features = [future, action_features]
         if state_features is not None:
             features.insert(0, state_features)
