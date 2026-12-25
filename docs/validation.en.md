@@ -760,9 +760,9 @@ Prepare handheld demonstrations and run pretraining.
 
 ## Vision-language and action co-training
 
-**One joint language and action update passed 20/20 checks**
+**Joint training passed 100/100 checks over 5 steps**
 
-The upstream trainer used one two-camera LIBERO-Goal action sample and one MT50 image and instruction. Only the final language RMSNorm and action output layer were trainable. Thirteen checks matched exactly and seven were within tolerance. Out-of-tolerance elements fell from 1,344 to zero. All 38,407 trainable parameters changed. The maximum absolute action difference was 4.77 × 10⁻⁷ and the updated action weights differed by less than 1.87 × 10⁻⁹. [Step settings](testing.en.md#cotrain-step)
+Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 100 checks, 44 matched exactly and 56 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. [Training setup](testing.en.md#cotrain-step)
 
 Train on a mix of vision-language and robot action data.
 
@@ -770,15 +770,15 @@ Train on a mix of vision-language and robot action data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | One joint language and action update passed 20/20 checks · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Single-GPU QwenOFT step only. The full default QwenGR00T recipe remains untested. |
+| NVIDIA / CUDA | Joint training passed 100/100 checks over 5 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Five single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested. |
 
 <a id="vlm-training"></a>
 
 ## Vision-language model training
 
-**One final RMSNorm training step passed 7/7 checks**
+**Final RMSNorm training passed 35/35 checks over 5 steps**
 
-Both backends used the same MT50 image, instruction and DOMINO weights. All 13,858,560 logits, raw and scaled losses, initial and updated weights and weight changes matched exactly. Of 2,560 gradients, 24 differed by at most 1.46 × 10⁻¹¹ and none exceeded tolerance. AdamW changed all 2,560 trainable parameters. [Training setup and import order](testing.en.md#ee6d-vlm)
+With the DOMINO weights and five MT50 image and instruction pairs, 26 checks matched exactly and 9 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at each step. Maximum absolute differences were 5.82 × 10⁻¹¹ for gradients and 1.91 × 10⁻⁶ for unscaled loss. [Training setup](testing.en.md#ee6d-vlm)
 
 Exercise the training loop on vision-language data.
 
@@ -786,7 +786,7 @@ Exercise the training loop on vision-language data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | One final RMSNorm training step passed 7/7 checks · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | One single-GPU batch in _train_step. The complete training loop, save and resume, and distributed DeepSpeed remain untested. |
+| NVIDIA / CUDA | Final RMSNorm training passed 35/35 checks over 5 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Five consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
 
 <a id="vln-training"></a>
 
@@ -946,33 +946,21 @@ Local tiny λ₀ model, data contracts and checkpoints. Full-size weights and si
 
 ## SIMPLE humanoid manipulation
 
-**124/124 early checks exact, final actions outside tolerance**
-
-The xmove_pick checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 637/1,800 denormalized action values were within tolerance, with maximum absolute error below 0.00571276. The external simulator has not run.
-
-Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
+Lambda0 server and external evaluator. The [offline comparison](lambda-sim.en.md#aligned-cuda) used the released xmove_pick weights and four synthetic observations. All 7,200 action values matched exactly. Simulator episodes remain untested.
 
 [`examples/simBenchmarks/SIMPLE`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | 124/124 early checks exact, final actions outside tolerance | Unverified | — | Full acceptance criteria not met. |
+Offline checks do not count as simulator episodes.
 
 <a id="humano"></a>
 
 ## HUMANO humanoid manipulation
 
-**124/124 early checks exact, final actions outside tolerance**
-
-The basic checkpoint received identical synthetic observations, instructions and initial noise. An experimental launcher preserved the padding mask and adjusted the scaling order in full attention. All 124 sampled vision and language checkpoints matched exactly with zero Jittor fallbacks. After ten sampling steps, 153/3,120 denormalized action values were within tolerance, with maximum absolute error below 0.00761722. The external simulator has not run.
-
-Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs.
+Lambda0 server and external evaluator. The [offline comparison](lambda-sim.en.md#aligned-cuda) used the released basic weights and four synthetic observations. All 12,480 action values matched exactly. Simulator episodes remain untested.
 
 [`examples/simBenchmarks/HUMANO`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO)
 
-| Device | Selected scope | Full acceptance | Evidence | Not covered |
-|---|---|---|---|---|
-| NVIDIA / CUDA | 124/124 early checks exact, final actions outside tolerance | Unverified | — | Full acceptance criteria not met. |
+Offline checks do not count as simulator episodes.
 
 ## Execution summaries
 
@@ -1525,10 +1513,10 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
-- One LIBERO-Goal two-view action sample and one MT50 image with its task prompt
+- Five two-view LIBERO-Goal action windows and five MT50 image and instruction pairs, one per branch per step
 - Full acceptance target · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
-- Jittor SHA-256 `8c6838fcf0e509a8d6b57e904a4e1ddb35b1eb26d8312e0f144c3e95f3195cd0`
-- PyTorch SHA-256 `232f38f532d5767b3386b7ed49f6c47e87b0b3b5c9411cd271fee4bcba8346d5`
+- Jittor SHA-256 `19c71874e215114559a55eefd9f6e4c008c0f5c760d4ef10e599bb16a12007c6`
+- PyTorch SHA-256 `ce6c0ec46f954e3695ed28ef9881cc340d1be2f09f4dc7ece2e444c608764c47`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1546,10 +1534,10 @@ Lambda0 policy server and external evaluator. Tiny model probes do not count as 
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
-- MT50 button-press-topdown-v3, one RGB frame and the task instruction, batch 1
+- Five MT50 first frames with their task instructions, batch size 1 per update
 - Full acceptance target · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
-- Jittor SHA-256 `514a07cee09149ca4493c0ebfa682cd28a1a4c37a86b23245b10022704311bef`
-- PyTorch SHA-256 `d476907c0323dafdf9a2f7410abf323c419c73766d90a091c85755666de515b8`
+- Jittor SHA-256 `3abaf4b8e515c89a7b539105025de21b130e69b6d71e0292c88369d20ced45b6`
+- PyTorch SHA-256 `b707b4fbee17292630a326b5293b1e932913fe985227ad0ec40ffcb15c0bc786`
 
 <details>
 <summary>Passed nodes</summary>

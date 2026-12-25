@@ -315,7 +315,7 @@
       },
       "profile": {
         "model": "LIBERO Qwen3-VL-4B-OFT 50k",
-        "input": "One LIBERO-Goal two-view action sample and one MT50 image with its task prompt",
+        "input": "Five two-view LIBERO-Goal action windows and five MT50 image and instruction pairs, one per branch per step",
         "precision": "BF16 backbone, FP32 trainable parameters",
         "device": "CUDA",
         "acceptance": "Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights"
@@ -331,7 +331,7 @@
       },
       "profile": {
         "model": "DOMINO Qwen3-VL-4B-Instruct-Action, step 100000",
-        "input": "MT50 button-press-topdown-v3, one RGB frame and the task instruction, batch 1",
+        "input": "Five MT50 first frames with their task instructions, batch size 1 per update",
         "precision": "BF16 backbone, FP32 final RMSNorm",
         "device": "CUDA",
         "acceptance": "Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights"
@@ -536,13 +536,13 @@
         "examples/simBenchmarks/SIMPLE"
       ],
       "scope": {
-        "zh": "Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。",
-        "en": "Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs."
+        "zh": "Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#aligned-cuda)使用真实 xmove_pick 权重和 4 组合成观测，7,200 个动作值完全相同。尚未验证外部仿真回合。",
+        "en": "Lambda0 server and external evaluator. The [offline comparison](lambda-sim.en.md#aligned-cuda) used the released xmove_pick weights and four synthetic observations. All 7,200 action values matched exactly. Simulator episodes remain untested."
       },
       "profile": {
         "model": "Lambda0 / xmove_pick",
-        "input": "SIMPLE observations",
-        "precision": "checkpoint dtype",
+        "input": "SIMPLE observations (offline diagnostic: four synthetic observations with paired initial noise)",
+        "precision": "BF16 policy, FP32 velocity updates",
         "device": "NVIDIA CUDA",
         "acceptance": "paired checkpoint prediction (50 x 36) and evaluator episode"
       }
@@ -552,13 +552,13 @@
         "examples/simBenchmarks/HUMANO"
       ],
       "scope": {
-        "zh": "Lambda0 策略服务与外部评测器入口。微型模型探测不等于真实仿真。",
-        "en": "Lambda0 policy server and external evaluator. Tiny model probes do not count as simulator runs."
+        "zh": "Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#aligned-cuda)使用真实 basic 权重和 4 组合成观测，12,480 个动作值完全相同。尚未验证外部仿真回合。",
+        "en": "Lambda0 server and external evaluator. The [offline comparison](lambda-sim.en.md#aligned-cuda) used the released basic weights and four synthetic observations. All 12,480 action values matched exactly. Simulator episodes remain untested."
       },
       "profile": {
         "model": "Lambda0 / basic",
-        "input": "HUMANO observations",
-        "precision": "checkpoint dtype",
+        "input": "HUMANO observations (offline diagnostic: four synthetic observations with paired initial noise)",
+        "precision": "BF16 policy, FP32 velocity updates",
         "device": "NVIDIA CUDA",
         "acceptance": "paired checkpoint prediction (40 x 78) and evaluator episode"
       }

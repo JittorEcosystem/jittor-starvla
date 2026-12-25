@@ -19,6 +19,21 @@ The CPU probe uses the upstream tiny λ₀ model and text processor fixture. It 
 
 On Linux CPU, both backends passed both in-process probes. SIMPLE returned a finite 50 × 36 action array and HUMANO returned 40 × 78. Neither Jittor run increased the fallback counter. These checks do not compare the values across backends.
 
+<a id="aligned-cuda"></a>
+
+## Optional Jittor CUDA alignment
+
+Add `--aligned-cuda` after the `--` in the server commands below and explicitly supply `--dtype bfloat16 --inference-steps 10`. Use a dedicated Jittor CUDA process with one request at a time. This option is limited to SIMPLE `xmove_pick` (embodiment 7, action space 3) and the HUMANO `basic` suite (`humano_basic__G1WholebodyGroundBoxPickTeleop`). The default launch path is unchanged.
+
+| Policy | First input, 10 denoising steps | Final actions across four inputs |
+| --- | --- | --- |
+| SIMPLE | 255/255 passed | 4 × 50 × 36, all 7,200 values matched exactly |
+| HUMANO | 255/255 passed | 4 × 40 × 78, all 12,480 values matched exactly |
+
+Each offline comparison used the released weights and four synthetic observations with distinct images, states and initial noise. The first observation was traced. For each policy 245 checks matched exactly and 10 FP32 encoder inputs were within tolerance. An independent run repeated the first case without layer tracing. Another worker per backend processed three new requests in sequence. Both runs recorded zero backend fallbacks. Each backend digest combines the four output NPZ digests in this order. SIMPLE used in-process server calls and HUMANO used the policy’s `predict` method. The first case also passed through the actual `launch` and `_serve` entry points using `--aligned-cuda`. The test replaced the final network listeners with in-process callbacks and reproduced the same actions. This repeat adds no new observations. Network transport and external simulator episodes remain untested.
+
+The experiment supplied identical initial action noise to both backends. The server flag does not control noise, and a shared seed alone cannot guarantee identical noise. The adapter uses Jittor cuBLASLt, fixes the normalization reduction order, handles attention masks and GELU precision, and multiplies velocity by the FP32 step size as in the reference. Direct division by the step count produced a rounding difference at step 8. Discard the model when the worker exits. Jittor and OpenLambda sources remain unchanged.
+
 ## SIMPLE
 
 SIMPLE is a six-task humanoid benchmark distinct from SimplerEnv. Follow the [SIMPLE evaluation guide](https://github.com/LambdaHumanoid/openlambda/blob/7f7646937bd27245d56b9bc9be6b6cac6653ba1e/docs/simple_evaluation.md) for the simulator, task assets and pinned OpenLambda checkout. Download the matching task directory from [SIMPLE checkpoints](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints), including the processor, weights and normalization statistics.

@@ -37,6 +37,53 @@ class LambdaServerTests(unittest.TestCase):
                 self.assertTrue(plan["probe"])
                 boot.assert_not_called()
 
+    def test_aligned_cuda_plans(self):
+        for name, args in [
+            ("SIMPLE", ["--model", "weights/xmove_pick"]),
+            ("HUMANO", ["--suite", "basic", "--dataset", "humano_basic__G1WholebodyGroundBoxPickTeleop"]),
+        ]:
+            with self.subTest(benchmark=name), redirect_stdout(io.StringIO()) as out, \
+                    patch.object(server, "_bootstrap") as boot, patch.object(server, "_python", return_value=None):
+                server.launch(name, "jittor", ".", args + ["--aligned-cuda", "--dtype=bfloat16",
+                                                          "--inference-steps", "10"], dry_run=True)
+                plan = json.loads(out.getvalue())
+                self.assertTrue(plan["aligned_cuda"])
+                self.assertNotIn("--aligned-cuda", plan["arguments"])
+                self.assertIn("--dtype=bfloat16", plan["arguments"])
+                boot.assert_not_called()
+
+    def test_alignment_is_opt_in_and_restricted(self):
+        flags = ["--model", "xmove_pick", "--dtype", "bfloat16", "--inference-steps", "10"]
+        self.assertEqual(server._aligned_flags("SIMPLE", "pytorch", "cpu", flags), (False, flags))
+        for backend, extra in [
+            ("pytorch", []), ("jittor", ["--device=cpu"]), ("jittor", ["--inference-steps=9"]),
+            ("jittor", ["--model=other"]), ("jittor", ["--default-embodiment-id=5"]),
+            ("jittor", ["--dtype=float32"]), ("jittor", ["--aligned-cuda"]),
+        ]:
+            with self.subTest(backend=backend, extra=extra), self.assertRaises(ValueError):
+                server.launch("SIMPLE", backend, ".", flags + ["--aligned-cuda"] + extra, dry_run=True)
+        with self.assertRaisesRegex(ValueError, "HUMANO"):
+            server.launch("HUMANO", "jittor", ".", flags[2:] + ["--aligned-cuda", "--suite=basic",
+                                                                "--dataset=other"], dry_run=True)
+
+    def test_alignment_preserved_across_exec_and_removed_from_upstream(self):
+        flags = ["--model", "xmove_pick", "--dtype", "bfloat16", "--inference-steps", "10", "--aligned-cuda"]
+        with patch.object(server, "_python", return_value=Path(sys.executable)), \
+                patch.object(os, "execve", side_effect=SystemExit) as execute, self.assertRaises(SystemExit):
+            server.launch("SIMPLE", "jittor", ".", flags)
+        self.assertIn("--aligned-cuda", execute.call_args.args[1])
+        jt, torch = object(), object()
+        with patch.object(server, "_python", return_value=None), patch.object(server.checkout, "validate"), \
+                patch.object(server, "_bootstrap", return_value=(jt, torch)), \
+                patch("jittor_starvla.lambda_cuda.profile") as profile, \
+                patch.object(server, "_serve", side_effect=RuntimeError("end worker")) as serve, \
+                self.assertRaisesRegex(RuntimeError, "end worker"):
+            server.launch("SIMPLE", "jittor", ".", flags)
+        profile.assert_called_once_with("SIMPLE", jt, torch)
+        profile.return_value.__enter__.assert_called_once()
+        profile.return_value.__exit__.assert_called_once()
+        self.assertNotIn("--aligned-cuda", serve.call_args.args[-1])
+
     def test_options_preserve_explicit_simple_arguments(self):
         original = ["--model", "my model", "--device=cpu", "--port=9123",
                     "--default-embodiment-id=4", "--default-action-space-id", "3"]

@@ -106,13 +106,24 @@ def matches_adapter(task, recorded):
         "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
         "behavior", "evodexbench", "robodojo", "vln-ce",
     }
-    # The Franka name alias is visible only with its own PYTHONPATH entry.
-    # Require both the reviewed tree and an exact reconstruction of its parent.
-    if current != "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b":
+    # Only the two Lambda0 servers use the optional CUDA profile. Check the
+    # tested tree, then reconstruct the unmodified parent for older records.
+    if current != "dbd5ea7d07f2ae0183d00f4b1a8383fe3bea89e07a003bd39872f2f601bad272":
         return False
+    if task in ("simple", "humano"):
+        return False
+    root = ROOT / "jittor_starvla"
+    old_files = sorted(set(root.rglob("*.py")) - {root / "lambda_cuda.py"})
+    base = hashlib.sha256()
+    for file in old_files:
+        base.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
+        base.update(hashlib.sha256(file.read_bytes()).digest())
+    if base.hexdigest() != "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b":
+        return False
+    # The Franka name alias is visible only with its own PYTHONPATH entry.
     franka = ROOT / "jittor_starvla/franka_client"
     added = {franka / "__init__.py", franka / "websocketclient.py"}
-    files = sorted(set((ROOT / "jittor_starvla").rglob("*.py")) - added)
+    files = [file for file in old_files if file not in added]
     parent = hashlib.sha256()
     for file in files:
         parent.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
@@ -122,7 +133,7 @@ def matches_adapter(task, recorded):
     if recorded == parent.hexdigest():
         return task == "robochallenge"
     # Only the optional UR5 launcher imports the added module.
-    if task not in unaffected | {"qwenpi-training", "vlm-training", "robotmanip", "cotrain", "simple", "humano"}:
+    if task not in unaffected | {"qwenpi-training", "vlm-training", "robotmanip", "cotrain"}:
         return False
     ur5 = ROOT / "jittor_starvla/ur5.py"
     previous = hashlib.sha256()
@@ -488,7 +499,10 @@ def render(data, lang):
         ),
         "",
         f"[{records}](validation{suffix}) · "
-        f"[{tr('验收标准与复现方法', 'Acceptance criteria and reproduction')}](testing{suffix}#acceptance-criteria)",
+        f"[{tr('验收标准与复现方法', 'Acceptance criteria and reproduction')}](testing{suffix}#acceptance-criteria)" " · "
+        f"[{tr('SIMPLE 与 HUMANO 离线策略对照', 'SIMPLE and HUMANO offline policy checks')}]"
+        f"(lambda-sim{suffix}#aligned-cuda) · "
+        f"[{tr('其他离线实验', 'Other offline experiments')}](development{suffix}#offline-experiments)",
         "",
         tr("| 项目 | 实测设备与结果 |", "| Item | Device and result |"),
         "|---|---|",
@@ -522,7 +536,12 @@ def render(data, lang):
         source = f"testing{suffix}" if task == "unit-tests" else official(case["upstream"][0], sha)
         check = checks.get(task)
         observed = [device for device in DEVICES if (task, device) in measured]
-        labels = [f"{DEVICES[d]} · {result_label(task, d)}" for d in observed] or [tr("未验证", "Unverified")]
+        # Distinguish the offline policy from the untested external evaluator.
+        # Neither the diagnostic nor its device counts as an upstream execution.
+        offline = task in ("simple", "humano") and scope["checks"].get(task, {}).get("diagnostic_only")
+        pending = (tr("合成输入策略对照通过 · 闭环未验证", "Synthetic policy check passed · Closed loop unverified")
+                   if offline else tr("未验证", "Unverified"))
+        labels = [f"{DEVICES[d]} · {result_label(task, d)}" for d in observed] or [pending]
         links = "<br>".join(f"[{label}](validation{suffix}#{task})" for label in labels)
         matrix.append(f"| [{name[lang]}]({source}) | {links} |")
         sources = [f"[`{p}`]({official(p, sha)})" for p in case["upstream"]]
@@ -579,7 +598,10 @@ def render(data, lang):
         if task in history["rollouts"]:
             details.extend(breakdown(task))
         if not observed:
-            details.extend([tr("尚无设备验证记录。", "No device results recorded."), ""])
+            if offline:
+                details.extend([tr("离线检查未计入仿真回合。", "Offline checks do not count as simulator episodes."), ""])
+            else:
+                details.extend([tr("尚无设备验证记录。", "No device results recorded."), ""])
             continue
         regression = task in paired and check and "points" in check
         if regression:
