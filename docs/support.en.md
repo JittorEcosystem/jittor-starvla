@@ -6,7 +6,7 @@
 
 Results are grouped by upstream StarVLA task. Select a result for same-input comparisons, task success counts and coverage.
 
-[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)
+[Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria) · [SIMPLE and HUMANO offline policy checks](lambda-sim.en.md#aligned-cuda) · [Other offline experiments](development.en.md#offline-experiments)
 
 | Item | Device and result |
 |---|---|
@@ -28,8 +28,8 @@ Results are grouped by upstream StarVLA task. Select a result for same-input com
 | [VLN-CE vision-language navigation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · Fixed-input inference passed](validation.en.md#vln-ce) |
 | [Policy serving and client communication](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · Client checks passed 56/56](validation.en.md#policy-serving) |
 | [UMI demonstrations and pretraining](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · Upstream checks passed 3/3](validation.en.md#umi-pretraining) |
-| [Vision-language and action co-training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · One joint language and action update passed 20/20 checks](validation.en.md#cotrain) |
-| [Vision-language model training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · One final RMSNorm training step passed 7/7 checks](validation.en.md#vlm-training) |
+| [Vision-language and action co-training](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · Joint training passed 100/100 checks over 5 steps](validation.en.md#cotrain) |
+| [Vision-language model training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · Final RMSNorm training passed 35/35 checks over 5 steps](validation.en.md#vlm-training) |
 | [Vision-language navigation training](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [Unverified](validation.en.md#vln-training) |
 | [LIBERO evaluation with Gemma4 and MiniCPM](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [Unverified](validation.en.md#local-libero) |
 | [Discrete diffusion for actions](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · Standard and real-time decoding each matched 224/224](validation.en.md#discrete-diffusion) |
@@ -42,5 +42,5 @@ Results are grouped by upstream StarVLA task. Select a result for same-input com
 | [Unitree G1 whole-body control](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody) | [Unverified](validation.en.md#unitree-g1) |
 | [RoboScope Kit policies](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [CPU · 19 interface tests passed within the unit suite](validation.en.md#roboscope)<br>[NVIDIA / CUDA · Action checks passed 56/56](validation.en.md#roboscope) |
 | [OpenLambda small-model tests](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [CPU · Tests passed 35/35](validation.en.md#openlambda) |
-| [SIMPLE humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · 124/124 early checks exact, final actions outside tolerance](validation.en.md#simple) |
-| [HUMANO humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · 124/124 early checks exact, final actions outside tolerance](validation.en.md#humano) |
+| [SIMPLE humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [Synthetic policy check passed · Closed loop unverified](validation.en.md#simple) |
+| [HUMANO humanoid manipulation](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [Synthetic policy check passed · Closed loop unverified](validation.en.md#humano) |

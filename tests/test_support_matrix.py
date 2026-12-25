@@ -75,6 +75,11 @@ class SupportMatrixTests(unittest.TestCase):
                 observed = [d for d in matrix.DEVICES if (task, d) in measured]
                 if not observed:
                     label = "未验证" if lang == "zh" else "Unverified"
+                    if task in ("simple", "humano") and scope["checks"].get(task, {}).get("diagnostic_only"):
+                        label = ("合成输入策略对照通过 · 闭环未验证" if lang == "zh" else
+                                 "Synthetic policy check passed · Closed loop unverified")
+                        self.assertIn(f"(lambda-sim{suffix}#aligned-cuda)", section)
+                        self.assertNotIn("#execution-", section)
                     self.assertEqual(results, f"[{label}](validation{suffix}#{task})")
                 else:
                     cells = results.split("<br>")
@@ -325,6 +330,10 @@ class SupportMatrixTests(unittest.TestCase):
         self.assertFalse(matrix.matches_adapter("qwenpi-training", old))
         self.assertFalse(matrix.matches_adapter("cotrain", old))
         self.assertFalse(matrix.matches_adapter("libero", "0" * 64))
+        previous = "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b"
+        for task in ("simple", "humano"):
+            self.assertFalse(matrix.matches_adapter(task, previous))
+            self.assertTrue(matrix.matches_adapter(task, matrix.adapter_digest()))
         with patch.object(matrix, "adapter_digest", return_value="1" * 64):
             self.assertFalse(matrix.matches_adapter("libero", old))
 

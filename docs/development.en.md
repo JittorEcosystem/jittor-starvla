@@ -30,6 +30,23 @@ The single-GPU launcher calls [prepare](../jittor_starvla/qwenpi_training/paired
 
 The [two-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
 
+<a id="offline-experiments"></a>
+
+## Offline adaptation experiments
+
+The following RTX 4090 experiments used external scripts. Counts refer to diagnostic checks. They do not certify simulator episodes or physical robot operation. See the [SIMPLE and HUMANO CUDA profile](lambda-sim.en.md#aligned-cuda) for the adapter included in this repository.
+
+| Component | Input and scope | Result and limits |
+| --- | --- | --- |
+| Realman | Synthetic input, gradients enabled, FP32 with TF32 off. Only the final diffusion policy Conv1d with 2,056 parameters was trainable. | All 60 checks passed across five AdamW steps, 17 exactly. No real robot data. |
+| Vision-language navigation | Five ordered pairs of LIBERO frames and a handcrafted navigation question and answer through `train_starvln`. Only the final RMSNorm was trainable. Visual rotary frequencies and trigonometric functions ran in FP32. | Across five steps all 415 forward observations matched exactly. All 35 training checks passed, 25 exactly. The maximum absolute difference in the 10 gradient checks was 1.54 × 10⁻⁸. No R2R or RxR data. |
+| EgoVLA | Synthetic inputs to the projector and six-layer trajectory head only, in FP32 and BF16 | All 76 checks passed, 40 exactly. The complete robot policy was not evaluated. |
+| Unitree G1 | Four MT50 image and instruction pairs, synthetic 72-dimensional states, identically initialized action heads and FP32 rotary embeddings | All 180 checks matched exactly. Physical control remains untested. |
+| MiniCPM-V | Two images, explicit index placement, antialiased bicubic interpolation and per-sample execution of the frozen language model | All 59 vision and language checks matched exactly. No closed-loop LIBERO action evaluation. |
+| Gemma 4 | The upstream two-example VLM input with rotary frequencies computed using the standalone SLEEF 3.5.1 vector power implementation on x86 AVX2/FMA | All 96 recorded checks matched exactly, including all 34 language block outputs. This experimental dependency is external to the package. No LIBERO rollout. |
+
+**Additional QwenPI experiment.** Five steps with shared starting conditions used a zero learning rate on step 1 and four subsequent updates. All 250 forward checks were within tolerance, 222 exactly. All 834 saved weight tensors satisfied the elementwise tolerances. On step 5 the FP32 update to `attn1.to_k.bias` in action blocks 0, 8 and 21 was all zero on one side and had a single nonzero value on the other, with maximum absolute difference 2.91 × 10⁻¹¹. This run failed the separate all-zero consistency check. The accepted result remains scoped to two steps.
+
 ## Source and licenses
 
 The [StarVLA snapshot](../upstream/README.md) retains its [original license](../upstream/starVLA/LICENSE). Setup installs Jittor and compat separately under the [Jittor license](../licenses/Jittor.txt). The adapter runs in the current process and leaves dependency files intact.

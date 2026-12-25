@@ -6,7 +6,7 @@
 
 按 StarVLA 上游任务列出实测结果。点击结果可查看同输入对齐、仿真成功数及验证范围。
 
-[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)
+[验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria) · [SIMPLE 与 HUMANO 离线策略对照](lambda-sim.md#aligned-cuda) · [其他离线实验](development.md#offline-experiments)
 
 | 项目 | 实测设备与结果 |
 |---|---|
@@ -28,8 +28,8 @@
 | [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#vln-ce) |
 | [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · 收发测试通过 56/56](validation.md#policy-serving) |
 | [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · 官方自测通过 3/3](validation.md#umi-pretraining) |
-| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练一步通过 20/20](validation.md#cotrain) |
-| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 单步训练通过 7/7](validation.md#vlm-training) |
+| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练连续 5 步通过 100/100 项](validation.md#cotrain) |
+| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 连续 5 步通过 35/35 项](validation.md#vlm-training) |
 | [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [未验证](validation.md#vln-training) |
 | [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
 | [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · 常规推理与实时分块各对齐 224/224](validation.md#discrete-diffusion) |
@@ -42,5 +42,5 @@
 | [Unitree G1 全身控制](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/UnitreeG1_WholeBody) | [未验证](validation.md#unitree-g1) |
 | [RoboScope Kit 策略接入](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/RoboScope-Kit) | [CPU · 已计入单测的 19 项接口测试通过](validation.md#roboscope)<br>[NVIDIA / CUDA · 动作对比通过 56/56](validation.md#roboscope) |
 | [OpenLambda 小模型测试](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/OpenLambda) | [CPU · 测试通过 35/35](validation.md#openlambda) |
-| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [NVIDIA / CUDA · 前段 124/124 相同，最终动作超差](validation.md#simple) |
-| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [NVIDIA / CUDA · 前段 124/124 相同，最终动作超差](validation.md#humano) |
+| [SIMPLE 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SIMPLE) | [合成输入策略对照通过 · 闭环未验证](validation.md#simple) |
+| [HUMANO 人形机器人操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/HUMANO) | [合成输入策略对照通过 · 闭环未验证](validation.md#humano) |

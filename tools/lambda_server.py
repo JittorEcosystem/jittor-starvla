@@ -57,6 +57,30 @@ def _options(benchmark, argv):
     return args.device, flags
 
 
+def _aligned_flags(benchmark, backend, device, flags):
+    """Consume the opt-in flag in the worker, keeping upstream options intact."""
+    if "--aligned-cuda" not in flags:
+        return False, flags
+    if flags.count("--aligned-cuda") != 1 or backend != "jittor" or device not in ("cuda", "cuda:0"):
+        raise ValueError("--aligned-cuda requires a dedicated Jittor CUDA worker")
+    cli = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    cli.add_argument("--dtype")
+    cli.add_argument("--inference-steps", type=int)
+    cli.add_argument("--model")
+    cli.add_argument("--suite")
+    cli.add_argument("--dataset")
+    cli.add_argument("--default-embodiment-id", type=int)
+    opts, _ = cli.parse_known_args(flags)
+    if opts.dtype != "bfloat16" or opts.inference_steps != 10:
+        raise ValueError("--aligned-cuda requires --dtype bfloat16 --inference-steps 10")
+    if benchmark == "SIMPLE":
+        if not opts.model or Path(opts.model).name != "xmove_pick" or opts.default_embodiment_id != 7:
+            raise ValueError("SIMPLE alignment requires xmove_pick and embodiment 7")
+    elif opts.suite != "basic" or opts.dataset != "humano_basic__G1WholebodyGroundBoxPickTeleop":
+        raise ValueError("HUMANO alignment requires the basic G1WholebodyGroundBoxPickTeleop dataset")
+    return True, [flag for flag in flags if flag != "--aligned-cuda"]
+
+
 def _python(backend):
     explicit = os.getenv("LAMBDA0_PYTHON")
     if explicit:
@@ -147,12 +171,15 @@ def launch(benchmark, backend, source, argv, dry_run=False, runtime=None, *, pro
     device, flags = _options(benchmark, argv)
     if probe:
         device, flags = "cpu", []
+    aligned, upstream_flags = _aligned_flags(benchmark, backend, device, flags)
     source = Path(source).expanduser().resolve()
     runtime = Path(runtime or ROOT / ".runtime" / "lambda-server" / benchmark / backend).expanduser().resolve()
     python = _python(backend)
     if dry_run:
         plan = dict(benchmark=benchmark, backend=backend, source=str(source), runtime=str(runtime),
-                    device=device, python=str(python or sys.executable), arguments=flags, probe=probe)
+                    device=device, python=str(python or sys.executable), arguments=upstream_flags, probe=probe)
+        if aligned:
+            plan["aligned_cuda"] = True
         print(json.dumps(plan, ensure_ascii=False))
         return
     if python is not None:
@@ -167,7 +194,12 @@ def launch(benchmark, backend, source, argv, dry_run=False, runtime=None, *, pro
     jt, torch = _bootstrap(benchmark, backend, source, runtime, device)
     if probe:
         return _probe(benchmark, backend, jt, torch)
-    return _serve(benchmark, source, flags)
+    if aligned:
+        from jittor_starvla.lambda_cuda import profile
+
+        with profile(benchmark, jt, torch):
+            return _serve(benchmark, source, upstream_flags)
+    return _serve(benchmark, source, upstream_flags)
 
 
 def _simple_probe(fixture, model, bundle, torch):

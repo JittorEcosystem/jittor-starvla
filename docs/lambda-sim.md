@@ -19,6 +19,21 @@ done
 
 Linux CPU 上两个后端均通过以上探测。SIMPLE 返回 50 × 36、HUMANO 返回 40 × 78 的有限动作值，两次 Jittor 运行的回退次数增量均为 0。该探测不比较两端的动作数值。
 
+<a id="aligned-cuda"></a>
+
+## 可选的 Jittor CUDA 数值对齐
+
+需要复用下表中的计算方式时，在下方服务端命令的 `--` 后加入 `--aligned-cuda`，并显式指定 `--dtype bfloat16 --inference-steps 10`。使用独立的 Jittor CUDA 工作进程，每次处理一条请求。该选项只适用于 SIMPLE 的 `xmove_pick`（具身编号 7、动作空间 3）和 HUMANO 的 `basic` 套件（`humano_basic__G1WholebodyGroundBoxPickTeleop`）。默认启动方式保持不变。
+
+| 策略 | 首组的 10 轮去噪检查 | 四组输入的最终动作 |
+| --- | --- | --- |
+| SIMPLE | 255/255 达标 | 4 × 50 × 36，7,200 个值完全相同 |
+| HUMANO | 255/255 达标 | 4 × 40 × 78，12,480 个值完全相同 |
+
+每个策略用发布的权重、4 组不同的合成图像、状态与初始噪声进行离线对照。首组跟踪中，每个策略有 245 项逐值相同，另 10 项 FP32 编码器输入在容差内。关闭逐层跟踪后，独立复跑了首组，再让每端分别在同一进程内连续处理另外 3 组请求，均未发生后端回退。每个后端按此顺序合并 4 份输出 NPZ 的摘要。SIMPLE 在进程内调用服务接口，HUMANO 调用策略的 `predict`。首组还通过 `--aligned-cuda` 调用实际的 `launch` 和 `_serve` 入口，将最后的网络监听替换为进程内回调，复现了相同动作。这次复跑不增加样本数。未验证网络传输和外部仿真回合。
+
+实验脚本给两端提供相同的初始动作噪声。服务端选项本身不会固定噪声，单独设置相同种子也不能保证两端生成相同的噪声。适配复用 Jittor cuBLASLt，固定归一化的归约顺序，处理注意力掩码及 GELU 的精度，并按参考实现用 FP32 步长乘以速度。直接除以步数在第 8 轮出现了舍入差异。进程退出时丢弃该模型。无需修改 Jittor 或 OpenLambda 源码。
+
 ## SIMPLE
 
 SIMPLE 有六个人形机器人任务，和 SimplerEnv 是两个独立基准。按 [SIMPLE 评测说明](https://github.com/LambdaHumanoid/openlambda/blob/7f7646937bd27245d56b9bc9be6b6cac6653ba1e/docs/simple_evaluation.md) 安装仿真环境、任务资源和固定版本 OpenLambda 源码。下载 [SIMPLE 权重](https://huggingface.co/lambda-humanoid/lambda0-simple-checkpoints) 中对应任务的完整子目录，保留处理器、权重及配套统计量。
