@@ -28,7 +28,9 @@ The last column describes proposed upstream work. On each upgrade, rerun fixed i
 
 The single-GPU launcher calls [prepare](../jittor_starvla/qwenpi_training/paired_training.py) after checking the frozen modules. The bindings apply to that training model instance. Vision uses a fixed order for normalization and projection. The language path retains the Transformers 5.3.0 recurrence and adjusts normalization and reductions in process. The head sets explicit BF16 and FP32 boundaries and accumulates shared-input gradients in V, K, Q order. The last change removed small residuals from five tensors expected to be entirely zero on step two. Jittor and upstream sources are unchanged.
 
-The [two-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
+The [five-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
+
+**Why the gradient order matters.** Before the fix, step 5 met elementwise tolerances but failed the all-zero check for the FP32 updates to `attn1.to_k.bias` in blocks 0, 8 and 21. Replaying the two sets of gradients in the same PyTorch AdamW implementation reproduced both update patterns. In [precision.py](../jittor_starvla/qwenpi_training/precision.py), a Jittor function now rounds the gradient of each of the two expanded `future_tokens` copies to BF16 before summing in FP32 and returning BF16. The original expansion remains in use for other repeat counts and dtypes. All five steps now pass the same checks, including the zero pattern test.
 
 <a id="offline-experiments"></a>
 
@@ -44,8 +46,7 @@ The following RTX 4090 experiments used external scripts. Counts refer to diagno
 | Unitree G1 | Four MT50 image and instruction pairs, synthetic 72-dimensional states, identically initialized action heads and FP32 rotary embeddings | All 180 checks matched exactly. Physical control remains untested. |
 | MiniCPM-V | Two images, explicit index placement, antialiased bicubic interpolation and per-sample execution of the frozen language model | All 59 vision and language checks matched exactly. No closed-loop LIBERO action evaluation. |
 | Gemma 4 | The upstream two-example VLM input with rotary frequencies computed using the standalone SLEEF 3.5.1 vector power implementation on x86 AVX2/FMA | All 96 recorded checks matched exactly, including all 34 language block outputs. This experimental dependency is external to the package. No LIBERO rollout. |
-
-**Additional QwenPI experiment.** Five steps with shared starting conditions used a zero learning rate on step 1 and four subsequent updates. All 250 forward checks were within tolerance, 222 exactly. All 834 saved weight tensors satisfied the elementwise tolerances. On step 5 the FP32 update to `attn1.to_k.bias` in action blocks 0, 8 and 21 was all zero on one side and had a single nonzero value on the other, with maximum absolute difference 2.91 × 10⁻¹¹. This run failed the separate all-zero consistency check. The accepted result remains scoped to two steps.
+| MiniCPMPI and Gemma4PI | Upstream action examples, one image and instruction per model, matching randomly initialized heads and four denoising steps | MiniCPMPI passed 168/168 checks and Gemma4PI passed 249/249. Each returned 56/56 actions within tolerance, with maximum absolute differences of 3.69 × 10⁻⁷ and 5.96 × 10⁻⁷ respectively. These examples do not test trained policies. |
 
 ## Source and licenses
 

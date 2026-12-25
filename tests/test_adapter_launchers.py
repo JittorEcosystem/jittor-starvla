@@ -1,4 +1,5 @@
 """Launcher wiring checks without importing or activating any native backend."""
+from contextlib import nullcontext
 import os
 from pathlib import Path
 import sys
@@ -10,6 +11,43 @@ from jittor_starvla import _pins, registration
 from jittor_starvla.qwenpi_training import ds_compat
 from jittor_starvla.sim_eval import backend
 from tools import predict, run_qwenpi_deepspeed as trainer, run_sim_benchmark as sim
+
+
+class FutureTokenPrecisionTests(unittest.TestCase):
+    def test_only_bf16_pairs_use_custom_backward(self):
+        from jittor_starvla.qwenpi_training.precision import _future_tokens
+
+        for batch, dtype in ((1, "bfloat16"), (3, "bfloat16"), (2, "float32")):
+            with self.subTest(batch=batch, dtype=dtype):
+                weight = Mock(dtype=dtype)
+                out = _future_tokens(weight, batch, None)
+                weight.unsqueeze.assert_called_once_with(0)
+                weight.unsqueeze.return_value.expand.assert_called_once_with(batch, -1, -1)
+                self.assertIs(out, weight.unsqueeze.return_value.expand.return_value)
+
+    def test_cast_before_reducing_two_copies(self):
+        from jittor_starvla.qwenpi_training.precision import _future_tokens
+
+        class Function:
+            @classmethod
+            def apply(cls, weight):
+                op = cls()
+                return op.execute(weight), op.grad
+
+        jt = SimpleNamespace(Function=Function, flag_scope=lambda **kw: nullcontext())
+        weight = Mock(dtype="torch.bfloat16")
+        output, grad = _future_tokens(weight, 2, jt)
+        expanded = weight.unsqueeze.return_value.expand
+        expanded.assert_called_once_with(2, -1, -1)
+        self.assertIs(output, expanded.return_value.float.return_value)
+        dy = Mock()
+        copies = [Mock(), Mock()]
+        copies[0].__add__ = Mock(return_value=Mock())
+        dy.bfloat16.return_value.float.return_value = copies
+        delta = grad(dy)
+        dy.bfloat16.assert_called_once_with()
+        copies[0].__add__.assert_called_once_with(copies[1])
+        self.assertIs(delta, copies[0].__add__.return_value.bfloat16.return_value)
 
 
 class Launchers(unittest.TestCase):

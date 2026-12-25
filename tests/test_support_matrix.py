@@ -330,9 +330,14 @@ class SupportMatrixTests(unittest.TestCase):
         self.assertFalse(matrix.matches_adapter("qwenpi-training", old))
         self.assertFalse(matrix.matches_adapter("cotrain", old))
         self.assertFalse(matrix.matches_adapter("libero", "0" * 64))
+        before_grad_fix = "dbd5ea7d07f2ae0183d00f4b1a8383fe3bea89e07a003bd39872f2f601bad272"
+        self.assertFalse(matrix.matches_adapter("qwenpi-training", before_grad_fix))
+        self.assertFalse(matrix.matches_adapter("unknown", before_grad_fix))
+        self.assertTrue(matrix.matches_adapter("qwenpi-training", matrix.adapter_digest()))
         previous = "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b"
         for task in ("simple", "humano"):
             self.assertFalse(matrix.matches_adapter(task, previous))
+            self.assertTrue(matrix.matches_adapter(task, before_grad_fix))
             self.assertTrue(matrix.matches_adapter(task, matrix.adapter_digest()))
         with patch.object(matrix, "adapter_digest", return_value="1" * 64):
             self.assertFalse(matrix.matches_adapter("libero", old))

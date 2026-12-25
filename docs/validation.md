@@ -466,9 +466,9 @@
 
 ## LIBERO · QwenPI 训练
 
-**冻结主干两步训练数值对齐通过**
+**冻结主干连续 5 步训练数值对齐通过**
 
-LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处理张量、噪声和时间步。100 个前向检查点中 99 个逐值相同，首步损失差 1.19 × 10⁻⁷，在容差内。两步分别比较 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，均无超差。学习率依次为 0 和 2 × 10⁻⁸，首步不改变权重。最终保存的 834 个张量逐值一致，跳步和回退均为零。对照时还固定了每步的 dropout 掩码。公开 Jittor 入口另用一条 112 帧轨迹独立完成两步和最终保存，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)
+LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步的输入、噪声、时间步及 dropout 掩码。250 项前向检查全部通过，其中 247 项完全相同，3 个损失值相差 1.19 × 10⁻⁷。每步核对 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，全部满足容差和全零一致性要求。学习率依次为 0、2、4、6、8 乘以 10⁻⁸，后 4 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 1 个不同，绝对差 3.73 × 10⁻⁹。对照无跳步、无后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 5 步并保存模型，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md)
 
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
@@ -476,7 +476,7 @@ LIBERO-Goal，单卡 ZeRO-2，批量 1。两端使用相同初始权重、预处
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 单卡冻结主干，固定输入两步 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-qwenpi-training-cuda) | — |
+| NVIDIA / CUDA | 单卡冻结主干，5 个训练步，4 次非零学习率更新 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -1221,19 +1221,22 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 3 | 0 | 0 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
-- libero_goal, batch 1, two updates
-- 整项验收目标 · finite loss, trainable gradients, two updates and checkpoint, frozen backbone
-- Jittor SHA-256 `7ac979949870729f99e955ce6f82d97f1e7cb98d6d2fc49cf5b3a40e82a3efde`
-- PyTorch SHA-256 `993d07f0c971f569a0ccc033c6040754899e2a931d737ac9e0d6a1b5eb556724`
+- libero_goal, batch 1, five consecutive training steps
+- 整项验收目标 · frozen backbone, finite losses and gradients, five optimizer steps including one zero-LR step, four weight updates and final checkpoint
+- Jittor SHA-256 `4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949`
+- PyTorch SHA-256 `bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e`
 
 <details>
 <summary>已通过节点</summary>
 
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_2`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>

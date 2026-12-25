@@ -110,14 +110,14 @@ done
 
 ```bash
 python run.py train --backend "$backend" --model "$model" --dataset-root "$data" \
-  --data-mix libero_goal --steps 2 --logging-frequency 1 --eval-interval 100 \
-  --save-interval 10000 --output "$PWD/runs/$backend-2steps" --dry-run
+  --data-mix libero_goal --steps 5 --logging-frequency 1 --eval-interval 100 \
+  --save-interval 10000 --output "$PWD/runs/$backend-5steps" --dry-run
 python run.py train --backend "$backend" --model "$model" --dataset-root "$data" \
   --data-mix libero_all --steps 80000 --logging-frequency 100 --eval-interval 100 \
   --save-interval 10000 --output "$PWD/runs/$backend-80000steps" --dry-run
 ```
 
-两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。两步用于检查前向、反向、更新和最终保存。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
+两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。[5 步短训](validation.md#qwenpi-training)用于检查前向、反向、更新和最终保存。第 1 步学习率为 0，后 4 步更新权重。也可用 `--steps 2` 做更短的检查。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
 
 [上游训练配置](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [训练器](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [全部示例目录](../upstream/catalog.json)
 
