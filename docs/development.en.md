@@ -32,6 +32,8 @@ The [five-step comparison](validation.en.md#qwenpi-training) fixed initial param
 
 **Why the gradient order matters.** Before the fix, step 5 met elementwise tolerances but failed the all-zero check for the FP32 updates to `attn1.to_k.bias` in blocks 0, 8 and 21. Replaying the two sets of gradients in the same PyTorch AdamW implementation reproduced both update patterns. In [precision.py](../jittor_starvla/qwenpi_training/precision.py), a Jittor function now rounds the gradient of each of the two expanded `future_tokens` copies to BF16 before summing in FP32 and returning BF16. The original expansion remains in use for other repeat counts and dtypes. All five steps now pass the same checks, including the zero pattern test.
 
+In a separate ten-step QwenPI experiment all 500 forward checks and all elementwise optimizer checks passed. Steps 7–10 failed the additional all-zero test on 10 FP32 key bias updates in total. The largest affected difference was 1.46 × 10⁻¹¹. The two differing saved weight elements met tolerance. The verified QwenPI scope remains five steps.
+
 <a id="offline-experiments"></a>
 
 ## Offline adaptation experiments
@@ -41,7 +43,7 @@ The following RTX 4090 experiments used external scripts. Counts refer to diagno
 | Component | Input and scope | Result and limits |
 | --- | --- | --- |
 | Realman | Synthetic input, gradients enabled, FP32 with TF32 off. Only the final diffusion policy Conv1d with 2,056 parameters was trainable. | All 60 checks passed across five AdamW steps, 17 exactly. No real robot data. |
-| Vision-language navigation | Five ordered pairs of LIBERO frames and a handcrafted navigation question and answer through `train_starvln`. Only the final RMSNorm was trainable. Visual rotary frequencies and trigonometric functions ran in FP32. | Across five steps all 415 forward observations matched exactly. All 35 training checks passed, 25 exactly. The maximum absolute difference in the 10 gradient checks was 1.54 × 10⁻⁸. No R2R or RxR data. |
+| [Vision-language navigation](testing.en.md#vln-training) | Ten ordered LIBERO frame pairs and a handcrafted navigation question and answer. Only the final RMSNorm was trainable. | All 830 forward checks passed, 826 exactly. All 70 training checks passed, 39 exactly. No R2R or RxR data. |
 | EgoVLA | Synthetic inputs to the projector and six-layer trajectory head only, in FP32 and BF16 | All 76 checks passed, 40 exactly. The complete robot policy was not evaluated. |
 | Unitree G1 | Four MT50 image and instruction pairs, synthetic 72-dimensional states, identically initialized action heads and FP32 rotary embeddings | All 180 checks matched exactly. Physical control remains untested. |
 | MiniCPM-V | Two images, explicit index placement, antialiased bicubic interpolation and per-sample execution of the frozen language model | All 59 vision and language checks matched exactly. No closed-loop LIBERO action evaluation. |

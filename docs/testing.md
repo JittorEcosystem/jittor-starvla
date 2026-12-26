@@ -45,7 +45,7 @@ RTX 4090 上的配对测试使用独立进程，二者加载同一套 CUDA 数�
 
 <a id="ee6d-vlm"></a>
 
-### MiniCPM 数据与 VLM 连续 5 步训练的验证范围
+### MiniCPM 数据与 VLM 连续 10 步训练的验证范围
 
 这两项使用独立的实验启动脚本。下面列出重现实验需要的输入、设置与上游调用点。原始数据与实验脚本保留在仓外。
 
@@ -55,21 +55,42 @@ RTX 4090 上的配对测试使用独立进程，二者加载同一套 CUDA 数�
 2. 通过 `MiniCPMRobotManipLiberoEE6DConfig` 读取当前状态及未来 30 步动作。分别用 CPU 和 CUDA 调用 `_to_80d`，校验第 7 至 16 列（从 0 开始）与原 10 维输入完全相同，其他列为零，掩码只标记这 10 列。
 3. 把相邻动作差的平方和对应掩码传给 `_reduce_qwenvla`。检查两端结果，并以 NumPy FP64 计算的原始 10 维均值为独立参考。此项不涉及模型前向或反向传播。
 
-**VLM 连续 5 步训练** 使用 DOMINO 第 100,000 步的 Qwen3-VL-4B-Instruct-Action 主干。依次取 MT50 任务 4、0、1、2、3 的第 0 个回合、相机 0 首帧，第一项为 `button-press-topdown-v3`。用图像和问题 “What is the robot instructed to do?” 构造输入，任务原文作为监督答案。两端核对 714 项主干权重与五项预处理输出。
+**VLM 连续 10 步训练** 使用 DOMINO 第 100,000 步的 Qwen3-VL-4B-Instruct-Action 主干。依次取 MT50 任务 4、0、1、2、3、5、6、7、8、9 的第 0 个回合、相机 0 首帧，第一项为 `button-press-topdown-v3`。用图像和问题 “What is the robot instructed to do?” 构造输入，任务原文作为监督答案。两端核对 714 项主干权重与五项预处理输出。
 
-1. Jittor 进程在调用 `ds_compat.verify()` 前进入 `vision_support()`，并保持到模型导入完成。旧顺序下 Transformers 构建模型文档时读取到空映射。实验启动脚本对 Qwen3 使用现有设备与推理适配，保留末层原始 RMSNorm 前向以计算梯度。
-2. 使用单进程 Accelerate、SDPA、批量 1，关闭分布式 DeepSpeed。冻结 BF16 主干，只训练 FP32 末层 RMSNorm。调用 `train_starvlm.VLAMTrainer._train_step` 连续 5 次，AdamW 学习率为 `1e-5`，损失乘以 0.1，梯度裁剪上限为 1。
-3. 分别比较 logits、缩放前后的损失、优化器读取的梯度、更新前后权重及更新量。保留同一个优化器，每一步的起始权重须与上一步的结束权重一致。[5 步结果](validation.md#vlm-training) 共 35 项。
+1. Jittor 进程在调用 `ds_compat.verify()` 前进入 `vision_support()`，并保持到模型导入完成。旧顺序下 Transformers 构建模型文档时读取到空映射。对 Qwen3 使用现有设备适配和 `install_qwen3(core, jt, torch, navigation=False)`。保留该函数绑定的末层 [有序 RMSNorm](../jittor_starvla/oft/reductions.py)，将末层权重设为 FP32 并打开梯度。
+2. 使用单进程 Accelerate、SDPA、批量 1，关闭分布式 DeepSpeed。冻结 BF16 主干，只训练 FP32 末层 RMSNorm。调用 `train_starvlm.VLAMTrainer._train_step` 连续 10 次，AdamW 学习率为 `1e-5`，损失乘以 0.1，梯度裁剪上限为 1。
+3. 分别比较 logits、缩放前后的损失、优化器读取的梯度、更新前后权重及更新量。保留同一个优化器，每一步的起始权重须与上一步的结束权重一致。[10 步结果](validation.md#vlm-training) 共 70 项。
+
+Jittor 实验在创建优化器前保留以下绑定。`core` 为已加载并冻结的 Qwen3-VL 主干。跟踪输出时也要调用绑定后的前向函数。
+
+```python
+from jittor_starvla.bench_models.vision_language import install_qwen3
+from jittor_starvla.oft.reductions import _ordered_norm2560
+
+install_qwen3(core, jt, torch, navigation=False)
+last = core.language_model.norm
+assert getattr(last.forward, "func", None) is _ordered_norm2560
+last.float()
+last.weight.requires_grad_(True)
+```
 
 <a id="cotrain-step"></a>
 
-### 图文与动作联合训练的连续 5 步检查
+### 图文与动作联合训练的连续 10 步检查
 
-独立实验脚本将 `CoTrainVLM` 配置用于 LIBERO QwenOFT 50k 权重，调用上游 `train_starvla_cotrain.VLAMTrainer._train_step` 连续 5 次，保留优化器状态。依次将上文 5 个 MT50 图文样本与 LIBERO-Goal 的 `put the bowl on the plate` 双相机样本配对，每步一个 8 × 7 动作窗口。单卡运行，语言损失乘以 0.1，梯度裁剪上限为 1。AdamW 对语言末层 RMSNorm 和动作输出层分别使用 `1e-5`、`1e-4` 的学习率。
+独立实验脚本将 `CoTrainVLM` 配置用于 LIBERO QwenOFT 50k 权重，调用上游 `train_starvla_cotrain.VLAMTrainer._train_step` 连续 10 次，保留优化器状态。依次将上文 10 个 MT50 图文样本与 LIBERO-Goal 的 `put the bowl on the plate` 双相机样本配对，从同一回合第 0 帧开始，每步一个互不重叠的 8 × 7 动作窗口。单卡运行，语言损失乘以 0.1，梯度裁剪上限为 1。AdamW 对语言末层 RMSNorm 和动作输出层分别使用 `1e-5`、`1e-4` 的学习率。
 
-动作分支读取末层归一化之前的特征，单独反传时该 RMSNorm 没有梯度。图文分支反传后再检查语言梯度。Jittor 在图像预处理时关闭自动混合精度，在冻结的动作头前段复用有序 LayerNorm 和固定线性计算，保留末层梯度。分别比较两路输出和损失、裁剪前后的梯度、权重和更新量。[结果](validation.md#cotrain) 覆盖 5 步共 100 项检查，未执行完整训练。
+动作分支读取末层归一化之前的特征，单独反传时该 RMSNorm 没有梯度。图文分支反传后再检查语言梯度。若跟踪归一化输出，用安装适配后的 `last.forward`，避免回调到旧实现。Jittor 在图像预处理时关闭自动混合精度，在冻结的动作头前段复用有序 LayerNorm 和固定线性计算，保留末层梯度。分别比较两路输出和损失、裁剪前后的梯度、权重和更新量。[结果](validation.md#cotrain) 覆盖 10 步共 200 项检查，未执行完整训练。
 
 两项实验分别为每个后端计算合并摘要。按步号依次取每步 JSON、NPZ，最后取该后端的汇总 JSON。将各文件的小写 SHA-256 十六进制值逐行拼接，每行以 LF 结束，再计算一次 SHA-256。
+
+<a id="vln-training"></a>
+
+### 导航训练的离线检查
+
+使用 VLN-CE 导航权重和上游 `train_starvln.train`，在单张 RTX 4090 上运行 SDPA，批量为 1，冻结 BF16 主干。只训练 FP32 末层 RMSNorm，学习率固定为 `1e-5`，梯度裁剪上限为 1。用 LIBERO-Goal 第一个回合中帧号 0、4、8、…、76 的图像按顺序两两配对，组成 10 组输入，使用同一条人工导航问答。实验将视觉旋转位置编码的频率和三角函数保留在 FP32，显式固定采样次序。每端的合并摘要依次使用后端汇总 JSON、前向跟踪 JSONL 和 10 份逐步 NPZ。
+
+**末层归一化的影响。** 首轮的原始前向计算在第 6 步产生了 24 个超差值，集中在一个词元。此前的视觉层和语言块输出完全一致。保留 `install_qwen3` 安装的 `_ordered_norm2560` 后，同一 PyTorch 参考下的 10 步 logits 全部相同，830 项前向和 70 项训练检查均达标。这个函数按固定顺序累加平方和，归一化后转换回输入精度，最后乘以可训练的 FP32 权重。三项实验均使用这个计算顺序，未调整容差。此处未使用真实导航数据，也未验证完整模型的保存与恢复。
 
 ## 2. 验证官方用例
 

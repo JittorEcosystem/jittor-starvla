@@ -547,6 +547,10 @@ def render(data, lang):
         offline = task in ("simple", "humano") and scope["checks"].get(task, {}).get("diagnostic_only")
         pending = (tr("合成输入策略对照通过 · 闭环未验证", "Synthetic policy check passed · Closed loop unverified")
                    if offline else tr("未验证", "Unverified"))
+        navigation_check = task == "vln-training" and scope["checks"].get(task, {}).get("diagnostic_only")
+        if navigation_check:
+            pending = tr("替代数据短训通过 · 导航数据未验证",
+                         "Short run passed on substitute data · Navigation data unverified")
         labels = [f"{DEVICES[d]} · {result_label(task, d)}" for d in observed] or [pending]
         links = "<br>".join(f"[{label}](validation{suffix}#{task})" for label in labels)
         matrix.append(f"| [{name[lang]}]({source}) | {links} |")
@@ -604,7 +608,10 @@ def render(data, lang):
         if task in history["rollouts"]:
             details.extend(breakdown(task))
         if not observed:
-            if offline:
+            if navigation_check:
+                details.extend([tr("替代数据的结果单列，不计入原始导航任务验收。",
+                                    "The substitute data check does not certify the original navigation task."), ""])
+            elif offline:
                 details.extend([tr("离线检查未计入仿真回合。", "Offline checks do not count as simulator episodes."), ""])
             else:
                 details.extend([tr("尚无设备验证记录。", "No device results recorded."), ""])

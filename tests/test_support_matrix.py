@@ -80,6 +80,11 @@ class SupportMatrixTests(unittest.TestCase):
                                  "Synthetic policy check passed · Closed loop unverified")
                         self.assertIn(f"(lambda-sim{suffix}#aligned-cuda)", section)
                         self.assertNotIn("#execution-", section)
+                    if task == "vln-training" and scope["checks"].get(task, {}).get("diagnostic_only"):
+                        label = ("替代数据短训通过 · 导航数据未验证" if lang == "zh" else
+                                 "Short run passed on substitute data · Navigation data unverified")
+                        self.assertIn(f"(testing{suffix}#vln-training)", section)
+                        self.assertNotIn("#execution-", section)
                     self.assertEqual(results, f"[{label}](validation{suffix}#{task})")
                 else:
                     cells = results.split("<br>")

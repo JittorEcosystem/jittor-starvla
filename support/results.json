@@ -1318,13 +1318,13 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "69cd0af21aba2db01cb9b012276390cabbe386cd8a4255bcdecec557f9ca5cc9",
-      "raw_sha256": "3abaf4b8e515c89a7b539105025de21b130e69b6d71e0292c88369d20ced45b6",
-      "reference_sha256": "b707b4fbee17292630a326b5293b1e932913fe985227ad0ec40ffcb15c0bc786",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "cf1d6699d0adc40cc4fe9c53d57960d60b9e808bcfd7b65cb6e4dfc9495eb0b9",
+      "raw_sha256": "725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367",
+      "reference_sha256": "38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "selection": {
-        "zh": "末层 RMSNorm 连续 5 步通过 35/35 项",
-        "en": "Final RMSNorm training passed 35/35 checks over 5 steps"
+        "zh": "末层 RMSNorm 连续 10 步通过 70/70 项",
+        "en": "Final RMSNorm training passed 70/70 checks over 10 steps"
       },
       "passed_nodes": [
         "starVLA/training/train_starvlm.py::VLAMTrainer::_train_step"
@@ -1339,8 +1339,8 @@
       "fallback_delta": 0,
       "reviewed": true,
       "limitations": {
-        "zh": "单卡连续调用 _train_step 5 次，未覆盖完整训练循环、保存恢复和分布式训练。",
-        "en": "Five consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested."
+        "zh": "单卡连续调用 _train_step 10 次，未覆盖完整训练循环、保存恢复和分布式训练。",
+        "en": "Ten consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested."
       }
     },
     "robochallenge-cuda": {
@@ -1406,13 +1406,13 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "13282de66c25faade9d125acaf9dcac243bf7ece8dc5e2e2de105ed5a4e85af3",
-      "raw_sha256": "19c71874e215114559a55eefd9f6e4c008c0f5c760d4ef10e599bb16a12007c6",
-      "reference_sha256": "ce6c0ec46f954e3695ed28ef9881cc340d1be2f09f4dc7ece2e444c608764c47",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "6ddbb3a4223f9b53106b7fc162188cee9df79c788b31bf2422778474bd183bce",
+      "raw_sha256": "64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa",
+      "reference_sha256": "008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "selection": {
-        "zh": "图文与动作联合训练连续 5 步通过 100/100 项",
-        "en": "Joint training passed 100/100 checks over 5 steps"
+        "zh": "图文与动作联合训练连续 10 步通过 200/200 项",
+        "en": "Joint training passed 200/200 checks over 10 steps"
       },
       "passed_nodes": [
         "starVLA/training/train_starvla_cotrain.py::VLAMTrainer::_train_step"
@@ -1427,8 +1427,8 @@
       "fallback_delta": 0,
       "reviewed": true,
       "limitations": {
-        "zh": "QwenOFT 单卡 5 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。",
-        "en": "Five single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested."
+        "zh": "QwenOFT 单卡 10 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。",
+        "en": "Ten single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested."
       }
     },
     "simple-policy-cuda": {
@@ -1518,6 +1518,51 @@
       "limitations": {
         "zh": "真实权重和 4 组合成观测，未接入外部仿真器。",
         "en": "Released weights and four synthetic observations. No external simulator was connected."
+      },
+      "diagnostic_only": true
+    },
+    "vln-training-offline-cuda": {
+      "case": "vln-training",
+      "device": "cuda",
+      "engine": "jittor",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "status": "partial",
+      "full_scope": false,
+      "pins": {
+        "package": "jittor-starvla",
+        "version": "2.0.0.dev2",
+        "framework_source": {
+          "commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd",
+          "compat_commit": "5825968f1e669d9dcedac25c77790b415d5fb1dd"
+        },
+        "upstream": {
+          "source_commit": "db52b2aeb2e2732f90e7a52cb30587a6ebdc7733",
+          "default_version": "1.0.1"
+        }
+      },
+      "scope_sha256": "9057f87255902a88fe0f8e88b49cd6443f98d8f60babf7c82e2895933f6fe135",
+      "raw_sha256": "3650331894cdca8cd8727c821ac7f6fe2daf4d4446965f2c76050fc4d89d7ecf",
+      "reference_sha256": "07e644faeda86903ba809dc186033212334b6b978dfd3871a4c2997fec566adf",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
+      "selection": {
+        "zh": "末层短训 10 步，替代数据对照通过",
+        "en": "Ten final-layer steps passed with substitute data"
+      },
+      "passed_nodes": [
+        "starVLA/training/train_starvln.py::train"
+      ],
+      "setup_ok": true,
+      "teardown_ok": true,
+      "device_resident": true,
+      "failed": 0,
+      "skipped": 0,
+      "xfail": 0,
+      "collection_errors": 0,
+      "fallback_delta": 0,
+      "reviewed": true,
+      "limitations": {
+        "zh": "使用 LIBERO-Goal 的图像及人工导航问答，只训练末层 RMSNorm。未使用 R2R、RxR 或 Habitat。",
+        "en": "LIBERO-Goal frames and handcrafted navigation supervision. Only the final RMSNorm was trainable. No R2R, RxR or Habitat."
       },
       "diagnostic_only": true
     }
@@ -2115,46 +2160,76 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "末层 RMSNorm 连续 5 步通过 35/35 项",
-        "en": "Final RMSNorm training passed 35/35 checks over 5 steps"
+        "zh": "末层 RMSNorm 连续 10 步通过 70/70 项",
+        "en": "Final RMSNorm training passed 70/70 checks over 10 steps"
       },
       "detail": {
-        "zh": "使用 DOMINO 权重和 5 组 MT50 图文输入。每步检查 7 项，合计 26 项完全相同，9 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 5.82 × 10⁻¹¹，原始损失最大绝对差 1.91 × 10⁻⁶。[训练设置](testing.md#ee6d-vlm)",
-        "en": "With the DOMINO weights and five MT50 image and instruction pairs, 26 checks matched exactly and 9 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at each step. Maximum absolute differences were 5.82 × 10⁻¹¹ for gradients and 1.91 × 10⁻⁶ for unscaled loss. [Training setup](testing.en.md#ee6d-vlm)"
+        "zh": "使用 DOMINO 权重和 10 组 MT50 图文输入。54 项完全相同，16 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶。保留现有末层 RMSNorm 的归约顺序后，原先第 3 步的 logits 超差消失。[训练设置](testing.md#ee6d-vlm)",
+        "en": "With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm)"
       },
-      "scope_sha256": "69cd0af21aba2db01cb9b012276390cabbe386cd8a4255bcdecec557f9ca5cc9",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "cf1d6699d0adc40cc4fe9c53d57960d60b9e808bcfd7b65cb6e4dfc9495eb0b9",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "evidence": [
-        "b707b4fbee17292630a326b5293b1e932913fe985227ad0ec40ffcb15c0bc786",
-        "3abaf4b8e515c89a7b539105025de21b130e69b6d71e0292c88369d20ced45b6",
-        "0396958b04855bb41541d252d925445218d7a28e3c4622b10a5f8097b09ed408",
-        "63473d59a6010189561f703c71333856270dd8b4e049486bb92e13129f2d67c2",
-        "1f0be56963630167dd9284c1f2c75b1bc3d15718e64fedebd3b3b676bd75040f",
-        "16922592f20ed69492a06f95c9e3b6a66705cf79844f432268a31d4f5eb29c8a",
-        "6e65067a426baac73d2844b02f8b1849fb239326a43b6d05546b236cf03d550a"
+        "38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d",
+        "725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367",
+        "1aea7c99e30de6237c3a7b4a616b775bb4a40f8416006e9bd64602e6d4b99d25",
+        "630203b6fffd7102535faeb47bca557b0b49feb008fd968b0c7c19d60680d686",
+        "b3778dbfcc0c706e76528f6c320b0aa351ee90fc48a19d616477078a5b9e831b",
+        "c28bc90512fd44d648cdffff1a4ef3e62414a51409fc9303c5ae562b8e3365f7",
+        "d06719d276a3daaa6dc77362110b56f970dc193c03605ceaffc18f9f7c9da99f",
+        "0509d41bd6ac8585f3d47a673b5df1fb0cb2cb061684a3df0732a25d6825851d",
+        "96c08f8a661c66ff31db62fee9a35235b5252883f82a20c1b0758d7049a47453"
       ]
     },
     "cotrain": {
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "图文与动作联合训练连续 5 步通过 100/100 项",
-        "en": "Joint training passed 100/100 checks over 5 steps"
+        "zh": "图文与动作联合训练连续 10 步通过 200/200 项",
+        "en": "Joint training passed 200/200 checks over 10 steps"
       },
       "detail": {
-        "zh": "每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。每步 20 项，合计 44 项完全相同，56 项在容差内。语言分支的 logits 和更新后末层权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。[训练设置](testing.md#cotrain-step)",
-        "en": "Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 100 checks, 44 matched exactly and 56 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. [Training setup](testing.en.md#cotrain-step)"
+        "zh": "每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。85 项完全相同，115 项在容差内。每步语言 logits 和更新后末层 RMSNorm 权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。保留末层有序归约后，原先第 2 步的 logits 超差消失。[训练设置](testing.md#cotrain-step)",
+        "en": "Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step)"
       },
-      "scope_sha256": "13282de66c25faade9d125acaf9dcac243bf7ece8dc5e2e2de105ed5a4e85af3",
-      "adapter_sha256": "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c",
+      "scope_sha256": "6ddbb3a4223f9b53106b7fc162188cee9df79c788b31bf2422778474bd183bce",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "evidence": [
-        "ce6c0ec46f954e3695ed28ef9881cc340d1be2f09f4dc7ece2e444c608764c47",
-        "19c71874e215114559a55eefd9f6e4c008c0f5c760d4ef10e599bb16a12007c6",
-        "addd67ea628bd40ecf85e1216318617b40b5e5c1252872a9c189e7f19267e12d",
-        "ac462ff5e1d74bb7504e5785dc0a3eae34917a71457ecb3bfea811a452899d5a",
-        "ff8bd9ab0e7121a273610ab3496e05c88e4e698928e561ee789fdce7546cb29f",
-        "0c0c8dab76bfcb1bfb429bb950ca65035ba4f0374f6e9ba8a2569059f7bff3d8",
-        "0c5583fc37e586ca6282b257ab9a7fdcae13a5093be4cd4a3d4700469fcab387"
+        "008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f",
+        "64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa",
+        "cf9087fb71e184c80ea988799cad37e036824b2d0c31fcd65f9fa03a42d461a7",
+        "ca914fbf30585f282c871c45eb64585a7a22e910fbe4a8b2148b609e519d1a28",
+        "6aef4efa4d5c5bce0d0f00e375ae875bd3595e08a065c45d40a183e56a45eaee",
+        "8d03821c940c633ecd3b7bb1968434d82da2c292af8131694437d3dfd5763564",
+        "b184ee84f23c2a10459732a76ed695cd0290711e2bca30a48d51159023217b3b",
+        "860f0a85182d7b7494a7f81dd84b9a65c68e18946821fdc19fb3252e31e80faa",
+        "d82ed76953f3dd57ed587d307a9ab53fb01026c206a80050d3d5035e68bbdcce"
+      ]
+    },
+    "vln-training": {
+      "device": "cuda",
+      "outcome": "passed",
+      "diagnostic_only": true,
+      "summary": {
+        "zh": "末层短训 10 步，替代数据对照通过",
+        "en": "Ten final-layer steps passed with substitute data"
+      },
+      "detail": {
+        "zh": "826 项前向观测完全相同，4 项在容差内。训练检查 39 项完全相同，31 项在容差内。每步 logits 完全相同。",
+        "en": "826 forward observations matched exactly and 4 were within tolerance. Of the training checks 39 matched exactly and 31 were within tolerance. Logits matched exactly throughout."
+      },
+      "scope_sha256": "9057f87255902a88fe0f8e88b49cd6443f98d8f60babf7c82e2895933f6fe135",
+      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
+      "evidence": [
+        "07e644faeda86903ba809dc186033212334b6b978dfd3871a4c2997fec566adf",
+        "3650331894cdca8cd8727c821ac7f6fe2daf4d4446965f2c76050fc4d89d7ecf",
+        "554802aab8516069e0104c84626e7e119b060ed75d0a099516e5415d5a3b9c16",
+        "64bd0ee9f44b330813022a8c985694fec8d72a179259497a3b3678cf7e37d97a",
+        "62d2889352b82337d2b70b0814476e0e511cdd0145927a10ed46a254f8c3b4b7",
+        "70da9ae6ee747b394783260a888bb001d9f3f3e255b8f521cac81781f7053f94",
+        "a16a0111a5aa9c97017bf613d9be8d8c83e80d9dd619ccd27ebb8b202a80f9a1",
+        "1a6dbaee2532c795cb5e23da51ca7b5058242f516b40f06529a3f9847c041609",
+        "237853f34b228933c3defcb23ad3989d09611bb73d3d0364c027222470664cb6"
       ]
     }
   }

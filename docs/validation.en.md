@@ -760,9 +760,9 @@ Prepare handheld demonstrations and run pretraining.
 
 ## Vision-language and action co-training
 
-**Joint training passed 100/100 checks over 5 steps**
+**Joint training passed 200/200 checks over 10 steps**
 
-Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 100 checks, 44 matched exactly and 56 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. [Training setup](testing.en.md#cotrain-step)
+Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step)
 
 Train on a mix of vision-language and robot action data.
 
@@ -770,15 +770,15 @@ Train on a mix of vision-language and robot action data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Joint training passed 100/100 checks over 5 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Five single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested. |
+| NVIDIA / CUDA | Joint training passed 200/200 checks over 10 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Ten single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested. |
 
 <a id="vlm-training"></a>
 
 ## Vision-language model training
 
-**Final RMSNorm training passed 35/35 checks over 5 steps**
+**Final RMSNorm training passed 70/70 checks over 10 steps**
 
-With the DOMINO weights and five MT50 image and instruction pairs, 26 checks matched exactly and 9 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at each step. Maximum absolute differences were 5.82 × 10⁻¹¹ for gradients and 1.91 × 10⁻⁶ for unscaled loss. [Training setup](testing.en.md#ee6d-vlm)
+With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm)
 
 Exercise the training loop on vision-language data.
 
@@ -786,17 +786,17 @@ Exercise the training loop on vision-language data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Final RMSNorm training passed 35/35 checks over 5 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Five consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
+| NVIDIA / CUDA | Final RMSNorm training passed 70/70 checks over 10 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Ten consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
 
 <a id="vln-training"></a>
 
 ## Vision-language navigation training
 
-Train and validate a policy on navigation sequences.
+Train and validate a policy on navigation sequences. An [offline experiment](testing.en.md#vln-training) using ten LIBERO frame pairs and a handcrafted navigation question and answer passed 830/830 forward and 70/70 training checks. R2R and RxR data remain untested.
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-No device results recorded.
+The substitute data check does not certify the original navigation task.
 
 <a id="local-libero"></a>
 
@@ -1516,10 +1516,10 @@ Offline checks do not count as simulator episodes.
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
-- Five two-view LIBERO-Goal action windows and five MT50 image and instruction pairs, one per branch per step
+- Ten non-overlapping LIBERO-Goal action windows and ten MT50 image and instruction pairs, one per branch per step
 - Full acceptance target · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
-- Jittor SHA-256 `19c71874e215114559a55eefd9f6e4c008c0f5c760d4ef10e599bb16a12007c6`
-- PyTorch SHA-256 `ce6c0ec46f954e3695ed28ef9881cc340d1be2f09f4dc7ece2e444c608764c47`
+- Jittor SHA-256 `64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa`
+- PyTorch SHA-256 `008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1537,10 +1537,10 @@ Offline checks do not count as simulator episodes.
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
-- Five MT50 first frames with their task instructions, batch size 1 per update
+- Ten MT50 first frames with their task instructions, batch size 1 per update
 - Full acceptance target · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
-- Jittor SHA-256 `3abaf4b8e515c89a7b539105025de21b130e69b6d71e0292c88369d20ced45b6`
-- PyTorch SHA-256 `b707b4fbee17292630a326b5293b1e932913fe985227ad0ec40ffcb15c0bc786`
+- Jittor SHA-256 `725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367`
+- PyTorch SHA-256 `38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d`
 
 <details>
 <summary>Passed nodes</summary>

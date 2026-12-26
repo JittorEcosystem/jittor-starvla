@@ -28,9 +28,9 @@
 | [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#vln-ce) |
 | [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · 收发测试通过 56/56](validation.md#policy-serving) |
 | [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · 官方自测通过 3/3](validation.md#umi-pretraining) |
-| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练连续 5 步通过 100/100 项](validation.md#cotrain) |
-| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 连续 5 步通过 35/35 项](validation.md#vlm-training) |
-| [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [未验证](validation.md#vln-training) |
+| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练连续 10 步通过 200/200 项](validation.md#cotrain) |
+| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 连续 10 步通过 70/70 项](validation.md#vlm-training) |
+| [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [替代数据短训通过 · 导航数据未验证](validation.md#vln-training) |
 | [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
 | [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · 常规推理与实时分块各对齐 224/224](validation.md#discrete-diffusion) |
 | [MiniCPM-RobotManip · LIBERO 微调](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/MiniCPM-RobotManip) | [CPU · 数据与掩码 128/128，四套损失对比通过](validation.md#robotmanip)<br>[NVIDIA / CUDA · 数据与掩码 128/128，四套损失对比通过](validation.md#robotmanip) |
