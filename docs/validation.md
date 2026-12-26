@@ -760,9 +760,9 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 视觉语言与动作联合训练
 
-**图文与动作联合训练连续 5 步通过 100/100 项**
+**图文与动作联合训练连续 10 步通过 200/200 项**
 
-每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。每步 20 项，合计 44 项完全相同，56 项在容差内。语言分支的 logits 和更新后末层权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。[训练设置](testing.md#cotrain-step)
+每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。85 项完全相同，115 项在容差内。每步语言 logits 和更新后末层 RMSNorm 权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。保留末层有序归约后，原先第 2 步的 logits 超差消失。[训练设置](testing.md#cotrain-step)
 
 混合视觉语言与机器人动作数据训练。
 
@@ -770,15 +770,15 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 图文与动作联合训练连续 5 步通过 100/100 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-cotrain-cuda) | QwenOFT 单卡 5 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。 |
+| NVIDIA / CUDA | 图文与动作联合训练连续 10 步通过 200/200 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-cotrain-cuda) | QwenOFT 单卡 10 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。 |
 
 <a id="vlm-training"></a>
 
 ## 视觉语言模型训练
 
-**末层 RMSNorm 连续 5 步通过 35/35 项**
+**末层 RMSNorm 连续 10 步通过 70/70 项**
 
-使用 DOMINO 权重和 5 组 MT50 图文输入。每步检查 7 项，合计 26 项完全相同，9 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 5.82 × 10⁻¹¹，原始损失最大绝对差 1.91 × 10⁻⁶。[训练设置](testing.md#ee6d-vlm)
+使用 DOMINO 权重和 10 组 MT50 图文输入。54 项完全相同，16 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶。保留现有末层 RMSNorm 的归约顺序后，原先第 3 步的 logits 超差消失。[训练设置](testing.md#ee6d-vlm)
 
 在视觉语言数据上验证训练流程。
 
@@ -786,17 +786,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 末层 RMSNorm 连续 5 步通过 35/35 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 单卡连续调用 _train_step 5 次，未覆盖完整训练循环、保存恢复和分布式训练。 |
+| NVIDIA / CUDA | 末层 RMSNorm 连续 10 步通过 70/70 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 单卡连续调用 _train_step 10 次，未覆盖完整训练循环、保存恢复和分布式训练。 |
 
 <a id="vln-training"></a>
 
 ## 视觉语言导航训练
 
-在导航序列上训练并验证策略。
+在导航序列上训练并验证策略。[离线实验](testing.md#vln-training)使用 10 对 LIBERO 图像与人工导航问答，前向观测 830/830 项、训练检查 70/70 项达标。未验证 R2R 或 RxR 原始导航数据。
 
 [`starVLA/training/train_starvln.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py)
 
-尚无设备验证记录。
+替代数据的结果单列，不计入原始导航任务验收。
 
 <a id="local-libero"></a>
 
@@ -1516,10 +1516,10 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
-- Five two-view LIBERO-Goal action windows and five MT50 image and instruction pairs, one per branch per step
+- Ten non-overlapping LIBERO-Goal action windows and ten MT50 image and instruction pairs, one per branch per step
 - 整项验收目标 · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
-- Jittor SHA-256 `19c71874e215114559a55eefd9f6e4c008c0f5c760d4ef10e599bb16a12007c6`
-- PyTorch SHA-256 `ce6c0ec46f954e3695ed28ef9881cc340d1be2f09f4dc7ece2e444c608764c47`
+- Jittor SHA-256 `64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa`
+- PyTorch SHA-256 `008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f`
 
 <details>
 <summary>已通过节点</summary>
@@ -1537,10 +1537,10 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
-- Five MT50 first frames with their task instructions, batch size 1 per update
+- Ten MT50 first frames with their task instructions, batch size 1 per update
 - 整项验收目标 · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
-- Jittor SHA-256 `3abaf4b8e515c89a7b539105025de21b130e69b6d71e0292c88369d20ced45b6`
-- PyTorch SHA-256 `b707b4fbee17292630a326b5293b1e932913fe985227ad0ec40ffcb15c0bc786`
+- Jittor SHA-256 `725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367`
+- PyTorch SHA-256 `38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d`
 
 <details>
 <summary>已通过节点</summary>
