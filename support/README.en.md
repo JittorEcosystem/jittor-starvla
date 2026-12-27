@@ -48,7 +48,9 @@ Sample text and device acceptance are independent. Set `points` (total checkpoin
 
 ### Scope of the frozen-training change
 
-Frozen QwenPI training adds seven modules and changes one existing module, `ds_grad.py`. Only the training launcher calls its installer. The training record uses the tested whole-adapter digest. Reviewed cases that never invoke this path retain their original digests. For this single listed transition, `matches_adapter` first checks the complete updated tree, then reconstructs the original digest from the previous `ds_grad.py` hash and all unchanged files. Further changes invalidate this review. New reports still require the complete digest of the tested code.
+Only the frozen QwenPI training worker installs `ds_grad.py`. The ten-step evidence is bound to the exact adapter that ran the comparison. For this change, `matches_adapter` reconstructs the previous digest using the prior `ds_grad.py` hash and all other current files. Only the VLM, navigation and joint training records use that immediately preceding tree. Each calls its own trainer. Older audited transitions are checked separately. The QwenPI training case rejects any previous digest.
+
+The separate 20-step QwenPI extension failed. See the [failure details](../docs/development.en.md#qwenpi-ten-step). Its report does not count towards the ten-step pass. The `validation` flags in `compatibility.json` describe library-wide coverage. Device-specific results apply to the individual cases in the [support table](../docs/support.en.md).
 
 ## Suite and evidence review
 

@@ -15,7 +15,7 @@
 | [LIBERO-plus 鲁棒性](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO-plus) | [NVIDIA / CUDA · 同输入数值对齐 10,030/10,030 回合 · 四套七类扰动补测通过](validation.md#libero-plus) |
 | [VLA-Arena 安全与泛化](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLA-Arena) | [NVIDIA / CUDA · 同输入数值对齐 1,700/1,700 回合 · 四类场景双向回放通过](validation.md#vla-arena) |
 | [MetaWorld MT50 操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/MetaWorld) | [NVIDIA / CUDA · 同输入数值对齐 500/500 回合 · MT50 全部 50 项补测通过](validation.md#metaworld) |
-| [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 冻结主干连续 5 步训练数值对齐通过](validation.md#qwenpi-training) |
+| [LIBERO · QwenPI 训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh) | [NVIDIA / CUDA · 冻结主干 10 步对齐通过，20 步扩测未通过](validation.md#qwenpi-training) |
 | [SimplerEnv 策略评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/SimplerEnv) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 两种机器人闭环测试通过](validation.md#simplerenv) |
 | [RoboCasa 桌面操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robocasa_tabletop) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · GR1 三个场景验证通过](validation.md#robocasa-tabletop) |
 | [RoboTwin 双臂操作](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/Robotwin) | [NVIDIA / CUDA · 同输入动作对齐 5/5 回合 · 单任务双臂已见与未见指令测试通过](validation.md#robotwin) |
@@ -28,8 +28,8 @@
 | [VLN-CE 视觉语言导航](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/VLN-CE) | [NVIDIA / CUDA · 固定输入推理验证通过](validation.md#vln-ce) |
 | [策略服务与客户端通信](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/deployment/readme-deployment.md) | [NVIDIA / CUDA · 收发测试通过 56/56](validation.md#policy-serving) |
 | [UMI 示范数据与预训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/human2robots/UMI4Pretraining) | [CPU · 官方自测通过 3/3](validation.md#umi-pretraining) |
-| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练连续 10 步通过 200/200 项](validation.md#cotrain) |
-| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 连续 10 步通过 70/70 项](validation.md#vlm-training) |
+| [视觉语言与动作联合训练](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) | [NVIDIA / CUDA · 图文与动作联合训练连续 20 步通过 400/400 项](validation.md#cotrain) |
+| [视觉语言模型训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py) | [NVIDIA / CUDA · 末层 RMSNorm 连续 20 步通过 140/140 项](validation.md#vlm-training) |
 | [视觉语言导航训练](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvln.py) | [替代数据短训通过 · 导航数据未验证](validation.md#vln-training) |
 | [Gemma4 与 MiniCPM 的 LIBERO 评测](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/Gemma4) | [未验证](validation.md#local-libero) |
 | [离散扩散动作建模](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/DiscreteDiffusion) | [NVIDIA / CUDA · 常规推理与实时分块各对齐 224/224](validation.md#discrete-diffusion) |

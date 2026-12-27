@@ -329,6 +329,15 @@ class SupportMatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 matrix.check_runs({name: dict(record, **mutation)}, scope["cases"], pins)
 
+    def test_zero2_transition_only_carries_reviewed_independent_trainers(self):
+        prior = "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803"
+        for task in ("vlm-training", "vln-training", "cotrain"):
+            self.assertTrue(matrix.matches_adapter(task, prior))
+        for task in ("qwenpi-training", "unknown", "libero"):
+            self.assertFalse(matrix.matches_adapter(task, prior))
+        with patch.object(matrix, "adapter_digest", return_value="1" * 64):
+            self.assertFalse(matrix.matches_adapter("vlm-training", prior))
+
     def test_training_only_transition_rejects_stale_or_unknown_code(self):
         old = "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf"
         self.assertTrue(matrix.matches_adapter("libero", old))

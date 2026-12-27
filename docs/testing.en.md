@@ -45,7 +45,7 @@ The RTX 4090 comparisons used separate processes with shared cuBLAS and cuBLASLt
 
 <a id="ee6d-vlm"></a>
 
-### MiniCPM data and ten consecutive VLM training steps
+### MiniCPM data and twenty consecutive VLM training steps
 
 The two checks used separate experiment launchers. The following settings identify the inputs and upstream calls needed to repeat them. Raw data and experiment launchers are kept outside the repository.
 
@@ -55,11 +55,11 @@ The two checks used separate experiment launchers. The following settings identi
 2. Read the current state and the next 30 actions with `MiniCPMRobotManipLiberoEE6DConfig`. Call `_to_80d` on CPU and CUDA. Zero-based columns 7 through 16 must match the ten input dimensions exactly. The other columns must be zero and the mask must select only those ten columns.
 3. Pass the squared differences between adjacent actions and the corresponding mask to `_reduce_qwenvla`. Compare the two backend results and check against a NumPy FP64 mean over the original ten dimensions. This check excludes model forward and backward passes.
 
-**Ten VLM training steps** used the DOMINO Qwen3-VL-4B-Instruct-Action backbone at step 100,000. Take the first frame from camera 0 of episode 0 for MT50 tasks 4, 0, 1, 2, 3, 5, 6, 7, 8 and 9 in that order, starting with `button-press-topdown-v3`. Pair each image with “What is the robot instructed to do?” and use the task instruction as the answer. Check 714 backbone weights and five preprocessing outputs across the two backends.
+**Twenty VLM training steps** used the DOMINO Qwen3-VL-4B-Instruct-Action backbone at step 100,000. Take the first frame from camera 0 of episode 0 for MT50 tasks 4, 0, 1, 2, 3, 5, 6, 7, 8, 9 and then 10 through 19 in that order, starting with `button-press-topdown-v3`. Pair each image with “What is the robot instructed to do?” and use the task instruction as the answer. Check 714 backbone weights and five preprocessing outputs across the two backends.
 
 1. In the Jittor process, enter `vision_support()` before `ds_compat.verify()` and keep it active during model import. The previous order left a missing mapping in Transformers docstring generation. Apply the existing Qwen3 device adapters and `install_qwen3(core, jt, torch, navigation=False)`. Keep the [ordered RMSNorm](../jittor_starvla/oft/reductions.py) installed on the final layer and enable gradients on its FP32 weight.
-2. Use single-process Accelerate, SDPA and batch size 1 with distributed DeepSpeed disabled. Freeze the BF16 backbone and train only the FP32 final RMSNorm. Call `train_starvlm.VLAMTrainer._train_step` ten times with the same AdamW optimizer, learning rate `1e-5`, loss scale 0.1 and gradient clipping at 1.
-3. At each step compare logits, both unscaled and scaled losses, the gradient read by AdamW, weights before and after the update and the update itself. Verify that the starting weights match the previous step’s final weights. The [ten-step results](validation.en.md#vlm-training) cover 70 checks.
+2. Use single-process Accelerate, SDPA and batch size 1 with distributed DeepSpeed disabled. Freeze the BF16 backbone and train only the FP32 final RMSNorm. Call `train_starvlm.VLAMTrainer._train_step` twenty times with the same AdamW optimizer, learning rate `1e-5`, loss scale 0.1 and gradient clipping at 1.
+3. At each step compare logits, both unscaled and scaled losses, the gradient read by AdamW, weights before and after the update and the update itself. Verify that the starting weights match the previous step’s final weights. The [20-step results](validation.en.md#vlm-training) cover 140 checks.
 
 The Jittor launcher used the following binding before constructing the optimizer. Here `core` is the loaded, frozen Qwen3-VL backbone. A tracing wrapper must use this bound forward method.
 
@@ -76,11 +76,11 @@ last.weight.requires_grad_(True)
 
 <a id="cotrain-step"></a>
 
-### Ten consecutive steps of joint language and action training
+### Twenty consecutive steps of joint language and action training
 
-An external launcher applied the `CoTrainVLM` configuration to the LIBERO QwenOFT 50k checkpoint and called the upstream `train_starvla_cotrain.VLAMTrainer._train_step` ten times with the same optimizer. Each of the MT50 examples above was paired with a two-camera LIBERO-Goal sample from `put the bowl on the plate` with a non-overlapping 8 × 7 action window, starting at frame 0 of the same episode. The single-GPU run used a language loss multiplier of 0.1, gradient clipping at 1 and AdamW learning rates of `1e-5` for the final language RMSNorm and `1e-4` for the action output layer.
+An external launcher applied the `CoTrainVLM` configuration to the LIBERO QwenOFT 50k checkpoint and called the upstream `train_starvla_cotrain.VLAMTrainer._train_step` twenty times with the same optimizer. Each of the MT50 examples above was paired with a two-camera LIBERO-Goal sample from `put the bowl on the plate` using one 8 × 7 action window per step. Start at frames 0, 8, …, 72 for the first ten steps and 4, 12, …, 76 for the next ten. Both groups come from the same episode and overlap by four frames. The single-GPU run used a language loss multiplier of 0.1, gradient clipping at 1 and AdamW learning rates of `1e-5` for the final language RMSNorm and `1e-4` for the action output layer.
 
-The action branch reads features before the final normalization, so the RMSNorm gradient is absent after action backpropagation alone. Check it after the language branch runs. When tracing normalization outputs, capture `last.forward` after installing the adapter so the wrapper retains the ordered implementation. Jittor disabled autocast during image preprocessing and used ordered LayerNorm and fixed linear products only in the frozen action layers, preserving gradients in the final projection. Compare both outputs and losses, gradients before and after clipping, weights and updates. [Results](validation.en.md#cotrain) cover 200 checks over ten steps. Full training remains untested.
+The action branch reads features before the final normalization, so the RMSNorm gradient is absent after action backpropagation alone. Check it after the language branch runs. When tracing normalization outputs, capture `last.forward` after installing the adapter so the wrapper retains the ordered implementation. Jittor disabled autocast during image preprocessing and used ordered LayerNorm and fixed linear products only in the frozen action layers, preserving gradients in the final projection. Compare both outputs and losses, gradients before and after clipping, weights and updates. [Results](validation.en.md#cotrain) cover 400 checks over twenty steps. Full training remains untested.
 
 Each experiment reports one combined digest per backend. Take the JSON and NPZ files for each step in order, followed by the backend summary JSON. Concatenate their lowercase hexadecimal SHA-256 digests with an LF after each line and hash the result with SHA-256.
 
@@ -96,7 +96,7 @@ Run the VLN-CE navigation weights through the upstream `train_starvln.train` wit
 
 ### Ten-step repeats with fixed inputs
 
-Each short Jittor run used its original inputs and PyTorch reference again. All original checks passed with zero backend fallbacks. The last column compares the two Jittor runs. Repeated inputs count only once toward coverage.
+The table below refers to earlier independent ten-step repeats. Each used the original inputs and PyTorch reference. Steps 11–20 were not repeated. All original checks passed with zero backend fallbacks. The last column compares the two Jittor runs. Repeated inputs count only once toward coverage.
 
 | Experiment | Repeat compared with PyTorch | Maximum absolute gradient difference between Jittor runs |
 | --- | --- | --- |

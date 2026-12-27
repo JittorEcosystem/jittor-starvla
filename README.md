@@ -14,9 +14,9 @@
 
 在 CPU 上，Jittor 和原生 PyTorch 各通过 **64/64 项 StarVLA 单元测试**和 **35/35 项 OpenLambda 小模型测试**。
 
-在 RTX 4090 上，[LIBERO](docs/validation.md#libero) 的 **2,000/2,000 个配对回合通过同输入数值对齐检查**。两端独立控制时，PyTorch 完成 1,967 回合，Jittor 完成 1,963 回合，两端都完成的有 1,947 回合。[LIBERO-plus](docs/validation.md#libero-plus) 的 10,030 回合和 [VLA-Arena](docs/validation.md#vla-arena) 的 1,700 回合也通过了同输入检查。
+在 RTX 4090 上，[冻结主干的 QwenPI 训练](docs/validation.md#qwenpi-training)通过了连续 10 步的前向、梯度、权重更新及保存检查。[20 步扩测](docs/development.md#qwenpi-ten-step)的梯度和部分偏置更新未通过。另两项末层短训分别通过了 [20 步视觉语言训练](docs/validation.md#vlm-training)和 [20 步联合训练](docs/validation.md#cotrain)的数值检查。
 
-以上为正式实验结果，仓库整理后另做回归抽查。[QwenPI 冻结主干的连续 5 步训练](docs/validation.md#qwenpi-training)通过了前向、梯度、权重更新和保存后的权重检查。验证结论仅限[功能与芯片支持](docs/support.md)列出的设备和场景。
+**此前的仿真结果。** [LIBERO](docs/validation.md#libero) 2,000 对、[LIBERO-plus](docs/validation.md#libero-plus) 10,030 对、[VLA-Arena](docs/validation.md#vla-arena) 1,700 对和 [MetaWorld](docs/validation.md#metaworld) 500 对回合均通过同输入检查。[功能与芯片支持](docs/support.md)链接到各项正式记录和固定版本下单独进行的回归抽查。
 
 ## 开始使用
 
