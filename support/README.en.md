@@ -1,5 +1,9 @@
 # Maintaining support records
 
+The [OpenLambda node inventory](openlambda-nodes.json) lists the exact parameter combinations from the pinned suite. When updating that revision, check the suite hash with `jittor_starvla.openlambda.check_files`, expand its IDs with `expected_nodes` and review the manifest and its digest together. Offline validation rejects invented names, wrong parameter combinations and incomplete runs marked as verified.
+
+The hardware check rejects obvious contradictions such as an EPYC CPU recorded as CUDA. Unrecognized model names still require manual review against the original device report. A matching label alone cannot establish device residency.
+
 [中文](README.md) · [Support matrix](../docs/support.en.md) · [Validation records](../docs/validation.en.md)
 
 Edit the source data and run these commands from the repository root. Generation and checks work offline without loading a model.

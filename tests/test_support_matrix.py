@@ -413,6 +413,65 @@ class SupportMatrixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             matrix.check_runs({"sample": sample, "copy": sample}, cases, pins)
 
+    def test_device_evidence_rejects_contradictory_hardware(self):
+        _, scope, pins, runs, _ = self.data
+        for key, hardware in (
+            (("libero", "cuda"), "Intel CPU"),
+            (("libero", "cuda"), "AMD EPYC 7763 64-Core Processor"),
+            (("libero", "cuda"), "AMD Instinct MI300X"),
+            (("libero", "cuda"), "Ascend910B"),
+            (("unit-tests", "cpu"), "NVIDIA GeForce RTX 4090"),
+        ):
+            name, row = runs[key]
+            with self.subTest(hardware=hardware), self.assertRaisesRegex(ValueError, "hardware mismatch"):
+                matrix.check_runs({name: dict(row, hardware=hardware)}, scope["cases"], pins)
+
+    def test_hardware_check_allows_new_model_names(self):
+        for device, hardware in (
+            ("cpu", "NVIDIA Grace CPU"), ("cpu", "AMD EPYC 9654"), ("cpu", "aarch64"),
+            ("cuda", "NVIDIA H200"), ("cuda", "Future model 123"), ("rocm", "AMD Instinct MI350X"),
+            ("ascend", "Huawei Ascend 910B"),
+        ):
+            with self.subTest(device=device, hardware=hardware):
+                matrix.check_hardware(device, hardware, "example")
+
+    def test_openlambda_inventory_matches_the_pinned_suite(self):
+        from jittor_starvla import openlambda
+
+        commit = self.data[2]["upstream"]["source_commit"]
+        nodes = matrix.openlambda_nodes(commit)
+        manifest = matrix.read(matrix.ROOT / "support/openlambda-nodes.json")
+        self.assertEqual(manifest["suite"], openlambda.SUITE)
+        self.assertEqual(manifest["suite_sha256"], openlambda.STAR_FILES[openlambda.SUITE])
+        self.assertEqual(len(nodes), 35)
+        source = matrix.ROOT / ".sources/starVLA"
+        if (source / openlambda.SUITE).is_file():
+            openlambda.check_files(source, {openlambda.SUITE: manifest["suite_sha256"]})
+            self.assertEqual(nodes, openlambda.expected_nodes(source))
+        with self.assertRaisesRegex(ValueError, "Stale OpenLambda"):
+            matrix.openlambda_nodes("0" * 40)
+        changed = dict(manifest, nodes=manifest["nodes"][:-1])
+        with patch.object(matrix, "read", side_effect=[changed, {"commit": commit}]), \
+                self.assertRaisesRegex(ValueError, "inventory changed"):
+            matrix.openlambda_nodes(commit)
+
+    def test_openlambda_requires_real_parametrized_nodes_even_for_partial_evidence(self):
+        _, scope, pins, runs, _ = self.data
+        name, row = runs[("openlambda", "cpu")]
+        nodes = row["passed_nodes"]
+        original = next(node for node in nodes if node.endswith("[3-3]"))
+        for invalid in (original.split("::")[0] + "::test_does_not_exist", original.replace("[3-3]", "[3-5]")):
+            changed = [invalid if node == original else node for node in nodes]
+            with self.subTest(node=invalid), self.assertRaisesRegex(ValueError, "OpenLambda test scope"):
+                matrix.check_runs({name: dict(row, passed_nodes=changed)}, scope["cases"], pins)
+        partial = dict(row, status="partial", full_scope=False, passed_nodes=[original],
+                       limitations={"zh": "仅一个参数组合", "en": "One parameter combination"})
+        matrix.check_runs({name: partial}, scope["cases"], pins)
+        with self.assertRaisesRegex(ValueError, "OpenLambda test scope"):
+            matrix.check_runs({name: dict(partial, passed_nodes=[original + "[unknown]"])}, scope["cases"], pins)
+        with self.assertRaisesRegex(ValueError, "OpenLambda coverage mismatch"):
+            matrix.check_runs({name: dict(partial, passed_nodes=nodes)}, scope["cases"], pins)
+
     def test_openlambda_rejects_stale_code_and_incomplete_full_runs(self):
         _, scope, pins, runs, _ = self.data
         record = runs.get(("openlambda", "cpu"))

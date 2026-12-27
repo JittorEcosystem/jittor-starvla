@@ -1,5 +1,9 @@
 # 维护支持记录
 
+[OpenLambda 节点清单](openlambda-nodes.json)列出锁定版本的全部参数组合。升级时用 `jittor_starvla.openlambda.check_files` 核对测试文件摘要，再用 `expected_nodes` 展开用例，联合复核清单及其摘要。离线检查会拒绝虚构的测试名称、错误的参数组合和覆盖不全却标记为整项通过的记录。
+
+硬件检查会拒绝把 EPYC CPU 填为 CUDA 设备等明显矛盾。遇到无法识别的设备名，仍需人工核对采集报告。名称匹配本身不能证明张量实际驻留在指定设备。
+
 [English](README.en.md) · [支持表](../docs/support.md) · [验证记录](../docs/validation.md)
 
 只改源数据，在仓库根目录运行以下命令。生成和检查文档都可以离线完成，不需要加载模型。
