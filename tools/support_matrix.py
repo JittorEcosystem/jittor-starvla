@@ -191,6 +191,35 @@ def openlambda_launchers():
             for name in paths}
 
 
+def openlambda_nodes(commit):
+    """Use the parametrized IDs from openlambda.expected_nodes even without a source checkout."""
+    manifest = read(ROOT / "support/openlambda-nodes.json")
+    require(manifest["upstream_commit"] == commit == read(ROOT / "upstream/lock.json")["commit"],
+            "Stale OpenLambda test inventory")
+    # Pin the source digest and expanded IDs independently of the submitted results.
+    require(case_hash(manifest) == "fd0a49119d94d329c7fc58f2860b9b9e53c8999bfa345aca7c27785b87ff4232",
+            "OpenLambda test inventory changed")
+    return {f"{manifest['suite']}::{node}" for node in manifest["nodes"]}
+
+
+def check_hardware(device, hardware, run_id):
+    """Reject clear device contradictions while allowing unknown model names."""
+    require(isinstance(hardware, str) and hardware.strip(), f"missing hardware: {run_id}")
+    markers = {
+        "cpu": r"\b(?:cpu|xeon|epyc|ryzen|threadripper|graviton|neoverse|intel(?:\(r\))?\s+core)\b",
+        "cuda": r"\b(?:cuda|geforce|quadro|rtx|gtx|tesla)\b",
+        "rocm": r"\b(?:rocm|radeon|instinct|mi\d{2,4}[a-z]*)\b",
+        "ascend": r"\bascend(?=\d|\b)|昇腾",
+    }
+    matches = {key for key, pattern in markers.items() if re.search(pattern, hardware, re.I)}
+    # A vendor label alone is ambiguous for CPUs such as NVIDIA Grace and AMD EPYC.
+    if not matches and re.search(r"\bnvidia\b", hardware, re.I):
+        matches.add("cuda")
+    if not matches and re.search(r"\bgpu\b", hardware, re.I):
+        matches.update(("cuda", "rocm"))
+    require(not matches or device in matches, f"hardware mismatch for {device}: {run_id}")
+
+
 def check_probes(probes, cases):
     """Output comparisons describe exactly what ran, separately from device acceptance."""
     for task, probe in probes.items():
@@ -244,9 +273,7 @@ def check_runs(runs, cases, current):
             require(localized(run["limitations"]), f"missing limits: {run_id}")
         if status in ("verified", "partial"):
             require(run["engine"] == "jittor", f"wrong engine: {run_id}")
-            require(
-                isinstance(run["hardware"], str) and run["hardware"].strip(), f"missing hardware: {run_id}"
-            )
+            check_hardware(key[1], run["hardware"], run_id)
             require(re.fullmatch("[0-9a-f]{64}", run["raw_sha256"]), f"invalid digest: {run_id}")
             if "reference_sha256" in run:
                 require(re.fullmatch("[0-9a-f]{64}", run["reference_sha256"]),
@@ -281,10 +308,10 @@ def check_runs(runs, cases, current):
                         "Missing standard, real-time or action-head check")
             if key[0] == "openlambda":
                 require(run.get("launcher_sha256") == openlambda_launchers(), f"OpenLambda code changed: {run_id}")
-                prefix = "examples/modelExtensions/OpenLambda/test_lambda0.py::test_"
-                require(key[1] == "cpu" and all(node.startswith(prefix) for node in nodes),
+                expected = openlambda_nodes(current["upstream"]["source_commit"])
+                require(key[1] == "cpu" and set(nodes) <= expected,
                         f"wrong OpenLambda test scope: {run_id}")
-                require(len(nodes) <= 35 and (len(nodes) == 35) == (status == "verified"),
+                require((set(nodes) == expected) == (status == "verified"),
                         f"OpenLambda coverage mismatch: {run_id}")
             for field in ("setup_ok", "teardown_ok", "device_resident", "reviewed"):
                 require(run[field] is True, f"{field} required: {run_id}")
