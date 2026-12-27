@@ -466,9 +466,9 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 ## LIBERO · QwenPI training
 
-**Five consecutive frozen-backbone steps passed parity checks**
+**Frozen backbone passed 10 steps. The 20-step extension failed.**
 
-LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md) · [Separate ten-step experiment passed](development.en.md#qwenpi-ten-step)
+LIBERO-Goal, one GPU, ZeRO-2, batch size 1. Both backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 500 forward checks passed. Of these, 495 matched exactly and five losses each differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master weight updates and 360 BF16 weight updates met both tolerance and all-zero criteria. The initial learning rate was zero. The next nine steps updated weights. Only two of 1,469,647,969 elements across 834 saved tensors differed, by at most 2.98 × 10⁻⁸. No skips or backend fallback. The public Jittor launcher also ran ten steps independently on a 112-frame trajectory and saved the model. In a separate 20-step extension, two gradient elements exceeded tolerance and 32 bias updates disagreed on all-zero status. Full training is untested. [Training guide](upstream-guide.en.md) · [Extension findings](development.en.md#qwenpi-ten-step)
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -476,7 +476,7 @@ Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training 
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Single GPU with frozen backbone, five steps and four nonzero learning rate updates · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-qwenpi-training-cuda) | — |
+| NVIDIA / CUDA | Single GPU with a frozen backbone, ten steps and nine nonzero learning rate updates · NVIDIA GeForce RTX 4090 | Verified | [Execution summary](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -760,9 +760,9 @@ Prepare handheld demonstrations and run pretraining.
 
 ## Vision-language and action co-training
 
-**Joint training passed 200/200 checks over 10 steps**
+**Joint language and action training passed 400/400 checks over 20 steps**
 
-Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step) · [Ten-step repeat passed](testing.en.md#training-repeat)
+Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Two groups of action windows from one demonstration were offset by four frames. Of 400 checks, 156 matched exactly and 244 were within tolerance. Language logits matched exactly. Maximum absolute differences were 4.77 × 10⁻⁷ for actions and 3.73 × 10⁻⁹ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#cotrain-step) · [Earlier ten-step repeat](testing.en.md#training-repeat)
 
 Train on a mix of vision-language and robot action data.
 
@@ -770,15 +770,15 @@ Train on a mix of vision-language and robot action data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Joint training passed 200/200 checks over 10 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Ten single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested. |
+| NVIDIA / CUDA | Joint language and action training passed 400/400 checks over 20 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-cotrain-cuda) | Twenty single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested. |
 
 <a id="vlm-training"></a>
 
 ## Vision-language model training
 
-**Final RMSNorm training passed 70/70 checks over 10 steps**
+**Final RMSNorm training passed 140/140 checks over 20 steps**
 
-With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm) · [Ten-step repeat passed](testing.en.md#training-repeat)
+DOMINO weights and 20 MT50 examples. Of 140 checks, 88 matched exactly and 52 were within tolerance. Logits matched exactly throughout. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients, 1.91 × 10⁻⁶ for unscaled loss and 2.38 × 10⁻⁷ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#ee6d-vlm) · [Earlier ten-step repeat](testing.en.md#training-repeat)
 
 Exercise the training loop on vision-language data.
 
@@ -786,7 +786,7 @@ Exercise the training loop on vision-language data.
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Final RMSNorm training passed 70/70 checks over 10 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Ten consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
+| NVIDIA / CUDA | Final RMSNorm training passed 140/140 checks over 20 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Twenty consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
 
 <a id="vln-training"></a>
 
@@ -1221,13 +1221,13 @@ Offline checks do not count as simulator episodes.
 
 | Passed | Failed | Skipped | Xfail | Collection errors | Fallback delta |
 |---|---|---|---|---|---|
-| 6 | 0 | 0 | 0 | 0 | 0 |
+| 11 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
-- libero_goal, batch 1, five consecutive training steps
-- Full acceptance target · frozen backbone, finite losses and gradients, five optimizer steps including one zero-LR step, four weight updates and final checkpoint
-- Jittor SHA-256 `4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949`
-- PyTorch SHA-256 `bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e`
+- libero_goal, batch 1, ten consecutive training steps
+- Full acceptance target · frozen backbone, finite losses and gradients, ten optimizer steps including one zero-LR step, nine weight updates and final checkpoint
+- Jittor SHA-256 `949c6e458974b7d9dc8dfa23d6fb26e6638982593680100a6fce7ee580129b42`
+- PyTorch SHA-256 `2590e736a8c44f111ef2f5921d73a4f54975076db83b7828964441b76233817f`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1237,6 +1237,11 @@ Offline checks do not count as simulator episodes.
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_6`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_7`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_8`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_9`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_10`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>
@@ -1516,10 +1521,10 @@ Offline checks do not count as simulator episodes.
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
-- Ten non-overlapping LIBERO-Goal action windows and ten MT50 image and instruction pairs, one per branch per step
+- Twenty LIBERO-Goal action windows from one episode in two overlapping groups and twenty MT50 image and instruction pairs
 - Full acceptance target · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
-- Jittor SHA-256 `64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa`
-- PyTorch SHA-256 `008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f`
+- Jittor SHA-256 `63abc79991919045726bfdc1835fa8354000ee25ca153babb7f6080b4449c82e`
+- PyTorch SHA-256 `b53e4a346ae63a6e6229936e339b4be59a7f6d289ee9eb3a2397fb737bb651c2`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1537,10 +1542,10 @@ Offline checks do not count as simulator episodes.
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
-- Ten MT50 first frames with their task instructions, batch size 1 per update
+- Twenty MT50 first frames with their task instructions, batch size 1 per update
 - Full acceptance target · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
-- Jittor SHA-256 `725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367`
-- PyTorch SHA-256 `38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d`
+- Jittor SHA-256 `ea8d90722581bf4149e0ab3a0781d8aae90ea9d271ae3be0bd7105870186dcff`
+- PyTorch SHA-256 `ec7033437805a1a1348ff9a9a1fc21557b32ca2f28c6d022b2dc97c8903732ff`
 
 <details>
 <summary>Passed nodes</summary>

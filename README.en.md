@@ -14,9 +14,9 @@ Run the pinned **StarVLA** APIs with **Jittor + jittor-compat**. The `run.py` la
 
 On CPU, Jittor and native PyTorch each passed **64/64 StarVLA unit tests** and **35/35 OpenLambda small-model tests**.
 
-On an RTX 4090, **2,000/2,000 paired [LIBERO](docs/validation.en.md#libero) episodes passed same-input numerical checks**. In independent rollouts, PyTorch completed the task in 1,967 episodes, Jittor in 1,963 and both in 1,947. Same-input checks also passed across 10,030 [LIBERO-plus](docs/validation.en.md#libero-plus) episodes and 1,700 [VLA-Arena](docs/validation.en.md#vla-arena) episodes.
+On an RTX 4090, the frozen-backbone [QwenPI run](docs/validation.en.md#qwenpi-training) passed ten steps of forward, gradient, weight update and checkpoint checks. The [20-step extension](docs/development.en.md#qwenpi-ten-step) failed gradient and bias update checks. Separate final-layer experiments passed 20 steps of [vision-language training](docs/validation.en.md#vlm-training) and [joint training](docs/validation.en.md#cotrain).
 
-These counts come from the original evaluations. We ran separate regression samples after reorganizing the repository. [Five QwenPI steps](docs/validation.en.md#qwenpi-training) with the backbone frozen passed the forward, gradient, weight update and saved checkpoint checks. Results apply only to the devices and scenarios listed in [feature and device support](docs/support.en.md).
+**Earlier simulation results.** Same-input checks passed for [LIBERO](docs/validation.en.md#libero) (2,000 pairs), [LIBERO-plus](docs/validation.en.md#libero-plus) (10,030), [VLA-Arena](docs/validation.en.md#vla-arena) (1,700) and [MetaWorld](docs/validation.en.md#metaworld) (500). The [support table](docs/support.en.md) links to the original results and separate regression samples on the pinned version.
 
 ## Getting started
 

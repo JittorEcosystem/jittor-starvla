@@ -1140,13 +1140,13 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "8a33b95dcc67dc18ccd8a9ad80fa03ac01ac4ac8c745bf76ea4bc132b4e41804",
-      "raw_sha256": "4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949",
-      "reference_sha256": "bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e",
-      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
+      "scope_sha256": "f78e068c7e73d5d0dab6e75db227026d2b3cbc87f7d0e45afe05d5821aefebef",
+      "raw_sha256": "949c6e458974b7d9dc8dfa23d6fb26e6638982593680100a6fce7ee580129b42",
+      "reference_sha256": "2590e736a8c44f111ef2f5921d73a4f54975076db83b7828964441b76233817f",
+      "adapter_sha256": "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900",
       "selection": {
-        "zh": "单卡冻结主干，5 个训练步，4 次非零学习率更新",
-        "en": "Single GPU with frozen backbone, five steps and four nonzero learning rate updates"
+        "zh": "单卡冻结主干，10 个训练步，9 次非零学习率更新",
+        "en": "Single GPU with a frozen backbone, ten steps and nine nonzero learning rate updates"
       },
       "passed_nodes": [
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_1",
@@ -1154,6 +1154,11 @@
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3",
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4",
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_6",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_7",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_8",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_9",
+        "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_10",
         "examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint"
       ],
       "setup_ok": true,
@@ -1318,13 +1323,13 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "cf1d6699d0adc40cc4fe9c53d57960d60b9e808bcfd7b65cb6e4dfc9495eb0b9",
-      "raw_sha256": "725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367",
-      "reference_sha256": "38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d",
+      "scope_sha256": "89d120469d52cdab76d6e1a6def0bb0f0c076b54b70cf20e25ca3b45020568b7",
+      "raw_sha256": "ea8d90722581bf4149e0ab3a0781d8aae90ea9d271ae3be0bd7105870186dcff",
+      "reference_sha256": "ec7033437805a1a1348ff9a9a1fc21557b32ca2f28c6d022b2dc97c8903732ff",
       "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "selection": {
-        "zh": "末层 RMSNorm 连续 10 步通过 70/70 项",
-        "en": "Final RMSNorm training passed 70/70 checks over 10 steps"
+        "zh": "末层 RMSNorm 连续 20 步通过 140/140 项",
+        "en": "Final RMSNorm training passed 140/140 checks over 20 steps"
       },
       "passed_nodes": [
         "starVLA/training/train_starvlm.py::VLAMTrainer::_train_step"
@@ -1339,8 +1344,8 @@
       "fallback_delta": 0,
       "reviewed": true,
       "limitations": {
-        "zh": "单卡连续调用 _train_step 10 次，未覆盖完整训练循环、保存恢复和分布式训练。",
-        "en": "Ten consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested."
+        "zh": "单卡连续调用 _train_step 20 次，未覆盖完整训练循环、保存恢复和分布式训练。",
+        "en": "Twenty consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested."
       }
     },
     "robochallenge-cuda": {
@@ -1406,13 +1411,13 @@
           "default_version": "1.0.1"
         }
       },
-      "scope_sha256": "6ddbb3a4223f9b53106b7fc162188cee9df79c788b31bf2422778474bd183bce",
-      "raw_sha256": "64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa",
-      "reference_sha256": "008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f",
+      "scope_sha256": "e2b30cbe54a647d5e7148cc005553e4b05737b50cdb8016f54c811d09da5451d",
+      "raw_sha256": "63abc79991919045726bfdc1835fa8354000ee25ca153babb7f6080b4449c82e",
+      "reference_sha256": "b53e4a346ae63a6e6229936e339b4be59a7f6d289ee9eb3a2397fb737bb651c2",
       "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "selection": {
-        "zh": "图文与动作联合训练连续 10 步通过 200/200 项",
-        "en": "Joint training passed 200/200 checks over 10 steps"
+        "zh": "图文与动作联合训练连续 20 步通过 400/400 项",
+        "en": "Joint language and action training passed 400/400 checks over 20 steps"
       },
       "passed_nodes": [
         "starVLA/training/train_starvla_cotrain.py::VLAMTrainer::_train_step"
@@ -1427,8 +1432,8 @@
       "fallback_delta": 0,
       "reviewed": true,
       "limitations": {
-        "zh": "QwenOFT 单卡 10 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。",
-        "en": "Ten single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested."
+        "zh": "QwenOFT 单卡 20 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。",
+        "en": "Twenty single-GPU QwenOFT steps with only the final RMSNorm and action output layer trainable. The full default QwenGR00T recipe remains untested."
       }
     },
     "simple-policy-cuda": {
@@ -1932,29 +1937,29 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "冻结主干连续 5 步训练数值对齐通过",
-        "en": "Five consecutive frozen-backbone steps passed parity checks"
+        "zh": "冻结主干 10 步对齐通过，20 步扩测未通过",
+        "en": "Frozen backbone passed 10 steps. The 20-step extension failed."
       },
       "detail": {
-        "zh": "LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步的输入、噪声、时间步及 dropout 掩码。250 项前向检查全部通过，其中 247 项完全相同，3 个损失值相差 1.19 × 10⁻⁷。每步核对 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，全部满足容差和全零一致性要求。学习率依次为 0、2、4、6、8 乘以 10⁻⁸，后 4 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 1 个不同，绝对差 3.73 × 10⁻⁹。对照无跳步、无后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 5 步并保存模型，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md) · [仓外 10 步对照通过](development.md#qwenpi-ten-step)",
-        "en": "LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md) · [Separate ten-step experiment passed](development.en.md#qwenpi-ten-step)"
+        "zh": "LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步输入、噪声、时间步及 dropout 掩码。500 项前向检查通过，495 项逐值相同，5 个损失值各相差 1.19 × 10⁻⁷。每步 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量均满足容差及全零一致性要求。首步学习率为零，后 9 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 2 个不同，最大绝对差 2.98 × 10⁻⁸。无跳步和后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 10 步并保存模型。单独的 20 步扩测中，2 个梯度元素超差，32 次偏置更新的全零状态不符。未验证完整长训。[训练说明](upstream-guide.md) · [扩测记录](development.md#qwenpi-ten-step)",
+        "en": "LIBERO-Goal, one GPU, ZeRO-2, batch size 1. Both backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 500 forward checks passed. Of these, 495 matched exactly and five losses each differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master weight updates and 360 BF16 weight updates met both tolerance and all-zero criteria. The initial learning rate was zero. The next nine steps updated weights. Only two of 1,469,647,969 elements across 834 saved tensors differed, by at most 2.98 × 10⁻⁸. No skips or backend fallback. The public Jittor launcher also ran ten steps independently on a 112-frame trajectory and saved the model. In a separate 20-step extension, two gradient elements exceeded tolerance and 32 bias updates disagreed on all-zero status. Full training is untested. [Training guide](upstream-guide.en.md) · [Extension findings](development.en.md#qwenpi-ten-step)"
       },
-      "scope_sha256": "8a33b95dcc67dc18ccd8a9ad80fa03ac01ac4ac8c745bf76ea4bc132b4e41804",
-      "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
+      "scope_sha256": "f78e068c7e73d5d0dab6e75db227026d2b3cbc87f7d0e45afe05d5821aefebef",
+      "adapter_sha256": "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900",
       "evidence": [
-        "bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e",
-        "4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949",
-        "ec91083687ac299555517045c4f42b0bfbfdc1bfa9eafec53f75482b4ef746c9",
-        "8a1d30cfa5887e707ba8827357d1500e3028f713d34569f61b6a3a7383568637",
-        "83963b7babb391388112716bbdc9f8e0abacdb93441c0c286d004c32a9985e0f",
-        "9d1d0c85d9f2a298e5e26172719e6385617b445585c88d89ba3efbe0e469a0d3",
-        "d3495083b08e36f25b3ed5dd040414fdc955f974f1e9119c56f345525b751a48",
-        "8d2c07257cc3554c77b339ed90d3b814b2b261e1cba54c3314cecd584a9322d3",
-        "df9d0ff18191077f96ea32ac8ed229371e9458594d411fc3356d707391517259",
-        "f555945c6dce53b84f096b1eef70d867551482ef647acaccc6d3e76f69448ed2",
+        "2590e736a8c44f111ef2f5921d73a4f54975076db83b7828964441b76233817f",
+        "949c6e458974b7d9dc8dfa23d6fb26e6638982593680100a6fce7ee580129b42",
+        "2737ad8c04b15c69d076c44e900ecff56365a338de43652931d7b7d7d30ab9aa",
+        "e5fa511afd6b2c817788d6ff371da706febd4f1e141eca292c01c87ad0ba4e5d",
+        "28160ea2644ce536df5048f6b9d8849d45df9c9058661ac627b53a6b14ec54be",
+        "f7c9ff9ba016034c75b130f3add1960b1f0731581412ee4188644fc7f9601f44",
+        "66da9eec2b10ffcad1cf1fd758cc6d3285ac911dac1d9a3449a9b8753adc800a",
+        "c1060ca8c542889c2fa6ec1b715594f7390a5f1326ac46c065f6884f7f893ce5",
+        "67864d90964f9e703d02af032ce9510af71ff8c5b7ab08a26ba1310de761ef01",
+        "42f61ba1f48371f4181948ec6cccf8baf0449432218cc5cc1f3f5164cf07c160",
         "42219567d1605543077e777cd56700710a56c4be711556f94c0aff30a18642e9",
         "05dc0e2c50c5b1316d3217879d964df52520b401e5e79e4a59cd539907669b73",
-        "ff6e8319b843963380dc9206de0b9e656cba5a33adcd7a5196c762f1a752bb46"
+        "7380192f79d215d4f43a9e5274086c2bda101f0c031dfc2a58bb0030a9265540"
       ]
     },
     "metaworld": {
@@ -2160,54 +2165,48 @@
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "末层 RMSNorm 连续 10 步通过 70/70 项",
-        "en": "Final RMSNorm training passed 70/70 checks over 10 steps"
+        "zh": "末层 RMSNorm 连续 20 步通过 140/140 项",
+        "en": "Final RMSNorm training passed 140/140 checks over 20 steps"
       },
       "detail": {
-        "zh": "使用 DOMINO 权重和 10 组 MT50 图文输入。54 项完全相同，16 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶。保留现有末层 RMSNorm 的归约顺序后，原先第 3 步的 logits 超差消失。[训练设置](testing.md#ee6d-vlm) · [10 步复跑通过](testing.md#training-repeat)",
-        "en": "With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm) · [Ten-step repeat passed](testing.en.md#training-repeat)"
+        "zh": "使用 DOMINO 权重和 20 组 MT50 图文输入。88 项完全相同，52 项在容差内。每步 logits 均逐值相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶，更新后权重最大绝对差 2.38 × 10⁻⁷。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#ee6d-vlm) · [此前的 10 步复跑](testing.md#training-repeat)",
+        "en": "DOMINO weights and 20 MT50 examples. Of 140 checks, 88 matched exactly and 52 were within tolerance. Logits matched exactly throughout. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients, 1.91 × 10⁻⁶ for unscaled loss and 2.38 × 10⁻⁷ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#ee6d-vlm) · [Earlier ten-step repeat](testing.en.md#training-repeat)"
       },
-      "scope_sha256": "cf1d6699d0adc40cc4fe9c53d57960d60b9e808bcfd7b65cb6e4dfc9495eb0b9",
+      "scope_sha256": "89d120469d52cdab76d6e1a6def0bb0f0c076b54b70cf20e25ca3b45020568b7",
       "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "evidence": [
-        "38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d",
-        "725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367",
-        "1aea7c99e30de6237c3a7b4a616b775bb4a40f8416006e9bd64602e6d4b99d25",
-        "630203b6fffd7102535faeb47bca557b0b49feb008fd968b0c7c19d60680d686",
-        "b3778dbfcc0c706e76528f6c320b0aa351ee90fc48a19d616477078a5b9e831b",
-        "c28bc90512fd44d648cdffff1a4ef3e62414a51409fc9303c5ae562b8e3365f7",
-        "d06719d276a3daaa6dc77362110b56f970dc193c03605ceaffc18f9f7c9da99f",
-        "0509d41bd6ac8585f3d47a673b5df1fb0cb2cb061684a3df0732a25d6825851d",
-        "96c08f8a661c66ff31db62fee9a35235b5252883f82a20c1b0758d7049a47453",
-        "b851eb6dcf8d6cfe28dfcca821f8f7b905727181a9130650d16242c57fb93244",
-        "af12d337c6f95e9c13313f4df28c814b4146ac495f507329d08c59c58cbff636"
+        "ec7033437805a1a1348ff9a9a1fc21557b32ca2f28c6d022b2dc97c8903732ff",
+        "ea8d90722581bf4149e0ab3a0781d8aae90ea9d271ae3be0bd7105870186dcff",
+        "f65bb58769bbadcaa725028de60f89866dfaba22188cf3d460b2c89987bc19c7",
+        "90730821597dab612718c748512923f3d923d08a9859f06b4391550b3318ad40",
+        "edc32a2759864999d73679ab576beca1b500ad39b919490040337851f8be37d2",
+        "52e1c88b90ce73d56702c6c49e24303e377a90061b9b83c3995e0e66380ddede",
+        "4d046d214ccc151fbc2e42f0ed222508946efee89407ebb7e259592a04dba76e",
+        "8413c18eaf3c3b6512201bc9ede0e36d3e54880535f68ff9b9e4de61ebd63033"
       ]
     },
     "cotrain": {
       "device": "cuda",
       "outcome": "passed",
       "summary": {
-        "zh": "图文与动作联合训练连续 10 步通过 200/200 项",
-        "en": "Joint training passed 200/200 checks over 10 steps"
+        "zh": "图文与动作联合训练连续 20 步通过 400/400 项",
+        "en": "Joint language and action training passed 400/400 checks over 20 steps"
       },
       "detail": {
-        "zh": "每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。85 项完全相同，115 项在容差内。每步语言 logits 和更新后末层 RMSNorm 权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。保留末层有序归约后，原先第 2 步的 logits 超差消失。[训练设置](testing.md#cotrain-step) · [10 步复跑通过](testing.md#training-repeat)",
-        "en": "Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step) · [Ten-step repeat passed](testing.en.md#training-repeat)"
+        "zh": "每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。动作窗口来自同一条演示，两组起点错开 4 帧。156 项完全相同，244 项在容差内。语言 logits 逐值相同，动作最大绝对差 4.77 × 10⁻⁷，更新后权重最大绝对差 3.73 × 10⁻⁹。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#cotrain-step) · [此前的 10 步复跑](testing.md#training-repeat)",
+        "en": "Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Two groups of action windows from one demonstration were offset by four frames. Of 400 checks, 156 matched exactly and 244 were within tolerance. Language logits matched exactly. Maximum absolute differences were 4.77 × 10⁻⁷ for actions and 3.73 × 10⁻⁹ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#cotrain-step) · [Earlier ten-step repeat](testing.en.md#training-repeat)"
       },
-      "scope_sha256": "6ddbb3a4223f9b53106b7fc162188cee9df79c788b31bf2422778474bd183bce",
+      "scope_sha256": "e2b30cbe54a647d5e7148cc005553e4b05737b50cdb8016f54c811d09da5451d",
       "adapter_sha256": "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803",
       "evidence": [
-        "008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f",
-        "64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa",
-        "cf9087fb71e184c80ea988799cad37e036824b2d0c31fcd65f9fa03a42d461a7",
-        "ca914fbf30585f282c871c45eb64585a7a22e910fbe4a8b2148b609e519d1a28",
-        "6aef4efa4d5c5bce0d0f00e375ae875bd3595e08a065c45d40a183e56a45eaee",
-        "8d03821c940c633ecd3b7bb1968434d82da2c292af8131694437d3dfd5763564",
-        "b184ee84f23c2a10459732a76ed695cd0290711e2bca30a48d51159023217b3b",
-        "860f0a85182d7b7494a7f81dd84b9a65c68e18946821fdc19fb3252e31e80faa",
-        "d82ed76953f3dd57ed587d307a9ab53fb01026c206a80050d3d5035e68bbdcce",
-        "68e58ef47367f9c9a6da51c5a7adcf5f410889a325b72095d24ad4bb387bff0d",
-        "02e1992669421ddc95b19af6e309dc21f1b7f9838403f13b4f18c2263c0205d5"
+        "b53e4a346ae63a6e6229936e339b4be59a7f6d289ee9eb3a2397fb737bb651c2",
+        "63abc79991919045726bfdc1835fa8354000ee25ca153babb7f6080b4449c82e",
+        "d89033dddb3bfba29c5c3ec591e09898270a8459586e32684807dc0e64d926a1",
+        "4ca33496102e1013efea3521f793fa2ca5dcc3b460cfddcacb0091593e70008a",
+        "ba78ccdc64b297db62021328cac64a73edc7d1620eb4929d2b506410728f32f8",
+        "ac54f70900e2b552a7e63053bce0ba8f321458c2ba177e1d6a5905aeb37b6316",
+        "078a6078fb06b10a12e0b43f7c59c7eb3350ed422ffd982f13054151b51cf64c",
+        "8070104780d4ec721de621636b6372b700601fe2827b710320e7a4858b6621b8"
       ]
     },
     "vln-training": {

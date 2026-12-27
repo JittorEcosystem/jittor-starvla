@@ -28,23 +28,32 @@ The last column describes proposed upstream work. On each upgrade, rerun fixed i
 
 The single-GPU launcher calls [prepare](../jittor_starvla/qwenpi_training/paired_training.py) after checking the frozen modules. The bindings apply to that training model instance. Vision uses a fixed order for normalization and projection. The language path retains the Transformers 5.3.0 recurrence and adjusts normalization and reductions in process. The head sets explicit BF16 and FP32 boundaries and accumulates shared-input gradients in V, K, Q order. The last change removed small residuals from five tensors expected to be entirely zero on step two. Jittor and upstream sources are unchanged.
 
-The [five-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
+The [ten-step comparison](validation.en.md#qwenpi-training) fixed initial parameters, examples, processor outputs, noise and timesteps across backends with the same cuBLAS libraries and math SDPA. The normal launcher samples its own inputs and does not load those fixtures. Losses from independent launches are not directly comparable. Long-run convergence and multi-GPU training remain untested.
 
 **Why the gradient order matters.** Before the fix, step 5 met elementwise tolerances but failed the all-zero check for the FP32 updates to `attn1.to_k.bias` in blocks 0, 8 and 21. Replaying the two sets of gradients in the same PyTorch AdamW implementation reproduced both update patterns. In [precision.py](../jittor_starvla/qwenpi_training/precision.py), a Jittor function now rounds the gradient of each of the two expanded `future_tokens` copies to BF16 before summing in FP32 and returning BF16. The original expansion remains in use for other repeat counts and dtypes. All five steps now pass the same checks, including the zero pattern test.
 
 <a id="qwenpi-ten-step"></a>
 
-### Ten-step QwenPI comparison
+### QwenPI ten-step acceptance and twenty-step extension
 
-The first ten-step single-GPU ZeRO-2 run met the elementwise forward and optimizer tolerances. At steps 7–10, however, ten FP32 updates to `attn1.to_k.bias` were all zero on only one backend. The largest affected difference was 1.46 × 10⁻¹¹.
+**Initial discrepancy.** In single-GPU ZeRO-2 training with a frozen backbone, ten FP32 updates to `attn1.to_k.bias` at steps 7–10 were all zero on only one backend. The largest affected difference was 1.46 × 10⁻¹¹. The additional all-zero criterion failed.
 
-A separate experiment used the same PyTorch reference and set `fused=False, foreach=False` on Jittor's AdamW. For the pre-clipping L2 norm it excluded ZeRO padding, summed squared gradients in FP64 and converted the total to FP32 before taking the square root. The step 1 norm difference fell from 1.91 × 10⁻⁶ to zero. With both changes all ten steps passed the original checks. Their individual effects remain unverified.
+**Independent checks.** With the same PyTorch reference, guarding norm precision alone or changing only accumulation and square root precision left all ten discrepancies. Setting `fused=False, foreach=False` on Jittor AdamW alone passed ten steps. The first pre-clipping norm still differed by 1.91 × 10⁻⁶. Applying both changes matched the first norm and clipped gradients exactly.
 
-- Of 500 forward checks, 495 matched exactly. Five scalar losses each differed by 1.19 × 10⁻⁷.
-- At each step all 360 gradients, 360 FP32 master weight updates and 360 BF16 weight updates met both the elementwise and all-zero criteria. The initial learning rate was zero. The next nine steps updated weights. No steps were skipped and no backend fallback occurred.
-- Only two of 1,469,647,969 elements in the 834 saved tensors differed. The maximum absolute difference was 2.98 × 10⁻⁸.
+The [training adapter](../jittor_starvla/qwenpi_training/ds_grad.py) confines the settings to the worker’s single-GPU ZeRO-2 instance. It requires one parameter group with 360 action-head gradients, no CPU offload and no expert layers. Jittor operations exclude trailing padding, sum squares in FP64 and take the square root after casting to FP32. DeepSpeed handles nonfinite values. The native PyTorch path is unchanged.
 
-These settings were verified in a separate script. The training entry point in this repository remains verified for [five steps](validation.en.md#qwenpi-training).
+**Passing scope.** In the [ten-step comparison](validation.en.md#qwenpi-training), 495 of 500 forward checks matched exactly. Five scalar losses each differed by 1.19 × 10⁻⁷. Gradients and both weight update precisions met the elementwise and all-zero criteria at every step. An independent run of the normal launcher also completed ten steps and saved a checkpoint.
+
+**Failed extension.** Both backends restarted from scratch for 20 steps. Each reproduced its previous updated weights for the first ten steps. All 1,000 forward checks passed, 764 exactly. The table lists every out-of-tolerance gradient element in the action head’s `transformer_blocks` using zero-based indices.
+
+| Step | Parameter | Flat index | PyTorch | Jittor | Absolute difference |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 11 | `0.ff.net.2.weight` | 3338221 | −0.0013681611 | −0.0013782955 | 1.01344 × 10⁻⁵ |
+| 15 | `2.ff.net.2.weight` | 3902520 | −0.0015011814 | −0.0014907565 | 1.04249 × 10⁻⁵ |
+
+At steps 11–20, 32 FP32 updates to `attn1.to_k.bias` were all zero on only one backend. All 29 differing saved weight elements met tolerance, with a maximum absolute difference of 3.81 × 10⁻⁶. The extension failed overall. The cause remains open and acceptance criteria are unchanged.
+
+The extension report `summary.json` has SHA-256 `58f77105ea26f0607f476b8974b3e7cc5adcb68370ec8ae0e11d983f7ff630ac`.
 
 <a id="offline-experiments"></a>
 

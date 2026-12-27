@@ -110,14 +110,14 @@ Preview the independent plans below. After obtaining a GPU, run one command with
 
 ```bash
 python run.py train --backend "$backend" --model "$model" --dataset-root "$data" \
-  --data-mix libero_goal --steps 5 --logging-frequency 1 --eval-interval 100 \
-  --save-interval 10000 --output "$PWD/runs/$backend-5steps" --dry-run
+  --data-mix libero_goal --steps 10 --logging-frequency 1 --eval-interval 100 \
+  --save-interval 10000 --output "$PWD/runs/$backend-10steps" --dry-run
 python run.py train --backend "$backend" --model "$model" --dataset-root "$data" \
   --data-mix libero_all --steps 80000 --logging-frequency 100 --eval-interval 100 \
   --save-interval 10000 --output "$PWD/runs/$backend-80000steps" --dry-run
 ```
 
-Both plans freeze the vision-language backbone and use one GPU, BF16, ZeRO-2 and batch size 1. [Five steps](validation.en.md#qwenpi-training) exercise forward, backward, updates and final saving. The first step has zero learning rate and the next four update weights. Use `--steps 2` for a shorter check. The longer plan uses the step count from the [upstream launcher](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh), which uses batch size 16 per device and an empty freeze list. Full optimizer and RNG restoration is unavailable. Training-time action evaluation uses training data. Measure simulation success separately.
+Both plans freeze the vision-language backbone and use one GPU, BF16, ZeRO-2 and batch size 1. [Ten steps](validation.en.md#qwenpi-training) exercise forward, backward, updates and final saving. The first step has zero learning rate and the next nine update weights. A separate [20-step comparison](development.en.md#qwenpi-ten-step) failed. The longer command is a configuration preview. Use `--steps 2` for a shorter check. The longer plan uses the step count from the [upstream launcher](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh), which uses batch size 16 per device and an empty freeze list. Full optimizer and RNG restoration is unavailable. Training-time action evaluation uses training data. Measure simulation success separately.
 
 [Training config](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [Trainer](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [Example inventory](../upstream/catalog.json)
 

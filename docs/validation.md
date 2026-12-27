@@ -466,9 +466,9 @@
 
 ## LIBERO · QwenPI 训练
 
-**冻结主干连续 5 步训练数值对齐通过**
+**冻结主干 10 步对齐通过，20 步扩测未通过**
 
-LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步的输入、噪声、时间步及 dropout 掩码。250 项前向检查全部通过，其中 247 项完全相同，3 个损失值相差 1.19 × 10⁻⁷。每步核对 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量，全部满足容差和全零一致性要求。学习率依次为 0、2、4、6、8 乘以 10⁻⁸，后 4 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 1 个不同，绝对差 3.73 × 10⁻⁹。对照无跳步、无后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 5 步并保存模型，未注入对照数据。未验证上游解冻主干的 80,000 步训练或收敛性。[训练说明](upstream-guide.md) · [仓外 10 步对照通过](development.md#qwenpi-ten-step)
+LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步输入、噪声、时间步及 dropout 掩码。500 项前向检查通过，495 项逐值相同，5 个损失值各相差 1.19 × 10⁻⁷。每步 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量均满足容差及全零一致性要求。首步学习率为零，后 9 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 2 个不同，最大绝对差 2.98 × 10⁻⁸。无跳步和后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 10 步并保存模型。单独的 20 步扩测中，2 个梯度元素超差，32 次偏置更新的全零状态不符。未验证完整长训。[训练说明](upstream-guide.md) · [扩测记录](development.md#qwenpi-ten-step)
 
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
@@ -476,7 +476,7 @@ LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步的输
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 单卡冻结主干，5 个训练步，4 次非零学习率更新 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-qwenpi-training-cuda) | — |
+| NVIDIA / CUDA | 单卡冻结主干，10 个训练步，9 次非零学习率更新 · NVIDIA GeForce RTX 4090 | 已验证 | [执行摘要](#execution-qwenpi-training-cuda) | — |
 
 <a id="simplerenv"></a>
 
@@ -760,9 +760,9 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 ## 视觉语言与动作联合训练
 
-**图文与动作联合训练连续 10 步通过 200/200 项**
+**图文与动作联合训练连续 20 步通过 400/400 项**
 
-每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。85 项完全相同，115 项在容差内。每步语言 logits 和更新后末层 RMSNorm 权重均完全相同。动作最大绝对差 4.77 × 10⁻⁷，更新后动作权重最大绝对差小于 1.87 × 10⁻⁹。保留末层有序归约后，原先第 2 步的 logits 超差消失。[训练设置](testing.md#cotrain-step) · [10 步复跑通过](testing.md#training-repeat)
+每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。动作窗口来自同一条演示，两组起点错开 4 帧。156 项完全相同，244 项在容差内。语言 logits 逐值相同，动作最大绝对差 4.77 × 10⁻⁷，更新后权重最大绝对差 3.73 × 10⁻⁹。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#cotrain-step) · [此前的 10 步复跑](testing.md#training-repeat)
 
 混合视觉语言与机器人动作数据训练。
 
@@ -770,15 +770,15 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 图文与动作联合训练连续 10 步通过 200/200 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-cotrain-cuda) | QwenOFT 单卡 10 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。 |
+| NVIDIA / CUDA | 图文与动作联合训练连续 20 步通过 400/400 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-cotrain-cuda) | QwenOFT 单卡 20 步，仅训练末层 RMSNorm 和动作输出层。未运行默认 QwenGR00T 全量训练。 |
 
 <a id="vlm-training"></a>
 
 ## 视觉语言模型训练
 
-**末层 RMSNorm 连续 10 步通过 70/70 项**
+**末层 RMSNorm 连续 20 步通过 140/140 项**
 
-使用 DOMINO 权重和 10 组 MT50 图文输入。54 项完全相同，16 项在容差内。每步 logits、更新后的 2,560 个权重及更新量均完全相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶。保留现有末层 RMSNorm 的归约顺序后，原先第 3 步的 logits 超差消失。[训练设置](testing.md#ee6d-vlm) · [10 步复跑通过](testing.md#training-repeat)
+使用 DOMINO 权重和 20 组 MT50 图文输入。88 项完全相同，52 项在容差内。每步 logits 均逐值相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶，更新后权重最大绝对差 2.38 × 10⁻⁷。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#ee6d-vlm) · [此前的 10 步复跑](testing.md#training-repeat)
 
 在视觉语言数据上验证训练流程。
 
@@ -786,7 +786,7 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 末层 RMSNorm 连续 10 步通过 70/70 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 单卡连续调用 _train_step 10 次，未覆盖完整训练循环、保存恢复和分布式训练。 |
+| NVIDIA / CUDA | 末层 RMSNorm 连续 20 步通过 140/140 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 单卡连续调用 _train_step 20 次，未覆盖完整训练循环、保存恢复和分布式训练。 |
 
 <a id="vln-training"></a>
 
@@ -1221,13 +1221,13 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 
 | 通过 | 失败 | 跳过 | 预期失败 | 收集错误 | 回退增量 |
 |---|---|---|---|---|---|
-| 6 | 0 | 0 | 0 | 0 | 0 |
+| 11 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · QwenPI / Qwen3.5-0.8B · BF16 / FP32 optimizer
-- libero_goal, batch 1, five consecutive training steps
-- 整项验收目标 · frozen backbone, finite losses and gradients, five optimizer steps including one zero-LR step, four weight updates and final checkpoint
-- Jittor SHA-256 `4f732ac30e3d75f066e5fa96eed2c16239639928c680411fe26830f906f2f949`
-- PyTorch SHA-256 `bb544fa7e2594898328342fe588ff4a6535fd7990838cbed964bd5328fd2b35e`
+- libero_goal, batch 1, ten consecutive training steps
+- 整项验收目标 · frozen backbone, finite losses and gradients, ten optimizer steps including one zero-LR step, nine weight updates and final checkpoint
+- Jittor SHA-256 `949c6e458974b7d9dc8dfa23d6fb26e6638982593680100a6fce7ee580129b42`
+- PyTorch SHA-256 `2590e736a8c44f111ef2f5921d73a4f54975076db83b7828964441b76233817f`
 
 <details>
 <summary>已通过节点</summary>
@@ -1237,6 +1237,11 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_3`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_4`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_5`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_6`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_7`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_8`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_9`
+- `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::step_10`
 - `examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh::QwenPI::libero_goal::frozen::final_checkpoint`
 
 </details>
@@ -1516,10 +1521,10 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · LIBERO Qwen3-VL-4B-OFT 50k · BF16 backbone, FP32 trainable parameters
-- Ten non-overlapping LIBERO-Goal action windows and ten MT50 image and instruction pairs, one per branch per step
+- Twenty LIBERO-Goal action windows from one episode in two overlapping groups and twenty MT50 image and instruction pairs
 - 整项验收目标 · Evaluate the CoTrainVLM QwenGR00T recipe with the complete training mixture and saved weights
-- Jittor SHA-256 `64428cbfc61099524c5df1919a8ca8a968b7b4b608f4822496f332e59aa942aa`
-- PyTorch SHA-256 `008a978b46132dbe50fe517b96bba64aa6a3dda525a18bfaf6c51c4137865c2f`
+- Jittor SHA-256 `63abc79991919045726bfdc1835fa8354000ee25ca153babb7f6080b4449c82e`
+- PyTorch SHA-256 `b53e4a346ae63a6e6229936e339b4be59a7f6d289ee9eb3a2397fb737bb651c2`
 
 <details>
 <summary>已通过节点</summary>
@@ -1537,10 +1542,10 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 - NVIDIA GeForce RTX 4090 · DOMINO Qwen3-VL-4B-Instruct-Action, step 100000 · BF16 backbone, FP32 final RMSNorm
-- Ten MT50 first frames with their task instructions, batch size 1 per update
+- Twenty MT50 first frames with their task instructions, batch size 1 per update
 - 整项验收目标 · Compare the upstream VLM training loop on vision-language data, including optimizer steps and saved weights
-- Jittor SHA-256 `725a1beccfeb93108ddb7c0d8f141103684a4427b9901ef1dcab588d484c8367`
-- PyTorch SHA-256 `38d3324c700c54fd34282e15ac26d9ddf577c5ffa331a3fc92c447e0b63b816d`
+- Jittor SHA-256 `ea8d90722581bf4149e0ab3a0781d8aae90ea9d271ae3be0bd7105870186dcff`
+- PyTorch SHA-256 `ec7033437805a1a1348ff9a9a1fc21557b32ca2f28c6d022b2dc97c8903732ff`
 
 <details>
 <summary>已通过节点</summary>

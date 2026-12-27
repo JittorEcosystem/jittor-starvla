@@ -106,25 +106,37 @@ def matches_adapter(task, recorded):
         "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
         "behavior", "evodexbench", "robodojo", "vln-ce",
     }
-    # Only QwenPI training calls install_head_precision. Earlier results for
-    # that path must never be reused after changing the gradient boundary.
-    if current != "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803":
+    # Only the single-GPU QwenPI worker installs ds_grad. Reconstruct the
+    # last reviewed tree from its previous file digest and all other bytes.
+    if current != "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900":
         return False
     if task == "qwenpi-training":
         return False
     root = ROOT / "jittor_starvla"
     folder = root / "qwenpi_training"
+    ds_grad = folder / "ds_grad.py"
+    previous_grad = bytes.fromhex("6dc6af8958f2ebce4cbf913eff714dfd85932d9ef156b5ae698ef76f7da2b3e3")
     precision = folder / "precision.py"
     prior_precision = bytes.fromhex("13425f10a3f7856050e4555f8e0a70c92464ff380e3dfb92573a1edc37b5aaf0")
 
-    def reviewed_hash(files):
+    def reviewed_hash(files, *, restore_precision=True):
         digest = hashlib.sha256()
         for file in files:
             digest.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
-            digest.update(prior_precision if file == precision else hashlib.sha256(file.read_bytes()).digest())
+            if file == ds_grad:
+                digest.update(previous_grad)
+            elif file == precision and restore_precision:
+                digest.update(prior_precision)
+            else:
+                digest.update(hashlib.sha256(file.read_bytes()).digest())
         return digest.hexdigest()
 
     tree = sorted(root.rglob("*.py"))
+    before_zero2 = reviewed_hash(tree, restore_precision=False)
+    if before_zero2 != "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803":
+        return False
+    if recorded == before_zero2:
+        return task in {"vlm-training", "vln-training", "cotrain"}
     before = reviewed_hash(tree)
     if before != "dbd5ea7d07f2ae0183d00f4b1a8383fe3bea89e07a003bd39872f2f601bad272":
         return False

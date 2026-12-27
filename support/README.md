@@ -48,7 +48,9 @@ python -m unittest discover -s tests -p "test_support*.py"
 
 ### 冻结训练变更的复核范围
 
-QwenPI 冻结训练新增 7 个模块，只修改了已有的 `ds_grad.py`。只有训练入口调用这个安装函数。训练记录绑定实测的完整适配器摘要。其余已复核且不调用该入口的项目保留原始摘要。`matches_adapter` 只接受这一次明确列出的变更，先校验更新后的完整代码，再用变更前的 `ds_grad.py` 摘要和全部未改动文件重算旧摘要。任何额外改动都会使这次复核失效。验证新报告仍须使用实测代码的完整摘要。
+只有冻结主干的 QwenPI 训练进程安装 `ds_grad.py` 中的适配。10 步证据绑定本次实测适配器的完整摘要。对这次变更，`matches_adapter` 使用变更前的 `ds_grad.py` 摘要及其他文件的当前内容重算上一版摘要。只允许视觉语言、导航与联合训练这三个调用独立训练器的项目沿用这一版记录。更早的变更分别复核。QwenPI 训练拒绝一切旧摘要。
+
+单独的 20 步扩测未通过，见[问题记录](../docs/development.md#qwenpi-ten-step)。该报告不计入 10 步通过记录。`compatibility.json` 中的 `validation` 表示整库覆盖情况。各设备的实测结论仅限于[支持表](../docs/support.md)中对应项目。
 
 ## 测试套件与验收
 
