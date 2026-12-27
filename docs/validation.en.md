@@ -468,7 +468,7 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 **Five consecutive frozen-backbone steps passed parity checks**
 
-LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md)
+LIBERO-Goal, single-GPU ZeRO-2, batch size 1. The backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 250 forward checks passed. Of those, 247 matched exactly and three losses differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master-weight deltas and 360 BF16 weight deltas passed both elementwise and all-zero checks. Learning rates were 0, 2, 4, 6 and 8 times 10⁻⁸, giving four nonzero updates. Only one of 1,469,647,969 elements across 834 saved tensors differed, by 3.73 × 10⁻⁹. No steps were skipped and no backend fallback occurred during comparison. The public Jittor launcher independently completed five steps and saved a checkpoint on a 112-frame trajectory with no injected comparison data. The upstream 80,000-step unfrozen run and convergence are untested. [Training guide](upstream-guide.en.md) · [Separate ten-step experiment passed](development.en.md#qwenpi-ten-step)
 
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
@@ -762,7 +762,7 @@ Prepare handheld demonstrations and run pretraining.
 
 **Joint training passed 200/200 checks over 10 steps**
 
-Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step)
+Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Of 200 checks, 85 matched exactly and 115 were within tolerance. Language logits and updated final RMSNorm weights matched exactly throughout. The maximum absolute difference was 4.77 × 10⁻⁷ for actions and below 1.87 × 10⁻⁹ for updated action weights. Retaining the ordered final RMSNorm removed the step 2 logits mismatch. [Training setup](testing.en.md#cotrain-step) · [Ten-step repeat passed](testing.en.md#training-repeat)
 
 Train on a mix of vision-language and robot action data.
 
@@ -778,7 +778,7 @@ Train on a mix of vision-language and robot action data.
 
 **Final RMSNorm training passed 70/70 checks over 10 steps**
 
-With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm)
+With the DOMINO weights and ten MT50 examples, 54 checks matched exactly and 16 were within tolerance. Logits, all 2,560 updated weights and their changes matched exactly at every step. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients and 1.91 × 10⁻⁶ for unscaled loss. Retaining the ordered final RMSNorm removed the step 3 logits mismatch. [Training setup](testing.en.md#ee6d-vlm) · [Ten-step repeat passed](testing.en.md#training-repeat)
 
 Exercise the training loop on vision-language data.
 
