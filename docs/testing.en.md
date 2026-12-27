@@ -92,6 +92,20 @@ Run the VLN-CE navigation weights through the upstream `train_starvln.train` wit
 
 **Effect of final normalization.** With the original final forward method, step 6 had 24 out-of-tolerance values in one token, despite identical vision and language block outputs. Retaining `_ordered_norm2560` from `install_qwen3` reproduced the same PyTorch logits at all ten steps. All 830 forward and 70 training checks passed. This function sums squares in a fixed order, converts the normalized values back to the input precision and finally multiplies by the trainable FP32 weight. All three experiments use this order with unchanged tolerances. Real navigation data and full model save and resume were outside this check.
 
+<a id="training-repeat"></a>
+
+### Ten-step repeats with fixed inputs
+
+Each short Jittor run used its original inputs and PyTorch reference again. All original checks passed with zero backend fallbacks. The last column compares the two Jittor runs. Repeated inputs count only once toward coverage.
+
+| Experiment | Repeat compared with PyTorch | Maximum absolute gradient difference between Jittor runs |
+| --- | --- | --- |
+| Vision-language navigation (substitute data) | 830/830 forward, 70/70 training | 1.86 × 10⁻⁹ |
+| Vision-language training | 70/70 training | 1.16 × 10⁻¹⁰ |
+| Joint training | 200/200 training | 4.66 × 10⁻¹⁰ |
+
+Of 340 saved training tensors compared across Jittor runs, the only differences were in 50 final RMSNorm gradients, all within tolerance. Recorded logits, actions, losses, weights and updates matched exactly.
+
 ## 2. Run upstream tests
 
 Prepare the two isolated model environments using the [quickstart](quickstart.en.md). Each command runs all 64 cases from the twelve files in the upstream StarVLA `tests/` directory.

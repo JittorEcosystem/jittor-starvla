@@ -32,7 +32,19 @@ The [five-step comparison](validation.en.md#qwenpi-training) fixed initial param
 
 **Why the gradient order matters.** Before the fix, step 5 met elementwise tolerances but failed the all-zero check for the FP32 updates to `attn1.to_k.bias` in blocks 0, 8 and 21. Replaying the two sets of gradients in the same PyTorch AdamW implementation reproduced both update patterns. In [precision.py](../jittor_starvla/qwenpi_training/precision.py), a Jittor function now rounds the gradient of each of the two expanded `future_tokens` copies to BF16 before summing in FP32 and returning BF16. The original expansion remains in use for other repeat counts and dtypes. All five steps now pass the same checks, including the zero pattern test.
 
-In a separate ten-step QwenPI experiment all 500 forward checks and all elementwise optimizer checks passed. Steps 7–10 failed the additional all-zero test on 10 FP32 key bias updates in total. The largest affected difference was 1.46 × 10⁻¹¹. The two differing saved weight elements met tolerance. The verified QwenPI scope remains five steps.
+<a id="qwenpi-ten-step"></a>
+
+### Ten-step QwenPI comparison
+
+The first ten-step single-GPU ZeRO-2 run met the elementwise forward and optimizer tolerances. At steps 7–10, however, ten FP32 updates to `attn1.to_k.bias` were all zero on only one backend. The largest affected difference was 1.46 × 10⁻¹¹.
+
+A separate experiment used the same PyTorch reference and set `fused=False, foreach=False` on Jittor's AdamW. For the pre-clipping L2 norm it excluded ZeRO padding, summed squared gradients in FP64 and converted the total to FP32 before taking the square root. The step 1 norm difference fell from 1.91 × 10⁻⁶ to zero. With both changes all ten steps passed the original checks. Their individual effects remain unverified.
+
+- Of 500 forward checks, 495 matched exactly. Five scalar losses each differed by 1.19 × 10⁻⁷.
+- At each step all 360 gradients, 360 FP32 master weight updates and 360 BF16 weight updates met both the elementwise and all-zero criteria. The initial learning rate was zero. The next nine steps updated weights. No steps were skipped and no backend fallback occurred.
+- Only two of 1,469,647,969 elements in the 834 saved tensors differed. The maximum absolute difference was 2.98 × 10⁻⁸.
+
+These settings were verified in a separate script. The training entry point in this repository remains verified for [five steps](validation.en.md#qwenpi-training).
 
 <a id="offline-experiments"></a>
 
