@@ -93,26 +93,36 @@ def adapter_digest():
     return adapter_hash()
 
 
-def matches_adapter(task, recorded):
-    """Check historical digests only for reviewed, isolated additions."""
+def matches_adapter(task, recorded, device=None):
+    """Check historical digests only for reviewed, isolated changes."""
     current = adapter_digest()
     if recorded == current:
         return True
+    # RoboScope CPU tests use the shared runner. Its CUDA policy does not.
+    if task == "roboscope" and device != "cuda":
+        return False
     # These entry points never call ds_grad.install. Only the audited change
     # from c8bf3a0 to the tested training tree is eligible for carry-forward.
     unaffected = {
-        "unit-tests", "openlambda", "roboscope", "discrete-diffusion", "umi-pretraining",
+        "roboscope", "discrete-diffusion",
         "policy-serving", "neural-vla", "libero", "libero-plus", "vla-arena", "metaworld",
         "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
         "behavior", "evodexbench", "robodojo", "vln-ce",
     }
-    # Only the single-GPU QwenPI worker installs ds_grad. Reconstruct the
-    # last reviewed tree from its previous file digest and all other bytes.
-    if current != "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900":
+    # The removed CPU rand hook never ran in CUDA training. Require fresh
+    # receipts for both pytest suites and reject any other source change.
+    if current != "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7":
         return False
     if task == "qwenpi-training":
-        return False
+        return recorded == "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900"
     root = ROOT / "jittor_starvla"
+    removed = root / "cpu_rand.py"
+
+    def previous_digest(file):
+        if file == removed:
+            return bytes.fromhex("212145e9c034bbe44517cd776b8809d187e91b1150511b516ef61d9ccdbb4cb9")
+        return hashlib.sha256(file.read_bytes()).digest()
+
     folder = root / "qwenpi_training"
     ds_grad = folder / "ds_grad.py"
     previous_grad = bytes.fromhex("6dc6af8958f2ebce4cbf913eff714dfd85932d9ef156b5ae698ef76f7da2b3e3")
@@ -128,10 +138,10 @@ def matches_adapter(task, recorded):
             elif file == precision and restore_precision:
                 digest.update(prior_precision)
             else:
-                digest.update(hashlib.sha256(file.read_bytes()).digest())
+                digest.update(previous_digest(file))
         return digest.hexdigest()
 
-    tree = sorted(root.rglob("*.py"))
+    tree = sorted([*root.rglob("*.py"), removed])
     before_zero2 = reviewed_hash(tree, restore_precision=False)
     if before_zero2 != "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803":
         return False
@@ -180,7 +190,7 @@ def matches_adapter(task, recorded):
         if file == folder / "ds_grad.py":
             prior.update(bytes.fromhex("9ab74a16d63c502dad92170d45e89bbe774df3e228d3a114906f0c6210ed3263"))
         else:
-            prior.update(hashlib.sha256(file.read_bytes()).digest())
+            prior.update(previous_digest(file))
     return recorded == prior.hexdigest()
 
 
@@ -225,7 +235,7 @@ def check_probes(probes, cases):
     for task, probe in probes.items():
         require(task in cases and probe["device"] in DEVICES, f"unknown output check: {task}")
         require(probe["scope_sha256"] == case_hash(cases[task]), f"changed check scope: {task}")
-        require(matches_adapter(task, probe["adapter_sha256"]), f"changed check adapter: {task}")
+        require(matches_adapter(task, probe["adapter_sha256"], probe["device"]), f"changed check adapter: {task}")
         require(probe["outcome"] in ("passed", "mismatch", "error"), f"unknown outcome: {task}")
         for field in ("summary", "detail"):
             require(localized(probe[field]), f"missing check translation: {task}")
@@ -283,7 +293,7 @@ def check_runs(runs, cases, current):
                 isinstance(nodes, list) and nodes and all(isinstance(n, str) and n.strip() for n in nodes),
                 f"missing official nodes: {run_id}",
             )
-            require(matches_adapter(key[0], run["adapter_sha256"]), f"adapter changed: {run_id}")
+            require(matches_adapter(key[0], run["adapter_sha256"], key[1]), f"adapter changed: {run_id}")
             require(len(set(nodes)) == len(nodes), f"duplicate nodes: {run_id}")
             if key[0] == "unit-tests" or key == ("roboscope", "cpu"):
                 expected = selected_nodes(key[0])

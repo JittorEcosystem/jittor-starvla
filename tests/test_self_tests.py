@@ -9,7 +9,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -77,12 +77,26 @@ class SelfTests(unittest.TestCase):
         entry = self.source / runner.CASES["umi-registry"]
         entry.parent.mkdir(parents=True)
         entry.write_text("import sys\nassert sys.argv == [__file__]\n", encoding="utf-8")
-        with patch.object(runner.checkout, "validate") as verify, patch.object(runner, "activate"), \
+        jt = Mock()
+        jt.core.backend_fallback_count.return_value = 2
+
+        def activate(args, folder, report):
+            report["fallback_before"] = 2
+
+        with patch.object(runner.checkout, "validate") as verify, patch.object(runner, "activate", activate), \
+                patch.dict(sys.modules, jittor=jt), \
                 redirect_stdout(io.StringIO()):
             runner.main([*self.common, "--case", "umi-registry"])
             verify.assert_called_once_with(self.source)
+            jt.sync_all.assert_called_once_with()
+            jt.core.backend_fallback_count.return_value = 3
+            with self.assertRaisesRegex(RuntimeError, "backend fallback"):
+                runner.main([*self.common[:-1], str(self.root / "failed"), "--case", "umi-registry"])
+            failed = json.loads((self.root / "failed/report.json").read_bytes())
+            self.assertEqual((failed["status"], failed["fallback_delta"]), ("failed", 1))
         report = json.loads((self.output / "report.json").read_bytes())
         self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["fallback_delta"], 0)
         self.assertEqual(report["device"], "cpu")
         self.assertEqual(report["result"], {"upstream_assertions": "passed"})
 

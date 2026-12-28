@@ -41,7 +41,7 @@ done
 | `umi-registry` | `test_registry.py` | 发现 24 个 UMI 数据组合及 13 种机器人配置。 |
 | `umi-loader` | `test_umi_dataloader.py` | 断言覆盖维度、动作掩码、补齐、文本清理、无效样本重试和组批。 |
 
-注册表和合成数据检查主要验证配置与数据接口。CPU 入口复用上游测试运行器的后端探测与 Jittor 兼容环境。
+注册表和合成数据检查主要验证配置与数据接口。CPU 入口复用上游测试运行器的后端探测与 Jittor 兼容环境。Jittor 在返回前同步计算，并在 `report.json` 中记录父进程的回退次数。只有上游断言通过且 `fallback_delta` 为 0 时才标记为通过。
 
 ## NeuroVLA 历史状态窗口
 

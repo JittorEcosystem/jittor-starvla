@@ -254,6 +254,14 @@ def main(argv=None):
         with (folder / "stdout.log").open("x", encoding="utf-8") as log, redirect_stdout(log):
             torch = activate(args, folder, report)
             report["result"] = execute(args, folder, torch)
+            if args.backend == "jittor" and args.device == "cpu":
+                import jittor as jt
+
+                jt.sync_all()
+                report["fallback_after"] = int(jt.core.backend_fallback_count())
+                report["fallback_delta"] = report["fallback_after"] - report["fallback_before"]
+                if report["fallback_delta"]:
+                    raise RuntimeError("Unexpected Jittor backend fallback during CPU self-test")
         report["status"] = "passed"
     except BaseException as exc:
         report["error"] = f"{type(exc).__name__}: {exc}"
