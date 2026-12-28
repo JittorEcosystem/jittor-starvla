@@ -12,13 +12,15 @@ Maintainers can use [registry and synthetic input checks](model-smoke.en.md) for
 2. **Select the backend.** Run native PyTorch and Jittor in separate processes. Importing `jittor_starvla` only exports the registration function. Jittor uses `jittor.module_patches` to register a [framework discovery callback](../jittor_starvla/registration.py). For listed models, each build imports only the selected module. Other models retain upstream discovery. `release()` reverts changes owned by this callback. Start a fresh process when switching backends to avoid reusing random factory or trainer state.
 3. **Run a task.** The [prediction](../tools/predict.py) and [simulation](../tools/run_sim_benchmark.py) launchers select model adapters. [`sim_eval/`](../jittor_starvla/sim_eval) handles backend startup and serving. [`bench_models/`](../jittor_starvla/bench_models) and [`oft/`](../jittor_starvla/oft) specialize model execution. External simulator clients use their own environments. Record action prediction and completed rollouts separately. See [benchmarks](benchmarks.en.md).
 
-## Adapters to review on upgrades
+## Version-specific adaptations
+
+[Framework findings and retests](framework-review.en.md) separates failures on the pinned version, changes already present upstream and remaining compatibility questions.
 
 The last column describes proposed upstream work. On each upgrade, rerun fixed inputs with the upstream implementation before retiring a local adapter.
 
 | Location | Current behavior and limits | Proposed upstream work |
 |---|---|---|
-| [`cpu_rand.py`](../jittor_starvla/cpu_rand.py) | After shim activation the test runner reuses a private sampler from Jittor source. CPU FP32 `rand` draws execute in call order and share state with `randn`. Other overloads retain the existing factory. | Test interleaved calls, reseeding and overloads in the shared compatibility layer. Expose a public core sampler. |
+| CPU sampling | The official tests and CPU policy servers use the default Jittor compatibility layer. The private FP32 sampler was removed. | Reuse the same input tensors for cross-framework comparisons. Check generator state separately. |
 | [`oft/warp.py`](../jittor_starvla/oft/warp.py) | The adapter reads Jittor’s CUDA Softmax template at runtime and locally raises the warp cutoff from 256 to 1024 for FP32 scores with 257–1024 columns. Inputs with fewer than 4096 rows are padded and sliced back. Reduction order affects later BF16 rounding. | Offer a reproducible reduction choice in core. Check accuracy and performance at widths 256, 257, 1024 and 1025. |
 | [`vision_prefix.py`](../jittor_starvla/vision_prefix.py) | Vision LayerNorm uses an explicit FP32 reduction for widths 1024 and 4096. QKV projection binds the cuBLASLt template locally with a 1 MiB workspace and one candidate algorithm. | Expose reduction and matrix multiplication algorithm choices in core. Keep model shape restrictions here. |
 | [`qwenpi_training/`](../jittor_starvla/qwenpi_training) | Selected models explicitly schedule linear, attention, normalization and activation operations. The short training launcher uses `ds_mask` for variable-length image placeholders and `ds_grad` to restore action-head training and gradients during training steps. Each entry point enables only the relevant helpers. | Isolate forward and backward differences in core tests. Route shared gradient-mode semantics to the compatibility layer. Keep freeze policy and head scheduling here. |

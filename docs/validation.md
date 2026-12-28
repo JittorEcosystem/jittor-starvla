@@ -975,8 +975,8 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 - AMD EPYC 7763 64-Core Processor · StarVLA tests/ · fixture dtype
 - 64 pytest nodes
 - 整项验收目标 · full suite, all phases, zero fallback
-- Jittor SHA-256 `90f7ecb945e3fbfa542e270db23e406532beacdc441c2d12ce8cdca46725047f`
-- PyTorch SHA-256 `a0b037d7b9d12212042bb69069ac6d5d91594efbd0c59156685ac456910b95bb`
+- Jittor SHA-256 `6cd10d948c8dc53ac22c74d5df12789fdfaa63c509d21c598384fff0230e4fab`
+- PyTorch SHA-256 `89de9752cafa2a09c54397f97a13660f85a0964f3f0aaaa74cb3da436e5057c1`
 
 <details>
 <summary>已通过节点</summary>
@@ -1500,7 +1500,7 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 - AMD EPYC 7763 64-Core Processor · QwenOFT / UMI · FP32 for loss
 - mask [1,2,2] and synthetic UMI samples
 - 整项验收目标 · masked 2.0, unmasked 51.0, empty mask rejected. Data checks alone give partial coverage
-- Jittor SHA-256 `2845dc805ddf9f49505e5c4bb065afb62429f2dbd06a28bf878e603b069e72e0`
+- Jittor SHA-256 `92c0478dbbe48456a6338199b935791adc046284c43e82b8cf4503fc13f03d95`
 - PyTorch SHA-256 `9814ab33f6597bfa57358092c875d2cbbc3fac517921f986fe95ecebd090eed5`
 
 <details>
@@ -1675,8 +1675,8 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 - AMD EPYC 7763 64-Core Processor · RoboScope Kit 0.12.1 · BF16 for policy
 - four policy contracts + LIBERO 2x224x224 RGB
 - 整项验收目标 · 19 upstream tests plus a real LIBERO policy response. No simulator credit
-- Jittor SHA-256 `8519c64b7d3524bd0f8cae4284bc1a4192a7d3a51eb477ac85bdfd9c14357b04`
-- PyTorch SHA-256 `8cf2339b773942ca5310e0ea4db09417d83cfe6b0bd194ef28c3f5b146216b9f`
+- Jittor SHA-256 `6cd10d948c8dc53ac22c74d5df12789fdfaa63c509d21c598384fff0230e4fab`
+- PyTorch SHA-256 `89de9752cafa2a09c54397f97a13660f85a0964f3f0aaaa74cb3da436e5057c1`
 
 <details>
 <summary>已通过节点</summary>
@@ -1735,8 +1735,8 @@ Lambda0 策略服务与外部评测器入口。[离线对照](lambda-sim.md#alig
 - AMD EPYC 7763 64-Core Processor · lambda0-vla 0.1.0 · fixture dtype
 - official tiny fixtures, no released weights
 - 整项验收目标 · all 35 parametrized cases without skips or fallback
-- Jittor SHA-256 `6baf241bc732e55bb1c8b60d334e84de511acbc1ecf8b23bad3696061865e9c0`
-- PyTorch SHA-256 `fd55dc8c0bdc9cafb3075251aafddbffbd7e05dfb38a74f0b6a72caecd663f78`
+- Jittor SHA-256 `c879a23e0d3c5a97c125c587fe7de0d48a69f6110d8f6d0d94ca7271f34a3e02`
+- PyTorch SHA-256 `4bdb523a9d874a126b86d275a5fb189c292e0f4bc0a9793ccaac0ea1340b26c9`
 
 <details>
 <summary>已通过节点</summary>

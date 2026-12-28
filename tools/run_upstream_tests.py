@@ -105,14 +105,14 @@ def activate(backend, source, record):
     paths = [str(source)]
     jt = None
     if backend == "jittor":
-        from jittor_starvla import _pins, cpu_rand, register
+        from jittor_starvla import _pins, register
 
         _pins.check_source(source)
         _pins.check_runtime()
         plugins = list(entry_points(group="jittor.module_patches", name="jittor_starvla"))
         if len(plugins) != 1 or plugins[0].load() is not register:
             raise RuntimeError("The jittor_starvla entry point is missing or ambiguous")
-        if Path(cpu_rand.__file__).resolve() != ROOT / "jittor_starvla" / "cpu_rand.py":
+        if Path(_pins.__file__).resolve() != ROOT / "jittor_starvla" / "_pins.py":
             raise RuntimeError("Install this checkout in editable mode to test its adapter")
         record["entry_point"] = plugins[0].value
         import jittor as jt
@@ -127,7 +127,6 @@ def activate(backend, source, record):
         os.environ["JITTOR_TORCH_RUNTIME_ROOT"] = str(runtime)
         site = shim.activate(project_root=source, runtime_root=runtime, inference=False)
         paths.insert(0, str(site["shim_site"]))
-        cpu_rand.install()
         record["adapter_sha256"] = adapter_hash()
         record["fallback_before"] = int(jt.core.backend_fallback_count())
     previous = os.environ.get("PYTHONPATH")

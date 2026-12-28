@@ -108,8 +108,6 @@ def _bootstrap(benchmark, backend, source, runtime, device):
         os.environ.update(JT_USE_CUDA="0", CUDA_VISIBLE_DEVICES="")
         jt = None
         if backend == "jittor":
-            from jittor_starvla import cpu_rand
-
             _pins.check_runtime()
             import jittor as jt
             from jittor.compat import shim
@@ -120,7 +118,6 @@ def _bootstrap(benchmark, backend, source, runtime, device):
             os.environ["JITTOR_TORCH_RUNTIME_ROOT"] = str(runtime)
             site = shim.activate(project_root=source, runtime_root=runtime, inference=False)
             sys.path.insert(0, str(site["shim_site"]))
-            cpu_rand.install()
         import torch
 
         upstream.verify_backend(backend, torch, jt)

@@ -329,6 +329,19 @@ class SupportMatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 matrix.check_runs({name: dict(record, **mutation)}, scope["cases"], pins)
 
+    def test_cpu_sampler_removal_requires_new_pytest_receipts(self):
+        previous = "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900"
+        older = "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf"
+        for task in ("unit-tests", "openlambda", "umi-pretraining"):
+            self.assertFalse(matrix.matches_adapter(task, previous))
+            self.assertFalse(matrix.matches_adapter(task, older))
+        self.assertFalse(matrix.matches_adapter("roboscope", older, "cpu"))
+        self.assertTrue(matrix.matches_adapter("roboscope", older, "cuda"))
+        self.assertTrue(matrix.matches_adapter("qwenpi-training", previous))
+        self.assertFalse(matrix.matches_adapter("unknown", previous))
+        with patch.object(matrix, "adapter_digest", return_value="1" * 64):
+            self.assertFalse(matrix.matches_adapter("qwenpi-training", previous))
+
     def test_zero2_transition_only_carries_reviewed_independent_trainers(self):
         prior = "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803"
         for task in ("vlm-training", "vln-training", "cotrain"):

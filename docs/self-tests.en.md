@@ -41,7 +41,7 @@ done
 | `umi-registry` | `test_registry.py` | Discover 24 UMI mixtures and 13 robot configurations. |
 | `umi-loader` | `test_umi_dataloader.py` | Assertions cover dimensions, action masks, padding, text cleanup, invalid sample retries and collation. |
 
-The registry and synthetic data checks primarily exercise configuration and data interfaces. The CPU launcher reuses the upstream test runner's backend probe and Jittor compatibility setup.
+The registry and synthetic data checks primarily exercise configuration and data interfaces. The CPU launcher reuses the upstream test runner's backend probe and Jittor compatibility setup. Jittor synchronizes before returning and records parent-process fallback counts in `report.json`. A pass requires successful upstream assertions and a zero `fallback_delta`.
 
 ## NeuroVLA state history
 
