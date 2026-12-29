@@ -104,13 +104,15 @@ class Launchers(unittest.TestCase):
         with patch.dict(sys.modules, {"jittor": jt, shim.__name__: shim}), \
                 patch.object(os, "environ", self.env), patch.object(sys, "path", list(sys.path)), \
                 patch.object(_pins, "check_source", side_effect=lambda p: events.append(p)), \
-                patch.object(registration, "install", side_effect=lambda: events.append("plugin")), \
+                patch.object(_pins, "check_runtime", side_effect=lambda: events.append("runtime")), \
+                patch.object(registration, "install") as install, \
                 patch.object(ds_compat, "install", side_effect=lambda: events.append("deepspeed")), \
                 patch.object(ds_compat, "verify", side_effect=lambda: events.append("verify")):
             sys.modules.pop("torch", None)
             args = trainer.parse_args(self.training)
             self.assertIs(trainer.activate(args), jt)
-        self.assertEqual(events, [self.source, "shim", "plugin", "deepspeed", "verify"])
+        install.assert_not_called()
+        self.assertEqual(events, [self.source, "shim", "runtime", "deepspeed", "verify"])
 
     def test_native_training_does_not_install_jittor(self):
         args = SimpleNamespace(backend="pytorch", source=self.source)
