@@ -93,7 +93,6 @@ def _build(original, base, benchmark, jt, torch, ckpt_path, device="cuda", use_b
            unnorm_key=None, config_overrides=None):
     from starVLA.model.framework import base_framework
     from starVLA.model.framework.share_tools import read_mode_config
-    from starVLA.model.framework.VLM4A import QwenOFT
     from transformers import Qwen3VLConfig, Qwen3VLForConditionalGeneration
     from transformers.modeling_utils import no_init_weights
 
@@ -105,7 +104,8 @@ def _build(original, base, benchmark, jt, torch, ckpt_path, device="cuda", use_b
     cfg, stats = read_mode_config(str(path))
     if any(x.split("=", 1)[0] == "framework.qwenvl.base_vlm" for x in config_overrides or ()):
         raise ValueError("Specify the base model only once using --oft-vlm")
-    overrides = [*(config_overrides or ()), f"framework.qwenvl.base_vlm={json.dumps(str(base), ensure_ascii=False)}"]
+    overrides = [*(config_overrides or ()), "framework.module=starVLA.model.framework.VLM4A.QwenOFT",
+                 f"framework.qwenvl.base_vlm={json.dumps(str(base), ensure_ascii=False)}"]
     cfg = base_framework.merge_config_overrides(cfg, overrides)
     _validate(benchmark, path, cfg, stats)
 
@@ -129,10 +129,7 @@ def _build(original, base, benchmark, jt, torch, ckpt_path, device="cuda", use_b
                     raise ValueError("Unexpected DOMINO robot schema")
                 loading.enter_context(patch.dict(mixtures, {"domino_clean_wrap": schema}))
         loading.enter_context(patch.object(Qwen3VLForConditionalGeneration, "from_pretrained", staticmethod(from_config)))
-        if jt is None:
-            # Load only the requested framework without importing unrelated optional model families.
-            loading.enter_context(patch.object(base_framework, "build_framework", lambda cfg: QwenOFT.Qwenvl_OFT(cfg)))
-        else:
+        if jt is not None:
             def load(checkpoint, **kwargs):
                 return _jittor_model(checkpoint, cfg, stats, base, jt, torch, benchmark)
 

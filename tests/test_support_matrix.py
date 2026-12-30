@@ -329,6 +329,15 @@ class SupportMatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 matrix.check_runs({name: dict(record, **mutation)}, scope["cases"], pins)
 
+    def test_pre_dispatch_receipts_are_scoped_to_cpu_and_the_reviewed_tree(self):
+        old = "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7"
+        for task in ("unit-tests", "openlambda", "umi-pretraining", "roboscope"):
+            self.assertTrue(matrix.matches_adapter(task, old, "cpu"))
+            self.assertFalse(matrix.matches_adapter(task, old, "cuda"))
+        self.assertFalse(matrix.matches_adapter("libero", old, "cpu"))
+        with patch.object(matrix, "adapter_digest", return_value="1" * 64):
+            self.assertFalse(matrix.matches_adapter("unit-tests", old, "cpu"))
+
     def test_cpu_sampler_removal_requires_new_pytest_receipts(self):
         previous = "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900"
         older = "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf"

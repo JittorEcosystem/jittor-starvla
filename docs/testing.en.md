@@ -121,6 +121,31 @@ Each invocation creates a separate JSON record in `.runtime/upstream-tests/`. Us
 
 Passing upstream assertions establishes their stated behavior. Numerical comparisons require identical inputs and weights. Closed-loop success also depends on subsequent observations. See [validation](validation.en.md) for the distinction. Remove local paths and review evidence before [updating support](../support/README.en.md).
 
+### Run the original tests without the adapter
+
+To isolate Jittor compatibility, start in the integration repository on Linux with Python 3.10. This separate environment skips both editable StarVLA installs. The official Jittor shim runs pytest from the pinned StarVLA checkout.
+
+```bash
+(
+  set -e
+  bash tools/setup_env.sh jittor --compat-only
+  source .venv-jittor-compat/bin/activate
+  export PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+  export CUDA_VISIBLE_DEVICES="" JT_USE_CUDA=0 STARVLA_USE_DEEPSPEED=0 STARVLA_DISABLE_DEEPSPEED=1
+  export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+  unset PYTHONPATH PYTEST_ADDOPTS PYTEST_PLUGINS PYTHONOPTIMIZE
+  export JITTOR_TORCH_RUNTIME_ROOT="$VIRTUAL_ENV/runtime"
+  jittor-torch-shim --target "$VIRTUAL_ENV/shim"
+  jittor-torch-shim --target "$VIRTUAL_ENV/shim" --check
+  cd "${STARVLA_DIR:-$PWD/.sources/starVLA}"
+  export PYTHONPATH="$VIRTUAL_ENV/shim:$PWD"
+  python -c "import importlib.util as u, torch, jittor as jt; assert u.find_spec('jittor_starvla') is None and isinstance(torch.tensor([1]), jt.Var)"
+  python -m pytest -p no:cacheprovider -q tests
+)
+```
+
+Check for 64 passes with no skips. This diagnostic omits the integration plugin, report collection and fallback checks. Use the regular test command above for release evidence.
+
 ### Additional upstream entry points
 
 Run [loss, data and model self-tests](self-tests.en.md) independently. UMI acquisition checks require no model. See [benchmarks](benchmarks.en.md) for two aggregation formats and [evidence review](../support/README.en.md) for suite selection and report checks.

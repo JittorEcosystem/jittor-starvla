@@ -16,15 +16,18 @@ JITTOR_URL = "https://github.com/Jittor/jittor.git"
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backend", choices=("pytorch", "jittor"))
+    parser.add_argument("--compat-only", action="store_true", help="Isolate original CPU tests from the StarVLA plugin")
     parser.add_argument("--train", action="store_true", help="Separate Qwen3.5 training environment")
     parser.add_argument("--transforms-archive", type=Path,
                         help="Use a local pipablepytorch3d-0.7.6.tar.gz instead of downloading it")
     parser.add_argument("--dry-run", action="store_true", help="Print commands without installing or writing")
     args = parser.parse_args(argv)
+    if args.compat_only and (args.backend != "jittor" or args.train):
+        parser.error("--compat-only requires jittor without --train")
     if not args.dry_run and (not sys.platform.startswith("linux") or sys.version_info[:2] != (3, 10)):
         parser.error("Use Linux and CPython 3.10. Set STARVLA_PYTHON to the Python 3.10 executable.")
 
-    profile = args.backend + ("-train" if args.train else "")
+    profile = "jittor-compat" if args.compat_only else args.backend + ("-train" if args.train else "")
     venv = ROOT / (".venv-" + profile)
     python = venv / "bin" / "python"
     env = os.environ.copy()
@@ -56,10 +59,12 @@ def main(argv=None):
         # A previous manual install should not silently shadow the torch shim.
         check = (
             "from importlib.metadata import distributions; "
-            "names = {d.metadata['Name'].lower() for d in distributions()}; "
+            "names = {d.metadata['Name'].lower().replace('_', '-') for d in distributions()}; "
             "bad = names.intersection({'torch', 'torchvision', 'torchaudio'}); "
             "assert not bad, f'Native distributions in Jittor venv: {bad}'"
         )
+        if args.compat_only:
+            check += "; assert not names & {'starvla', 'jittor-starvla'}, 'Use a fresh plugin-free environment'"
         run(python, "-c", check)
         if env.get("JITTOR_SOURCE"):
             src = Path(env["JITTOR_SOURCE"]).expanduser().resolve()
@@ -95,11 +100,10 @@ def main(argv=None):
         install(*constraints, "astunparse", "cloudpickle>=2.2")
         install(*constraints, "--no-build-isolation", "--config-settings", "editable_mode=compat",
                 "-e", src, "-e", src / "compat")
-        # Register the verified upstream checkout without looking up a same-named PyPI release.
-        upstream = Path(env.get("STARVLA_DIR") or ROOT / ".sources" / "starVLA")
-        install("--no-build-isolation", "--no-deps", "-e", upstream)
-        # Resolve the front end and runtime from the same editable source revision.
-        install("--no-build-isolation", "--no-deps", "-e", ROOT)
+        if not args.compat_only:
+            upstream = Path(env.get("STARVLA_DIR") or ROOT / ".sources" / "starVLA")
+            install("--no-build-isolation", "--no-deps", "-e", upstream)
+            install("--no-build-isolation", "--no-deps", "-e", ROOT)
         run(python, "-c", check + "; assert {'jittor', 'jittor-compat'} <= names")
     else:
         run(python, "-m", "pip", "check")

@@ -79,7 +79,7 @@ def parse_args(argv):
 def activate(opt):
     """Select the backend before Accelerate or the trainer imports torch."""
     sys.path[:0] = [str(ROOT), str(opt.source)]
-    from jittor_starvla._pins import check_source
+    from jittor_starvla._pins import check_runtime, check_source
 
     check_source(opt.source)
     if opt.backend == "pytorch":
@@ -94,10 +94,9 @@ def activate(opt):
               configure_cuda=True, inference=False, auto_scan_extensions=False,
               build_extensions=False, local_home=False)
     sys.path.insert(0, str(rt["shim_site"]))
-    from jittor_starvla.registration import install
     from jittor_starvla.qwenpi_training import ds_compat
 
-    install()
+    check_runtime()
     ds_compat.install()
     ds_compat.verify()
     return jt
@@ -139,12 +138,12 @@ def worker(opt, jt):
     from omegaconf import OmegaConf
     from starVLA.training import train_starvla as program
     from starVLA.model.framework.share_tools import apply_config_compat
-    from starVLA.model.framework.VLM4A.QwenPI import Qwen_PI
 
     if str(program.accelerator.state.distributed_type).split(".")[-1] != "DEEPSPEED":
         raise RuntimeError("Expected a single DeepSpeed worker")
     cfg = OmegaConf.load(opt.config)
     cfg.framework.name = "QwenPI"
+    cfg.framework.module = "starVLA.model.framework.VLM4A.QwenPI"
     cfg.framework.qwenvl.base_vlm = str(opt.model)
     cfg.framework.qwenvl.attn_implementation = "sdpa"
     data = cfg.datasets.vla_data
@@ -163,9 +162,7 @@ def worker(opt, jt):
     cfg = apply_config_compat(cfg)
     cfg.config_yaml = str(opt.config)
 
-    # The plugin limits the Jittor builder to the configured architecture.
-    # PyTorch can construct the same model directly without loading the plugin.
-    construct = program.build_framework if jt is not None else Qwen_PI
+    construct = program.build_framework
 
     def build(config):
         model = construct(config)

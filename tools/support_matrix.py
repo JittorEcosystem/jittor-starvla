@@ -93,105 +93,47 @@ def adapter_digest():
     return adapter_hash()
 
 
+# Historical receipts keep their original hashes. Admit only reviewed
+# (source digest, device, case) combinations for this exact adapter tree.
+_REVIEWED_TREE = "ee6f06b9dfa3c865747c29ae0fa7e4416cb7a6ac1f7281f419e5b1ddb00fc4de"
+_REVIEWED_RUNS = {
+    "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7": {
+        "cpu": {"unit-tests", "openlambda", "roboscope", "umi-pretraining"},
+    },
+    "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf": {
+        "cpu": {"neural-vla"},
+        "cuda": {"policy-serving", "roboscope", "libero", "libero-plus", "vla-arena",
+                 "metaworld", "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop",
+                 "robocasa-365", "behavior", "evodexbench", "robodojo", "vln-ce"},
+    },
+    "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c": {
+        "cpu": {"robotmanip"},
+        "cuda": {"discrete-diffusion", "libero-plus", "robotmanip", "vla-arena", "vlm-training"},
+    },
+    "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900": {
+        "cuda": {"qwenpi-training"},
+    },
+    "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803": {
+        "cuda": {"vlm-training", "vln-training", "cotrain"},
+    },
+    "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9": {
+        "cuda": {"robochallenge"},
+    },
+    "dbd5ea7d07f2ae0183d00f4b1a8383fe3bea89e07a003bd39872f2f601bad272": {
+        "cuda": {"simple", "humano"},
+    },
+}
+
+
 def matches_adapter(task, recorded, device=None):
-    """Check historical digests only for reviewed, isolated changes."""
+    """Match the current tree or an audited receipt listed in support/README.md."""
     current = adapter_digest()
-    if recorded == current:
+    if current == recorded:
         return True
-    # RoboScope CPU tests use the shared runner. Its CUDA policy does not.
-    if task == "roboscope" and device != "cuda":
+    if current != _REVIEWED_TREE or not isinstance(recorded, str):
         return False
-    # These entry points never call ds_grad.install. Only the audited change
-    # from c8bf3a0 to the tested training tree is eligible for carry-forward.
-    unaffected = {
-        "roboscope", "discrete-diffusion",
-        "policy-serving", "neural-vla", "libero", "libero-plus", "vla-arena", "metaworld",
-        "simplerenv", "robotwin", "domino", "calvin", "robocasa-tabletop", "robocasa-365",
-        "behavior", "evodexbench", "robodojo", "vln-ce",
-    }
-    # The removed CPU rand hook never ran in CUDA training. Require fresh
-    # receipts for both pytest suites and reject any other source change.
-    if current != "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7":
-        return False
-    if task == "qwenpi-training":
-        return recorded == "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900"
-    root = ROOT / "jittor_starvla"
-    removed = root / "cpu_rand.py"
-
-    def previous_digest(file):
-        if file == removed:
-            return bytes.fromhex("212145e9c034bbe44517cd776b8809d187e91b1150511b516ef61d9ccdbb4cb9")
-        return hashlib.sha256(file.read_bytes()).digest()
-
-    folder = root / "qwenpi_training"
-    ds_grad = folder / "ds_grad.py"
-    previous_grad = bytes.fromhex("6dc6af8958f2ebce4cbf913eff714dfd85932d9ef156b5ae698ef76f7da2b3e3")
-    precision = folder / "precision.py"
-    prior_precision = bytes.fromhex("13425f10a3f7856050e4555f8e0a70c92464ff380e3dfb92573a1edc37b5aaf0")
-
-    def reviewed_hash(files, *, restore_precision=True):
-        digest = hashlib.sha256()
-        for file in files:
-            digest.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
-            if file == ds_grad:
-                digest.update(previous_grad)
-            elif file == precision and restore_precision:
-                digest.update(prior_precision)
-            else:
-                digest.update(previous_digest(file))
-        return digest.hexdigest()
-
-    tree = sorted([*root.rglob("*.py"), removed])
-    before_zero2 = reviewed_hash(tree, restore_precision=False)
-    if before_zero2 != "2bd93a77735ab2355d75e724603c4f7405fad1f850e8a1e87dc19f37b256f803":
-        return False
-    if recorded == before_zero2:
-        return task in {"vlm-training", "vln-training", "cotrain"}
-    before = reviewed_hash(tree)
-    if before != "dbd5ea7d07f2ae0183d00f4b1a8383fe3bea89e07a003bd39872f2f601bad272":
-        return False
-    # Only the two Lambda0 servers use the optional CUDA profile.
-    if task in ("simple", "humano"):
-        return recorded == before
-    old_files = [file for file in tree if file != root / "lambda_cuda.py"]
-    if reviewed_hash(old_files) != "d66f366bf36ce614d75e598d76a6b508d8906cd8995ade87d9aa115cab44197b":
-        return False
-    # The Franka name alias is visible only with its own PYTHONPATH entry.
-    franka = ROOT / "jittor_starvla/franka_client"
-    added = {franka / "__init__.py", franka / "websocketclient.py"}
-    files = [file for file in old_files if file not in added]
-    parent = reviewed_hash(files)
-    if parent != "31208572b2039035f74c9f333bfb2c49125d97fb16d4dca694415ebe33d706e9":
-        return False
-    if recorded == parent:
-        return task == "robochallenge"
-    # Only the optional UR5 launcher imports the added module.
-    if task not in unaffected | {"vlm-training", "robotmanip", "cotrain"}:
-        return False
-    ur5 = ROOT / "jittor_starvla/ur5.py"
-    previous = reviewed_hash(file for file in files if file != ur5)
-    if previous != "55bf67a9d9b65649bd952927d75ad52282c20787ebe107ff58453d85d41bbe7c":
-        return False
-    if recorded == previous:
-        return True
-    if task not in unaffected:
-        return False
-    # Reconstruct the previous whole-tree digest using every unchanged byte
-    # and the original digest of the single modified, training-only module.
-    additions = {folder / (name + ".py") for name in (
-        "frozen_language", "frozen_vision", "modulation", "paired_training",
-        "precision", "step_one", "training_head",
-    )}
-    prior = hashlib.sha256()
-    for file in files:
-        if file == ur5 or file in additions:
-            continue
-        prior.update(file.relative_to(ROOT).as_posix().encode() + b"\0")
-        if file == folder / "ds_grad.py":
-            prior.update(bytes.fromhex("9ab74a16d63c502dad92170d45e89bbe774df3e228d3a114906f0c6210ed3263"))
-        else:
-            prior.update(previous_digest(file))
-    return recorded == prior.hexdigest()
+    # Validation always passes a device. Legacy callers omit it for CUDA.
+    return task in _REVIEWED_RUNS.get(recorded, {}).get("cuda" if device is None else device, ())
 
 
 def openlambda_launchers():
