@@ -1,9 +1,7 @@
 """StarVLA's optional OpenLambda integration. Imports are backend-neutral."""
 
-import ast
 import hashlib
 from importlib import metadata, util
-from itertools import product
 from pathlib import Path
 import sys
 
@@ -74,27 +72,6 @@ def check_dependencies(backend):
         raise RuntimeError("Cannot locate lambda0 from the pinned lambda0-vla installation")
     check_files(Path(spec.origin).resolve().parent, LAMBDA_FILES)
     return versions
-
-
-def expected_nodes(source):
-    """Expand the simple literal parametrizations in this exact upstream suite."""
-    nodes = set()
-    tree = ast.parse((source / SUITE).read_bytes())
-    for test in tree.body:
-        if not isinstance(test, ast.FunctionDef) or not test.name.startswith("test_"):
-            continue
-        groups = []
-        for mark in reversed(test.decorator_list):
-            if not isinstance(mark, ast.Call) or ast.unparse(mark.func) != "pytest.mark.parametrize":
-                raise ValueError(f"Unexpected decorator on {test.name}")
-            choices = ast.literal_eval(mark.args[1])
-            groups.append(["-".join(map(str, v)) if isinstance(v, tuple) else str(v) for v in choices])
-        for combination in product(*groups):
-            suffix = "[" + "-".join(combination) + "]" if combination else ""
-            nodes.add(f"{SUITE}::{test.name}{suffix}")
-    if len(nodes) != 35:
-        raise RuntimeError(f"Expected 35 OpenLambda test nodes, found {len(nodes)}")
-    return nodes
 
 
 def build_model(checkpoint, bundle, steps):

@@ -22,7 +22,7 @@ class OpenLambdaContracts(unittest.TestCase):
         evidence = SimpleNamespace(results=lambda *a: dict(full_suite_passed=True, selection_passed=True))
         record = {"fallback_before": 3}
         with patch.dict(sys.modules, {"jittor": probe}), patch("pytest.main", return_value=0), \
-                patch.object(adapter, "expected_nodes", return_value={"example"}), \
+                patch.object(runner, "expected_nodes", return_value={"example"}), \
                 patch.object(runner.upstream, "Evidence", return_value=evidence):
             self.assertEqual(runner.run_tests(args, record), 1)
         self.assertEqual(record["fallback_delta"], 1)
@@ -90,7 +90,7 @@ class OpenLambdaContracts(unittest.TestCase):
         if not (source / adapter.SUITE).is_file():
             self.skipTest("Full db52b2a checkout required")
         adapter.check_files(source, adapter.STAR_FILES)
-        nodes = adapter.expected_nodes(source)
+        nodes = runner.expected_nodes(source)
         self.assertEqual(len(nodes), 35)
         self.assertEqual(sum("::test_forward_gradients_and_upstream_prediction[" in n for n in nodes), 2)
         self.assertEqual(sum("::test_native_trainer_step_and_artifacts[" in n for n in nodes), 2)
