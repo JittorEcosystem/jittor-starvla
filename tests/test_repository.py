@@ -33,6 +33,17 @@ class RepositoryTests(unittest.TestCase):
                 self.assertEqual("torch==2.6.0" in result, backend == "pytorch")
                 self.assertEqual("requirements/no-native-torch.txt" in result, backend == "jittor")
 
+    def test_compat_only_preview(self):
+        cmd = [sys.executable, str(ROOT / "tools/setup_env.py"), "--dry-run", "--compat-only"]
+        plan = subprocess.check_output([*cmd, "jittor"], cwd=ROOT.parent, encoding="utf-8")
+        self.assertIn(".venv-jittor-compat", plan)
+        self.assertIn("editable_mode=compat", plan)
+        self.assertEqual([line for line in plan.splitlines() if " -e " in line],
+                         [line for line in plan.splitlines() if "editable_mode=compat" in line])
+        for args in (["pytorch"], ["jittor", "--train"]):
+            error = subprocess.run([*cmd, *args], capture_output=True)
+            self.assertEqual(error.returncode, 2)
+
     def test_bad_archive_paths(self):
         for files in (["/root"], ["../other"], ["C:/secret"], ["a\\b"], ["a/a", "a/a"], ["./a"]):
             with self.assertRaises(ValueError):

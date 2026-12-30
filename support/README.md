@@ -50,9 +50,13 @@ python -m unittest discover -s tests -p "test_support*.py"
 4. 只有完整覆盖所列范围时才填 `full_scope: true` 和 `verified`。覆盖子集用 `full_scope: false` 和 `partial`。外部条件阻塞用 `blocked`，设备确实不适用才用 `n/a`。后三种均须填写中英文 `limitations`，注明缺口或解除条件。
 5. 重新生成并检查四个页面，复核来源、任务、设备和结果。工具只核对记录一致性，原始证据须人工复核。官方场景能运行不代表数值、梯度或训练轨迹一致。跨框架对照须另用同设备的独立原生 PyTorch 环境。
 
-### 冻结训练变更的复核范围
+### 历史记录的复核范围
 
-只有冻结主干的 QwenPI 训练进程安装 `ds_grad.py` 中的适配。10 步证据绑定本次实测适配器的完整摘要。对这次变更，`matches_adapter` 使用变更前的 `ds_grad.py` 摘要及其他文件的当前内容重算上一版摘要。只允许视觉语言、导航与联合训练这三个调用独立训练器的项目沿用这一版记录。更早的变更分别复核。QwenPI 训练拒绝一切旧摘要。
+固定版 StarVLA 通过 `framework.module` 选择 QwenOFT 和 QwenPI。原 OFT 入口直接调用的类与注册表选中的类相同。在 RTX 4090 上，精简后的加载器通过 LIBERO 单帧的 60 个块输出和 56 个动作值对比。VLA-Arena 和 SimplerEnv 各用一个输入验证了等效的模块选择方式。其他任务沿用此前记录，本次抽测不增加仿真回合数。
+
+精简后的 QwenPI 冻结主干训练入口在两端均完成两步并保存权重。此项仅检查运行流程，10 步数值记录仍对应原先实测的训练代码和输入。
+
+`matches_adapter` 仅在当前包摘要与复核时相同，且历史摘要、设备和任务三者都在核准范围内时接受历史记录。适配包发生变化后，须重新复核受影响的用例。保留原始结果摘要。
 
 单独的 20 步扩测未通过，见[问题记录](../docs/development.md#qwenpi-ten-step)。该报告不计入 10 步通过记录。`compatibility.json` 中的 `validation` 表示整库覆盖情况。各设备的实测结论仅限于[支持表](../docs/support.md)中对应项目。
 

@@ -121,6 +121,31 @@ python run.py tests --backend jittor
 
 官方断言只覆盖上游规定的行为。数值一致性需要在相同输入和权重下另做对照，闭环成功率还取决于后续观测。按[验证记录](validation.md)区分这些结果。记录可能包含本机路径，请先脱敏、复核后再[更新支持状态](../support/README.md)。
 
+### 直接运行原版单测，排除适配包的影响
+
+在 Linux 上用 Python 3.10 从生态仓根目录执行。独立环境跳过 StarVLA 和 jittor-starvla 的可编辑安装，通过 Jittor 官方兼容层在固定版本的 StarVLA 源码目录运行 pytest。
+
+```bash
+(
+  set -e
+  bash tools/setup_env.sh jittor --compat-only
+  source .venv-jittor-compat/bin/activate
+  export PYTHONNOUSERSITE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+  export CUDA_VISIBLE_DEVICES="" JT_USE_CUDA=0 STARVLA_USE_DEEPSPEED=0 STARVLA_DISABLE_DEEPSPEED=1
+  export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+  unset PYTHONPATH PYTEST_ADDOPTS PYTEST_PLUGINS PYTHONOPTIMIZE
+  export JITTOR_TORCH_RUNTIME_ROOT="$VIRTUAL_ENV/runtime"
+  jittor-torch-shim --target "$VIRTUAL_ENV/shim"
+  jittor-torch-shim --target "$VIRTUAL_ENV/shim" --check
+  cd "${STARVLA_DIR:-$PWD/.sources/starVLA}"
+  export PYTHONPATH="$VIRTUAL_ENV/shim:$PWD"
+  python -c "import importlib.util as u, torch, jittor as jt; assert u.find_spec('jittor_starvla') is None and isinstance(torch.tensor([1]), jt.Var)"
+  python -m pytest -p no:cacheprovider -q tests
+)
+```
+
+核对是否有 64 项通过且无跳过。此对照省去了适配插件、报告生成和回退检查。正式验收仍使用上面的测试命令。
+
 ### 其他上游入口
 
 [损失、数据和模型自测](self-tests.md)独立运行。UMI 数据获取检查不依赖模型。在 [评测和计时](benchmarks.md) 中可以检查两类汇总文件。命名套件、报告复核见[记录规范](../support/README.md)。

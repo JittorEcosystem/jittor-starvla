@@ -50,9 +50,13 @@ Sample text and device acceptance are independent. Set `points` (total checkpoin
 4. Use `verified` with `full_scope: true` only for full coverage of the declared case. Use `partial` with `full_scope: false` for a subset, `blocked` for an external blocker, or `n/a` for an inapplicable device. These last three require bilingual `limitations` describing the gap or prerequisites.
 5. Regenerate and check all four pages. Review the sources, cases, device and outcome. The tool checks consistency of summaries. Human review of raw evidence remains necessary. An official run does not establish numerical, gradient or training parity. Compare separately against native PyTorch on the same device.
 
-### Scope of the frozen-training change
+### Reviewed historical results
 
-Only the frozen QwenPI training worker installs `ds_grad.py`. The ten-step evidence is bound to the exact adapter that ran the comparison. For this change, `matches_adapter` reconstructs the previous digest using the prior `ds_grad.py` hash and all other current files. Only the VLM, navigation and joint training records use that immediately preceding tree. Each calls its own trainer. Older audited transitions are checked separately. The QwenPI training case rejects any previous digest.
+The pinned StarVLA builder uses `framework.module` to select QwenOFT and QwenPI. The previous OFT shortcut called the same registered class. On an RTX 4090, one LIBERO input passed all 60 block comparisons and all 56 action values with the simplified loader. VLA-Arena and SimplerEnv passed single-input checks of the equivalent module selection. Other tasks retain their previous results. These checks add no rollout episodes.
+
+The revised frozen QwenPI launcher completed two steps and saved checkpoints on both backends. This run checked execution only. The ten-step numerical comparison remains tied to the original training code and inputs.
+
+`matches_adapter` accepts a historical result only for the reviewed current package digest and a listed historical digest, device and task. Any package edit invalidates this mapping until the affected cases are reviewed again. Keep the original result digests unchanged.
 
 The separate 20-step QwenPI extension failed. See the [failure details](../docs/development.en.md#qwenpi-ten-step). Its report does not count towards the ten-step pass. The `validation` flags in `compatibility.json` describe library-wide coverage. Device-specific results apply to the individual cases in the [support table](../docs/support.en.md).
 
