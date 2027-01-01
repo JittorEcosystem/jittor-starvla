@@ -1,7 +1,9 @@
 """Run the pinned OpenLambda CPU tests, or load a real local StarVLA Lambda0 policy."""
 
 import argparse
+import ast
 from datetime import datetime, timezone
+from itertools import product
 import json
 from pathlib import Path
 import sys
@@ -46,10 +48,31 @@ def parse_args(argv=None):
     return args
 
 
+def expected_nodes(source):
+    """Expand the simple literal parametrizations in this exact upstream suite."""
+    nodes = set()
+    tree = ast.parse((source / openlambda.SUITE).read_bytes())
+    for test in tree.body:
+        if not isinstance(test, ast.FunctionDef) or not test.name.startswith("test_"):
+            continue
+        groups = []
+        for mark in reversed(test.decorator_list):
+            if not isinstance(mark, ast.Call) or ast.unparse(mark.func) != "pytest.mark.parametrize":
+                raise ValueError(f"Unexpected decorator on {test.name}")
+            choices = ast.literal_eval(mark.args[1])
+            groups.append(["-".join(map(str, v)) if isinstance(v, tuple) else str(v) for v in choices])
+        for combination in product(*groups):
+            suffix = "[" + "-".join(combination) + "]" if combination else ""
+            nodes.add(f"{openlambda.SUITE}::{test.name}{suffix}")
+    if len(nodes) != 35:
+        raise RuntimeError(f"Expected 35 OpenLambda test nodes, found {len(nodes)}")
+    return nodes
+
+
 def run_tests(args, record):
     import pytest
 
-    expected = openlambda.expected_nodes(args.source)
+    expected = expected_nodes(args.source)
     record.update(phase="pytest", expected=len(expected), pytest_version=pytest.__version__)
     evidence = upstream.Evidence()
     options = [
