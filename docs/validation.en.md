@@ -772,6 +772,8 @@ Both backends evaluated actions at step two. They saved only trainable parameter
 
 **Separate QwenGR00T training and synchronization checks.** Both backends completed three steps on one and two RTX 4090 GPUs on a single host. Jittor recorded no additional backend fallbacks. Independent sampling produced different action losses, so this check covered functionality and synchronization only. Across both backends, all 72 within-backend comparisons between GPUs and all 24 parameter readbacks at steps two and three matched exactly. Each backend also ran one new step on a single GPU from step-two weights. All six initial parameter tensors matched their saved values exactly.
 
+A separate three-step QwenGR00T comparison on one RTX 4090 used an external test harness to match Gaussian noise, Beta time samples and dropout masks. Random input digests matched across backends. All 36 comparisons of gradients, parameters before and after updates, and deltas passed tolerance. The largest absolute difference was about 7.17 × 10⁻⁸. The step-two action evaluation scores matched. The ordinary training entry still samples independently on each backend.
+
 Train on a mix of vision-language and robot action data.
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)

@@ -772,6 +772,8 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 **另测 QwenGR00T 训练与同步。** 两端分别在 1 张和同机 2 张 RTX 4090 上完成 3 步训练，Jittor 未新增后端回退。两端独立采样，动作损失不同，此轮仅检查功能和同步，不作同输入数值验收。两端合计，跨卡同步 72/72 项、第 2 和第 3 步参数读回 24/24 项均逐值相同。单卡两端从第 2 步权重各另起 1 步，6/6 项初始值与保存值逐值相同。
 
+另在单张 RTX 4090 上，用仓库外的测试脚本统一 QwenGR00T 的高斯噪声、Beta 时间采样和 Dropout 掩码，核对两端的随机输入摘要相同。3 步中，梯度、更新前后参数和更新量共 36/36 项符合容差，最大绝对差约 7.17 × 10⁻⁸。第 2 步动作评估分数相同。常规训练入口仍由两端各自采样。
+
 混合视觉语言与机器人动作数据训练。
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
