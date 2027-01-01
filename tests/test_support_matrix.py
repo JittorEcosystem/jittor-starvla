@@ -6,10 +6,25 @@ import re
 import shutil
 import tempfile
 import unittest
-from unittest.mock import patch
+from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 from tools import support_matrix as matrix
+
+
+@contextmanager
+def support_copy():
+    """Keep edits to the version lock and evidence isolated for each test."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
+        shutil.copytree(matrix.ROOT / "support", root / "support")
+        yield root
+
+
+def section_text(detail, anchor):
+    return detail.split(f'<a id="{anchor}"></a>', 1)[1].split('<a id="', 1)[0]
 
 
 class SupportMatrixTests(unittest.TestCase):
@@ -17,20 +32,18 @@ class SupportMatrixTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = matrix.load_data(matrix.ROOT)
 
+    def assert_support_rejected(self, path, data, message):
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, message):
+            matrix.load_data(path.parent.parent)
+
     def test_bilingual_pages_cover_the_same_ordered_cases(self):
         tasks, scope, pins, runs, history = self.data
         self.assertEqual(next(iter(tasks)), "unit-tests")
         self.assertIn("qwenpi-training", tasks)
-        self.assertEqual(
-            len(
-                [
-                    c
-                    for c in scope["cases"].values()
-                    if re.fullmatch("examples/simBenchmarks/[^/]+", c["upstream"][0])
-                ]
-            ),
-            16,
-        )
+        benchmarks = [c for c in scope["cases"].values()
+                      if re.fullmatch("examples/simBenchmarks/[^/]+", c["upstream"][0])]
+        self.assertEqual(len(benchmarks), 16)
         executions = []
         for task in tasks:
             for device in matrix.DEVICES:
@@ -63,7 +76,7 @@ class SupportMatrixTests(unittest.TestCase):
                     self.assertNotIn(label, support + detail)
             self.assertEqual(len(rows), len(tasks) + 1)
             for row, task in zip(rows[1:], tasks):
-                section = detail.split(f'<a id="{task}"></a>', 1)[1].split('<a id="', 1)[0]
+                section = section_text(detail, task)
                 self.assertIn(f"## {tasks[task][lang]}\n", section)
                 paths = scope["cases"][task]["upstream"]
                 for path in paths:
@@ -103,7 +116,7 @@ class SupportMatrixTests(unittest.TestCase):
                     run_id, run = runs[task, device]
                     if run_id in executions:
                         self.assertEqual(section.count(f"(#execution-{run_id})"), 1)
-                        summary = detail.split(f'<a id="execution-{run_id}"></a>', 1)[1].split('<a id="', 1)[0]
+                        summary = section_text(detail, f"execution-{run_id}")
                         self.assertIn(run["raw_sha256"], summary)
                         if "reference_sha256" in run:
                             self.assertIn(run["reference_sha256"], summary)
@@ -123,7 +136,7 @@ class SupportMatrixTests(unittest.TestCase):
             self.assertNotIn("NVIDIA", unit)
             self.assertNotIn("45/45", detail)
             self.assertNotIn("2,054", detail)
-            self.assertNotIn("NVIDIA", detail.split('<a id="unit-tests"></a>')[1].split('<a id="')[0])
+            self.assertNotIn("NVIDIA", section_text(detail, "unit-tests"))
             for task, probe in scope["checks"].items():
                 row = next(line for line in rows if f"(validation{suffix}#{task})" in line)
                 if probe.get("diagnostic_only"):
@@ -133,19 +146,20 @@ class SupportMatrixTests(unittest.TestCase):
                 if "points" not in probe:
                     self.assertIn(probe["summary"][lang], row)
                     continue
-                status = matrix.STATUS[runs[task, probe["device"]][1]["status"]][int(lang == "en")]
-                section = detail.split(f'<a id="{task}"></a>', 1)[1].split('<a id="', 1)[0]
+                result = runs[task, probe["device"]][1]
+                status = matrix.STATUS[result["status"]][int(lang == "en")]
+                section = section_text(detail, task)
                 self.assertIn(f"| {status} |", section)
                 self.assertNotIn(f"{probe['points']}/{probe['points']}", row + section)
                 if task in history["paired"]:
                     pair = history["paired"][task]
                     expected = f"{pair['aligned']:,}/{pair['pairs']:,}"
-                    result = runs[task, probe["device"]][1]
+                    overview = section.partition("<details>")[0]
                     self.assertIn(expected, row)
                     if result["status"] == "verified" and "rollout_note" in result:
                         self.assertIn(result["selection"][lang], row)
-                        self.assertIn(result["rollout_note"][lang], section.split("<details>")[0])
-                    self.assertIn(expected, section.split("<details>")[0])
+                        self.assertIn(result["rollout_note"][lang], overview)
+                    self.assertIn(expected, overview)
                     self.assertIn(f"{pair['both']:,}/{pair['pairs']:,}", section)
                 else:
                     self.assertIn("固定输入" if lang == "zh" else "Fixed-input", row)
@@ -212,23 +226,16 @@ class SupportMatrixTests(unittest.TestCase):
             self.assertEqual("\n".join(without_runs).count(f"[{label}]"), len(tasks))
 
     def test_failing_or_uncounted_comparisons_cannot_certify_a_device(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
-            shutil.copytree(matrix.ROOT / "support", root / "support")
+        with support_copy() as root:
             path = root / "support/results.json"
             results = matrix.read(path)
             check = results["checks"]["libero"]
             self.assertGreater(check["points"], 0)
             removed = results["runs"].pop("libero-cuda")
-            path.write_text(json.dumps(results), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "unreviewed device comparison"):
-                matrix.load_data(root)
+            self.assert_support_rejected(path, results, "unreviewed device comparison")
             results["runs"]["libero-cuda"] = removed
             results["checks"]["roboscope"]["outcome"] = "mismatch"
-            path.write_text(json.dumps(results), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "unresolved failure"):
-                matrix.load_data(root)
+            self.assert_support_rejected(path, results, "unresolved failure")
 
     def test_discrete_diffusion_requires_the_full_path_and_unchanged_launcher(self):
         _, scope, pins, runs, _ = self.data
@@ -241,10 +248,7 @@ class SupportMatrixTests(unittest.TestCase):
                 matrix.check_runs({key: dict(record, **mutation)}, scope["cases"], pins)
 
     def test_local_diagnostics_must_have_matching_evidence_and_cannot_hide_failures(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
-            shutil.copytree(matrix.ROOT / "support", root / "support")
+        with support_copy() as root:
             path = root / "support/results.json"
             original = matrix.read(path)
             # Recreate a head-only diagnostic without depending on the active evidence.
@@ -265,23 +269,17 @@ class SupportMatrixTests(unittest.TestCase):
                     del data["checks"]["discrete-diffusion"]
                 else:
                     data["checks"]["discrete-diffusion"].update(change)
-                path.write_text(json.dumps(data), encoding="utf-8")
-                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "diagnostic"):
-                    matrix.load_data(root)
+                with self.subTest(change=change):
+                    self.assert_support_rejected(path, data, "diagnostic")
 
     def test_bad_episode_counts_cannot_replace_the_alignment_result(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
-            shutil.copytree(matrix.ROOT / "support", root / "support")
+        with support_copy() as root:
             path = root / "support/history.json"
             history = matrix.read(path)
             record = history["paired"]["libero"]
             for value in (None, -1, True, record["pairs"] + 1):
                 record["aligned"] = value
-                path.write_text(json.dumps(history), encoding="utf-8")
-                with self.assertRaisesRegex(ValueError, "invalid paired alignment"):
-                    matrix.load_data(root)
+                self.assert_support_rejected(path, history, "invalid paired alignment")
 
     def test_rollout_breakdowns_reconcile_with_outcomes(self):
         history = self.data[-1]
@@ -308,7 +306,7 @@ class SupportMatrixTests(unittest.TestCase):
         matrix.check_probes(local["checks"], scope["cases"])
         pages = matrix.render((tasks, local, pins, {}, history), "en")
         self.assertIn("[NVIDIA / CUDA · 1/1 rollout passed](validation.en.md#libero)", "\n".join(pages["support.en.md"]))
-        section = "\n".join(pages["validation.en.md"]).split('<a id="libero"></a>')[1].split('<a id="')[0]
+        section = section_text("\n".join(pages["validation.en.md"]), "libero")
         self.assertIn("One task only.", section)
         self.assertIn("| NVIDIA / CUDA | 1/1 rollout passed | Unverified |", section)
         self.assertNotIn("execution-", section)
@@ -331,12 +329,17 @@ class SupportMatrixTests(unittest.TestCase):
 
     def test_pre_dispatch_receipts_are_scoped_to_cpu_and_the_reviewed_tree(self):
         old = "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7"
-        for task in ("unit-tests", "openlambda", "umi-pretraining", "roboscope"):
+        for task in ("unit-tests", "openlambda"):
+            self.assertFalse(matrix.matches_adapter(task, old, "cpu"))
+            self.assertFalse(matrix.matches_adapter(task, old, "cuda"))
+            _, run = self.data[3][task, "cpu"]
+            self.assertEqual(run["adapter_sha256"], matrix.adapter_digest())
+        for task in ("umi-pretraining", "roboscope"):
             self.assertTrue(matrix.matches_adapter(task, old, "cpu"))
             self.assertFalse(matrix.matches_adapter(task, old, "cuda"))
         self.assertFalse(matrix.matches_adapter("libero", old, "cpu"))
         with patch.object(matrix, "adapter_digest", return_value="1" * 64):
-            self.assertFalse(matrix.matches_adapter("unit-tests", old, "cpu"))
+            self.assertFalse(matrix.matches_adapter("roboscope", old, "cpu"))
 
     def test_cpu_sampler_removal_requires_new_pytest_receipts(self):
         previous = "887466f4e662f6fab1878b771fe0684c49056666476db40630c769d673bd4900"
@@ -459,6 +462,7 @@ class SupportMatrixTests(unittest.TestCase):
 
     def test_openlambda_inventory_matches_the_pinned_suite(self):
         from jittor_starvla import openlambda
+        from tools.run_openlambda import expected_nodes
 
         commit = self.data[2]["upstream"]["source_commit"]
         nodes = matrix.openlambda_nodes(commit)
@@ -469,7 +473,7 @@ class SupportMatrixTests(unittest.TestCase):
         source = matrix.ROOT / ".sources/starVLA"
         if (source / openlambda.SUITE).is_file():
             openlambda.check_files(source, {openlambda.SUITE: manifest["suite_sha256"]})
-            self.assertEqual(nodes, openlambda.expected_nodes(source))
+            self.assertEqual(nodes, expected_nodes(source))
         with self.assertRaisesRegex(ValueError, "Stale OpenLambda"):
             matrix.openlambda_nodes("0" * 40)
         changed = dict(manifest, nodes=manifest["nodes"][:-1])
@@ -506,10 +510,7 @@ class SupportMatrixTests(unittest.TestCase):
                 matrix.check_runs({name: dict(row, **changes)}, scope["cases"], pins)
 
     def test_drift_and_stale_lock_are_rejected_offline(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            shutil.copyfile(matrix.ROOT / "compatibility.json", root / "compatibility.json")
-            shutil.copytree(matrix.ROOT / "support", root / "support")
+        with support_copy() as root:
             matrix.generate(root, update=True)
             matrix.generate(root)
             page = root / "docs" / "validation.en.md"

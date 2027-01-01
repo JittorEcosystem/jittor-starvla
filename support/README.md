@@ -1,6 +1,6 @@
 # 维护支持记录
 
-[OpenLambda 节点清单](openlambda-nodes.json)列出锁定版本的全部参数组合。升级时用 `jittor_starvla.openlambda.check_files` 核对测试文件摘要，再用 `expected_nodes` 展开用例，联合复核清单及其摘要。离线检查会拒绝虚构的测试名称、错误的参数组合和覆盖不全却标记为整项通过的记录。
+[OpenLambda 节点清单](openlambda-nodes.json)列出锁定版本的全部参数组合。升级时用 `jittor_starvla.openlambda.check_files` 核对测试文件摘要，再用 `tools.run_openlambda.expected_nodes` 展开用例，联合复核清单及其摘要。离线检查会拒绝虚构的测试名称、错误的参数组合和覆盖不全却标记为整项通过的记录。
 
 硬件检查会拒绝把 EPYC CPU 填为 CUDA 设备等明显矛盾。遇到无法识别的设备名，仍需人工核对采集报告。名称匹配本身不能证明张量实际驻留在指定设备。
 
@@ -55,6 +55,8 @@ python -m unittest discover -s tests -p "test_support*.py"
 固定版 StarVLA 通过 `framework.module` 选择 QwenOFT 和 QwenPI。原 OFT 入口直接调用的类与注册表选中的类相同。在 RTX 4090 上，精简后的加载器通过 LIBERO 单帧的 60 个块输出和 56 个动作值对比。VLA-Arena 和 SimplerEnv 各用一个输入验证了等效的模块选择方式。其他任务沿用此前记录，本次抽测不增加仿真回合数。
 
 精简后的 QwenPI 冻结主干训练入口在两端均完成两步并保存权重。此项仅检查运行流程，10 步数值记录仍对应原先实测的训练代码和输入。
+
+OpenLambda 的测试收集逻辑已移到测试启动器。与短训入口合并后在 CPU 上重跑，PyTorch 和 Jittor 各通过上游根目录 64 项和 OpenLambda 35 项，Jittor 的回退计数均未增加。这次迁移不影响模型前向和训练路径，保留原 GPU 记录。
 
 QwenPI 的双卡路径使用 DeepSpeed 的跨分片梯度范数，单卡保留原来的计算方式。新增的 `train-vlm` 入口单独加载模型适配。单卡 QwenPI 10 步、VLM 和 QwenOFT 联合训练各 20 步的历史记录保留原始摘要和范围。新入口的短训、双卡及权重重载分别记录，不计入这些步数。
 

@@ -989,8 +989,8 @@ Offline checks do not count as simulator episodes.
 - AMD EPYC 7763 64-Core Processor · StarVLA tests/ · fixture dtype
 - 64 pytest nodes
 - Full acceptance target · full suite, all phases, zero fallback
-- Jittor SHA-256 `6cd10d948c8dc53ac22c74d5df12789fdfaa63c509d21c598384fff0230e4fab`
-- PyTorch SHA-256 `89de9752cafa2a09c54397f97a13660f85a0964f3f0aaaa74cb3da436e5057c1`
+- Jittor SHA-256 `047c7e4337093880bd761be3f085652fb013a678be2d6f8908f4ac327df62324`
+- PyTorch SHA-256 `b59dfa6d5dda5c6b7bd442c5ec13c3113891fb8ed527494534ab6866ce1d16ba`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1749,8 +1749,8 @@ Offline checks do not count as simulator episodes.
 - AMD EPYC 7763 64-Core Processor · lambda0-vla 0.1.0 · fixture dtype
 - official tiny fixtures, no released weights
 - Full acceptance target · all 35 parametrized cases without skips or fallback
-- Jittor SHA-256 `c879a23e0d3c5a97c125c587fe7de0d48a69f6110d8f6d0d94ca7271f34a3e02`
-- PyTorch SHA-256 `4bdb523a9d874a126b86d275a5fb189c292e0f4bc0a9793ccaac0ea1340b26c9`
+- Jittor SHA-256 `53ee3132b5f02599bbb2ac8b79385f31fc131c1715ecdbf7712c5ff41e9ef2a3`
+- PyTorch SHA-256 `c924068360c724915038d9c54b201b2ab78eed0a1d136f201465f9f15bff3db2`
 
 <details>
 <summary>Passed nodes</summary>

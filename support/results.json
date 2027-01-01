@@ -33,8 +33,8 @@
         }
       },
       "scope_sha256": "753f681cfb5b05b998ab9a4f09709575ee20b71e133aaa647a56bdc15ac914e9",
-      "raw_sha256": "6cd10d948c8dc53ac22c74d5df12789fdfaa63c509d21c598384fff0230e4fab",
-      "adapter_sha256": "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7",
+      "raw_sha256": "047c7e4337093880bd761be3f085652fb013a678be2d6f8908f4ac327df62324",
+      "adapter_sha256": "8d23ea55f32d2b721aadd518329f05a3f06ac7ffe6a46572db646c53a2633068",
       "passed_nodes": [
         "tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_defaults_flags_and_missing_ckpt",
         "tests/test_calvin_roboscope_policy.py::CalvinEvalLauncherTest::test_launcher_detects_local_runtime_without_changing_cwd",
@@ -110,7 +110,7 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true,
-      "reference_sha256": "89de9752cafa2a09c54397f97a13660f85a0964f3f0aaaa74cb3da436e5057c1"
+      "reference_sha256": "b59dfa6d5dda5c6b7bd442c5ec13c3113891fb8ed527494534ab6866ce1d16ba"
     },
     "openlambda-cpu-db52b2a": {
       "case": "openlambda",
@@ -132,11 +132,11 @@
         }
       },
       "scope_sha256": "849290ff79b684d3ea57259fe09672ed6c3b28591beb9290328a520610da0c5a",
-      "raw_sha256": "c879a23e0d3c5a97c125c587fe7de0d48a69f6110d8f6d0d94ca7271f34a3e02",
-      "adapter_sha256": "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7",
+      "raw_sha256": "53ee3132b5f02599bbb2ac8b79385f31fc131c1715ecdbf7712c5ff41e9ef2a3",
+      "adapter_sha256": "8d23ea55f32d2b721aadd518329f05a3f06ac7ffe6a46572db646c53a2633068",
       "launcher_sha256": {
         "run_upstream_tests": "63420db07ae038e1a5e590fb572093ec856abb85a91471faa8efea24bbc59760",
-        "run_openlambda": "2675a7096c05c21be2a48e7afe3cc20ce71c1004ccf2e9c25e64e0f2ef6dd0dd",
+        "run_openlambda": "01a8584212b2dbdd625b72465b1343f4cb2d6a99e8d30b699ce7b825b99806a0",
         "lambda_projection": "33af831da4266cca0f29a0f9efea8c1b1ff3d94ab11ba56efc2aba2e1293bfa3",
         "lambda_crop": "0330c8beffb5ab9eee556477556e1e2f95a532e78ff9926227e8656acb3da182",
         "lambda_attention": "7e8c9bc50c2def00c4d9caf2107282bfc108ecb041babeb29bea6cdfe8d9ee81"
@@ -187,7 +187,7 @@
       "collection_errors": 0,
       "fallback_delta": 0,
       "reviewed": true,
-      "reference_sha256": "4bdb523a9d874a126b86d275a5fb189c292e0f4bc0a9793ccaac0ea1340b26c9"
+      "reference_sha256": "c924068360c724915038d9c54b201b2ab78eed0a1d136f201465f9f15bff3db2"
     },
     "roboscope-cpu": {
       "case": "roboscope",

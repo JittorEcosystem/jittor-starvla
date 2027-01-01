@@ -95,10 +95,10 @@ def adapter_digest():
 
 # Historical receipts keep their original hashes. Admit only reviewed
 # (source digest, device, case) combinations for this exact adapter tree.
-_REVIEWED_TREE = "2859170076ea6498763fd56832489bcf5f15dff0e88f8c057e072328f593fc01"
+_REVIEWED_TREE = "8d23ea55f32d2b721aadd518329f05a3f06ac7ffe6a46572db646c53a2633068"
 _REVIEWED_RUNS = {
     "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7": {
-        "cpu": {"unit-tests", "openlambda", "roboscope", "umi-pretraining"},
+        "cpu": {"roboscope", "umi-pretraining"},
     },
     "2884e6c78c11b726ed9728bf2c07fea91a15afea3ebc3a3df6759ad384674ecf": {
         "cpu": {"neural-vla"},
@@ -144,7 +144,7 @@ def openlambda_launchers():
 
 
 def openlambda_nodes(commit):
-    """Use the parametrized IDs from openlambda.expected_nodes even without a source checkout."""
+    """Use the parametrized IDs from run_openlambda.expected_nodes even without a source checkout."""
     manifest = read(ROOT / "support/openlambda-nodes.json")
     require(manifest["upstream_commit"] == commit == read(ROOT / "upstream/lock.json")["commit"],
             "Stale OpenLambda test inventory")

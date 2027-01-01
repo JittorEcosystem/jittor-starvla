@@ -4,7 +4,19 @@
 
 本仓维护 StarVLA 专属的模型选择、输入输出协议与运行配置。[版本锁](../compatibility.json) 固定上游和框架提交。[支持表](support.md) 列出上游任务的实测结果，[闭环统计](validation.md#history) 分别列出数值对齐和任务成功数。
 
-维护适配代码时可用[模型注册与合成输入检查](model-smoke.md)排查问题。这些本仓诊断不计入上游示例的验证结果。
+## 模型清单与注册检查
+
+固定版 StarVLA 声明了 29 个架构类、32 个注册名。`--list` 只读取源码。按[安装说明](quickstart.md)准备两个推理环境后，可分别检查 CPU 导入和注册。每次运行需使用新的报告路径。
+
+```bash
+python tools/checkout.py
+python run.py models --list
+out=$(mktemp -d)
+python run.py models --backend pytorch --report "$out/models-pt.json"
+python run.py models --backend jittor --report "$out/models-jt.json"
+```
+
+报告逐个列出导入错误、缺失依赖和注册差异。即使某个架构失败，工具也会检查其余架构，最后返回非零退出码。检查不实例化模型或加载权重。
 
 ## 从入口到模型
 

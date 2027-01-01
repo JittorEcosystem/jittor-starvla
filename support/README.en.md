@@ -1,6 +1,6 @@
 # Maintaining support records
 
-The [OpenLambda node inventory](openlambda-nodes.json) lists the exact parameter combinations from the pinned suite. When updating that revision, check the suite hash with `jittor_starvla.openlambda.check_files`, expand its IDs with `expected_nodes` and review the manifest and its digest together. Offline validation rejects invented names, wrong parameter combinations and incomplete runs marked as verified.
+The [OpenLambda node inventory](openlambda-nodes.json) lists the exact parameter combinations from the pinned suite. When updating that revision, check the suite hash with `jittor_starvla.openlambda.check_files`, expand its IDs with `tools.run_openlambda.expected_nodes` and review the manifest and its digest together. Offline validation rejects invented names, wrong parameter combinations and incomplete runs marked as verified.
 
 The hardware check rejects obvious contradictions such as an EPYC CPU recorded as CUDA. Unrecognized model names still require manual review against the original device report. A matching label alone cannot establish device residency.
 
@@ -55,6 +55,8 @@ Sample text and device acceptance are independent. Set `points` (total checkpoin
 The pinned StarVLA builder uses `framework.module` to select QwenOFT and QwenPI. The previous OFT shortcut called the same registered class. On an RTX 4090, one LIBERO input passed all 60 block comparisons and all 56 action values with the simplified loader. VLA-Arena and SimplerEnv passed single-input checks of the equivalent module selection. Other tasks retain their previous results. These checks add no rollout episodes.
 
 The revised frozen QwenPI launcher completed two steps and saved checkpoints on both backends. This run checked execution only. The ten-step numerical comparison remains tied to the original training code and inputs.
+
+OpenLambda test discovery moved to the test launcher. After integrating the training entry points, PyTorch and Jittor each passed 64 upstream root tests and 35 OpenLambda tests on CPU. Neither Jittor run increased the fallback count. This move did not change model forward or training paths, so the existing GPU results retain their original scope.
 
 Two-GPU QwenPI training uses DeepSpeed's gradient norm across shards. The single-GPU calculation is unchanged. The new `train-vlm` command loads its model bindings separately. We retain the original digests and scope of the single-GPU runs of ten QwenPI steps and twenty steps each for VLM and QwenOFT co-training. Short runs, two-GPU checks and weight reloads are recorded separately and add no steps to those results.
 

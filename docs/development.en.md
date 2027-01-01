@@ -4,7 +4,19 @@
 
 This repository owns StarVLA model selection, input and output protocols, and launch settings. The [version lock](../compatibility.json) pins StarVLA and Jittor. The [support matrix](support.en.md) lists measured results for upstream tasks. [Rollout results](validation.en.md#history) separate numerical alignment from task success.
 
-Maintainers can use [registry and synthetic input checks](model-smoke.en.md) for troubleshooting. These local diagnostics do not count toward validation of upstream examples.
+## Model inventory and registration
+
+The pinned StarVLA source declares 29 classes under 32 registry names. `--list` only reads the source. Follow the [installation guide](quickstart.en.md) to prepare both inference environments, then check CPU imports and registration separately. Use a new report path for each run.
+
+```bash
+python tools/checkout.py
+python run.py models --list
+out=$(mktemp -d)
+python run.py models --backend pytorch --report "$out/models-pt.json"
+python run.py models --backend jittor --report "$out/models-jt.json"
+```
+
+Each report lists import errors, missing dependencies and registration mismatches by architecture. If a check fails, the tool checks the remaining classes before returning a nonzero exit code. This check does not instantiate models or load weights.
 
 ## From entry point to model
 
