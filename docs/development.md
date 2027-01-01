@@ -24,13 +24,13 @@
 | [`oft/warp.py`](../jittor_starvla/oft/warp.py) | 局部复用 Jittor 的 CUDA Softmax 模板，将 warp 路径宽度上限从 256 扩至 1024。仅处理 257–1024 列的 FP32 分数。行数不足 4096 时补行再裁回。归约顺序会影响后续 BF16 舍入。 | 给核心提供可复现的归约选择，并在 256、257、1024、1025 列分别验证精度和性能。 |
 | [`vision_prefix.py`](../jittor_starvla/vision_prefix.py) | 为宽度 1024 和 4096 的视觉 LayerNorm 显式安排 FP32 归约。QKV 投影局部绑定 cuBLASLt 模板，使用 1 MiB 工作区和一个候选算法。 | 由核心提供可配置的归约与矩阵乘算法选择。模型形状约束留在本仓。 |
 | [`qwenpi_training/`](../jittor_starvla/qwenpi_training) | 部分模型显式选择线性层、注意力、归一化与激活的计算顺序。短训入口另用 `ds_mask` 处理可变长度图像占位，用 `ds_grad` 在训练步内恢复动作头训练模式及梯度。各入口只启用所需逻辑。 | 对能独立复现的前反向数值差异补核心回归。公共梯度模式语义归兼容层，冻结范围及动作头调度留在本仓。 |
-| [`ds_compat.py`](../jittor_starvla/qwenpi_training/ds_compat.py) | 导入 DeepSpeed 前核对版本 0.16.9 并注册回调。回调核对目标文件摘要后，将 Elastic 能力探测结果设为关闭。仅允许静态单进程，拒绝多进程或 Elastic 启动。 | 与 DeepSpeed 集成维护者协调版本守卫和能力探测。当前路径没有验证弹性训练或多卡恢复。 |
+| [`ds_compat.py`](../jittor_starvla/qwenpi_training/ds_compat.py) | 导入 DeepSpeed 前核对版本 0.16.9 并注册回调。回调核对目标文件摘要后，将 Elastic 能力探测结果设为关闭。允许同机一个或两个静态工作进程，拒绝 Elastic 启动。 | 与 DeepSpeed 集成维护者协调版本守卫和能力探测。弹性训练和完整训练状态恢复仍需单独验证。 |
 
 ## QwenPI 冻结主干短训
 
-单卡训练入口在检查冻结范围后调用 [prepare](../jittor_starvla/qwenpi_training/paired_training.py)。它仅绑定到本次训练的模型实例。视觉编码器固定归一化和投影的计算顺序，语言模块沿用 Transformers 5.3.0 的递推逻辑，在进程内调整归一化和求和顺序。动作头明确 BF16 与 FP32 的转换位置，按 V、K、Q 的顺序累加共享输入的反向梯度。最后一项消除了第二步 5 个本应全零的张量中出现的微小残差。未改动 Jittor 或上游源码。
+训练入口在检查冻结范围后调用 [prepare](../jittor_starvla/qwenpi_training/paired_training.py)。它仅绑定到本次训练的模型实例。视觉编码器固定归一化和投影的计算顺序，语言模块沿用 Transformers 5.3.0 的递推逻辑，在进程内调整归一化和求和顺序。动作头明确 BF16 与 FP32 的转换位置，按 V、K、Q 的顺序累加共享输入的反向梯度。最后一项消除了第二步 5 个本应全零的张量中出现的微小残差。未改动 Jittor 或上游源码。
 
-[10 步对照](validation.md#qwenpi-training)固定两端的初始参数、样本、预处理输出、噪声和时间步，使用相同的 cuBLAS 库和数学版 SDPA。正常训练入口自行采样，不会读取对照用的张量。独立运行时不能直接比较两次损失。这里没有验证长训收敛或多卡训练。
+[单卡 10 步对照](validation.md#qwenpi-training)固定两端的初始参数、样本、预处理输出、噪声和时间步，使用相同的 cuBLAS 库和数学版 SDPA。正常训练入口自行采样，不会读取对照用的张量。独立运行时不能直接比较两次损失。该对照只覆盖单卡短训，长训收敛及双卡数值一致性须分别评估。
 
 **为什么要调整梯度求和顺序？** 修正前第 5 步的逐元素误差满足容差，但第 0、8、21 号动作块的 `attn1.to_k.bias` 的 FP32 更新未通过全零一致性检查。用同一个 PyTorch AdamW 分别回放两端梯度，可以复现两种更新结果。[precision.py](../jittor_starvla/qwenpi_training/precision.py) 使用 Jittor 自定义反向传播，先将 `future_tokens` 两个重复分支的梯度各自舍入到 BF16，再转成 FP32 相加并返回 BF16。其他重复次数或数据类型仍使用原有展开逻辑。修正后 5 步均通过原有检查，包括全零检查。
 
@@ -42,7 +42,7 @@
 
 **分开验证两项调整。** 在同一份 PyTorch 参考下，仅对梯度范数启用精度保护，或仅调整其累加与开方精度，均留下上述 10 处差异。仅将 Jittor AdamW 设置为 `fused=False, foreach=False` 就通过了十步检查。首步裁剪前的范数仍相差 1.91 × 10⁻⁶。启用两项调整后，首步范数和裁剪后的梯度均与参考相同。
 
-[训练适配](../jittor_starvla/qwenpi_training/ds_grad.py)将设置限制在当前工作进程的单卡 ZeRO-2 实例。只支持一个参数组的 360 个动作头梯度，无 CPU 卸载或专家层。用 Jittor 算子排除尾部填充后以 FP64 累加平方和，转回 FP32 开方，沿用 DeepSpeed 的非有限值处理。原生 PyTorch 入口不变。
+[训练适配](../jittor_starvla/qwenpi_training/ds_grad.py)仅调整当前工作进程的 ZeRO-2 实例，要求单个参数组、无 CPU 卸载或专家层。单卡时用 Jittor 算子排除尾部填充，对 360 个动作头梯度以 FP64 累加平方和，转回 FP32 开方，沿用 DeepSpeed 的非有限值处理。双卡时保留 DeepSpeed 跨分片的全局范数归约。原生 PyTorch 入口不变。
 
 **已通过的范围。** [10 步对照](validation.md#qwenpi-training)的 500 项前向检查中，495 项逐值相同，5 个损失值各相差 1.19 × 10⁻⁷。每步都对梯度和两种精度的权重更新执行逐元素与全零检查。另一次独立运行正常训练入口，完成 10 步并保存模型。
 

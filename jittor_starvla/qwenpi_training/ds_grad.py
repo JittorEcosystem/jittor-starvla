@@ -19,13 +19,13 @@ def _enable_grad(module, name, torch):
     setattr(module, name, wrapped)
 
 
-def _configure_zero2(engine, jt):
+def _configure_zero2(engine, jt, world_size=1):
     """Match the single GPU QwenPI clipping precision for DeepSpeed 0.16.9."""
     from deepspeed.runtime.utils import mask_nan_or_inf_with_val_inplace
 
     zero = engine.optimizer
     if (engine.zero_optimization_stage() != 2 or zero.cpu_offload or zero.has_moe_layers
-            or len(zero.bit16_groups) != 1 or list(zero.partition_count) != [1]
+            or len(zero.bit16_groups) != 1 or list(zero.partition_count) != [world_size] or world_size not in (1, 2)
             or len(zero.optimizer.param_groups) != 1):
         raise ValueError("Expected one CUDA ZeRO-2 group without offload or experts")
 
@@ -50,7 +50,9 @@ def _configure_zero2(engine, jt):
 
     # These settings are local to the worker's AdamW and ZeRO instances.
     zero.optimizer.param_groups[0].update(fused=False, foreach=False)
-    zero.scaled_global_norm = norm
+    # Multiple shards require DeepSpeed's native global norm reduction.
+    if world_size == 1:
+        zero.scaled_global_norm = norm
 
 
 def install(trainer_cls, jt, torch):
@@ -72,7 +74,7 @@ def install(trainer_cls, jt, torch):
         # for DeepSpeed. Restrict recovery to training calls, not evaluation.
         from .paired_training import prepare as install_training
         install_training(base, jt, torch)
-        _configure_zero2(self.model, jt)
+        _configure_zero2(self.model, jt, self.accelerator.num_processes)
         _enable_grad(base.action_model, "forward", torch)
         _enable_grad(self.model, "backward", torch)
 

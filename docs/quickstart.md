@@ -62,6 +62,6 @@ python run.py sim --check
 python run.py weights --benchmark LIBERO --variant qwen3_oft_4in1
 ```
 
-第一条核对仿真入口，第二条预览文件清单。按[运行示例](upstream-guide.md)下载模型、预测动作和配置模拟器。训练使用独立环境，运行 `bash tools/setup_env.sh jittor --train` 或 `bash tools/setup_env.sh pytorch --train`，以免混用两套 Transformers 版本。
+第一条核对仿真入口，第二条预览文件清单。按[运行示例](upstream-guide.md)下载模型、预测动作和配置模拟器。`train-vlm` 复用默认环境。QwenPI 的 `train` 使用独立环境，运行 `bash tools/setup_env.sh jittor --train` 或 `bash tools/setup_env.sh pytorch --train`，以免混用两套 Transformers 版本。
 
 仓库中的 `run.py`、`tools/`、示例和测试随源码分发。wheel 提供适配模块与插件入口。部署时仍需本页列出的上游源码与配套环境。若遇到版本不符，请用 `python tools/checkout.py --check` 检查源码，在新目录准备正确提交，保留原工作区。

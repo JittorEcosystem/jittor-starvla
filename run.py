@@ -17,6 +17,7 @@ COMMANDS = {
     "predict": ("predict.py", "Predict actions from a pair of LIBERO images"),
     "sim": ("run_sim_benchmark.py", "List benchmarks, serve a policy or start an evaluator"),
     "train": ("run_qwenpi_deepspeed.py", "Train a QwenPI action head"),
+    "train-vlm": ("run_vlm.py", "Train selected VLM, QwenOFT or QwenGR00T parameters"),
     "weights": ("prepare_sim_weights.py", "Preview, download or verify model weights"),
     "tests": ("run_upstream_tests.py", "Run the official StarVLA CPU tests"),
 }

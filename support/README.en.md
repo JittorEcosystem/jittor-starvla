@@ -56,6 +56,8 @@ The pinned StarVLA builder uses `framework.module` to select QwenOFT and QwenPI.
 
 The revised frozen QwenPI launcher completed two steps and saved checkpoints on both backends. This run checked execution only. The ten-step numerical comparison remains tied to the original training code and inputs.
 
+Two-GPU QwenPI training uses DeepSpeed's gradient norm across shards. The single-GPU calculation is unchanged. The new `train-vlm` command loads its model bindings separately. We retain the original digests and scope of the single-GPU runs of ten QwenPI steps and twenty steps each for VLM and QwenOFT co-training. Short runs, two-GPU checks and weight reloads are recorded separately and add no steps to those results.
+
 `matches_adapter` accepts a historical result only for the reviewed current package digest and a listed historical digest, device and task. Any package edit invalidates this mapping until the affected cases are reviewed again. Keep the original result digests unchanged.
 
 The separate 20-step QwenPI extension failed. See the [failure details](../docs/development.en.md#qwenpi-ten-step). Its report does not count towards the ten-step pass. The `validation` flags in `compatibility.json` describe library-wide coverage. Device-specific results apply to the individual cases in the [support table](../docs/support.en.md).

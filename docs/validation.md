@@ -470,6 +470,8 @@
 
 LIBERO-Goal，单卡 ZeRO-2，批量 1。两端共享初始权重和每步输入、噪声、时间步及 dropout 掩码。500 项前向检查通过，495 项逐值相同，5 个损失值各相差 1.19 × 10⁻⁷。每步 360 个梯度、360 个 FP32 主权重增量和 360 个 BF16 权重增量均满足容差及全零一致性要求。首步学习率为零，后 9 步更新权重。保存的 834 个张量共 1,469,647,969 个元素，仅 2 个不同，最大绝对差 2.98 × 10⁻⁸。无跳步和后端回退。另用公开 Jittor 入口在一条 112 帧轨迹上独立跑完 10 步并保存模型。单独的 20 步扩测中，2 个梯度元素超差，32 次偏置更新的全零状态不符。未验证完整长训。[训练说明](upstream-guide.md) · [扩测记录](development.md#qwenpi-ten-step)
 
+**另测单卡和同机双卡的训练与权重重载。** PyTorch 和 Jittor 分别在 1 张和 2 张 RTX 4090 上完成 3 步训练，第 2 步评估并保存权重。每次对照第 2、3 步的 834 个张量，冻结主干的 474 个张量均未变化，动作头权重有更新。四种组合均在新进程中重新加载第 2 步权重，完成第 3 步并保存模型。各次运行未统一噪声，仅验证功能，不计入逐元素数值对齐结果。
+
 用 Qwen3.5-0.8B 训练 LIBERO 策略，区分冻结主干的动作头短训与上游完整训练。
 
 [`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
@@ -764,6 +766,12 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 每步使用一组 MT50 图文和一组 LIBERO-Goal 双相机动作数据。动作窗口来自同一条演示，两组起点错开 4 帧。156 项完全相同，244 项在容差内。语言 logits 逐值相同，动作最大绝对差 4.77 × 10⁻⁷，更新后权重最大绝对差 3.73 × 10⁻⁹。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#cotrain-step) · [此前的 10 步复跑](testing.md#training-repeat)
 
+**另测 QwenOFT 单卡和同机双卡联合训练。** PyTorch 和 Jittor 分别在 1 张和 2 张 RTX 4090 上完成 3 步训练，每卡每步使用一条图文样本和一条动作样本。跨框架对比梯度、更新前后参数和更新量，108 项均在容差内，最大绝对差 2.98 × 10⁻⁸。主进程记录的损失最大绝对差小于 2 × 10⁻⁷。分别核对两个后端的双卡结果，合计 72 项逐值相同。Jittor 未新增后端回退。
+
+第 2 步做动作评估。第 2、3 步只保存可训练参数，读回值均与保存前逐值相同。单卡两端均用 `--weights` 载入第 2 步的参数，重新开始训练并执行 1 步。初始参数与保存值逐值相同，优化器状态重新初始化。
+
+**另测 QwenGR00T 训练与同步。** 两端分别在 1 张和同机 2 张 RTX 4090 上完成 3 步训练，Jittor 未新增后端回退。两端独立采样，动作损失不同，此轮仅检查功能和同步，不作同输入数值验收。两端合计，跨卡同步 72/72 项、第 2 和第 3 步参数读回 24/24 项均逐值相同。单卡两端从第 2 步权重各另起 1 步，6/6 项初始值与保存值逐值相同。
+
 混合视觉语言与机器人动作数据训练。
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
@@ -780,13 +788,17 @@ adjust_bottle 按上游索引核对 14 维动作中的左右臂和夹爪。简�
 
 使用 DOMINO 权重和 20 组 MT50 图文输入。88 项完全相同，52 项在容差内。每步 logits 均逐值相同。梯度最大绝对差 1.07 × 10⁻⁷，原始损失最大绝对差 1.91 × 10⁻⁶，更新后权重最大绝对差 2.38 × 10⁻⁷。前 10 步 PyTorch 参考逐值复现。无后端回退。[训练设置](testing.md#ee6d-vlm) · [此前的 10 步复跑](testing.md#training-repeat)
 
+**另测 VLM 单卡和同机双卡训练。** PyTorch 和 Jittor 分别在 1 张和 2 张 RTX 4090 上完成 3 步末层 RMSNorm 训练。跨框架对比梯度、更新前后参数和更新量，36 项均在容差内，最大绝对差不超过 8.76 × 10⁻⁸。主进程记录的损失最大绝对差小于 2 × 10⁻⁷。分别核对两个后端的双卡结果，合计 24 项逐值相同。Jittor 未新增后端回退。
+
+第 2、3 步只保存可训练参数，读回值均与保存前逐值相同。单卡两端均用 `--weights` 载入第 2 步的参数，重新开始训练并执行 1 步。初始参数与保存值逐值相同，优化器状态重新初始化。
+
 在视觉语言数据上验证训练流程。
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
 | 设备 | 选定范围 | 整项验收 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 末层 RMSNorm 连续 20 步通过 140/140 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 单卡连续调用 _train_step 20 次，未覆盖完整训练循环、保存恢复和分布式训练。 |
+| NVIDIA / CUDA | 末层 RMSNorm 连续 20 步通过 140/140 项 · NVIDIA GeForce RTX 4090 | 部分验证 | [执行摘要](#execution-vlm-training-cuda) | 该 20 步记录仅覆盖单卡连续调用 `_train_step`，未覆盖完整训练循环、保存恢复和分布式训练。双卡和权重重载另做短程检查。 |
 
 <a id="vln-training"></a>
 

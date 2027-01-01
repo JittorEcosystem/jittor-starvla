@@ -1,4 +1,4 @@
-"""Host contracts for the single-GPU QwenPI worker's ZeRO-2 configuration."""
+"""Host contracts for the QwenPI worker's ZeRO-2 configuration."""
 
 import sys
 import unittest
@@ -53,9 +53,17 @@ class Zero2HostTests(unittest.TestCase):
         )
         self.engine = SimpleNamespace(optimizer=self.zero, zero_optimization_stage=lambda: 2)
 
-    def configure(self):
+    def configure(self, world_size=1):
         with patch.dict(sys.modules, {"deepspeed.runtime.utils": self.utils}):
-            _configure_zero2(self.engine, self.jt)
+            _configure_zero2(self.engine, self.jt, world_size)
+
+    def test_two_shards_keep_deepspeed_global_norm(self):
+        with self.assertRaises(ValueError):
+            self.configure(world_size=2)
+        self.zero.partition_count = [2]
+        native = self.zero.scaled_global_norm = Mock()
+        self.configure(world_size=2)
+        self.assertIs(self.zero.scaled_global_norm, native)
 
     def test_padding_omitted_and_precision_scoped_to_worker(self):
         self.configure()

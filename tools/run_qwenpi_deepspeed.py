@@ -1,7 +1,9 @@
-"""Train the QwenPI action head on LIBERO with one GPU and DeepSpeed ZeRO-2."""
+"""Train the QwenPI action head on LIBERO on one or two local GPUs with DeepSpeed ZeRO-2."""
 import argparse
 import os
 from pathlib import Path
+import re
+import shutil
 import socket
 import sys
 
@@ -31,11 +33,15 @@ def parse_args(argv):
     parser.add_argument("--data-mix", choices=("libero_goal", "libero_all"), default="libero_goal")
     parser.add_argument("--output", type=path_arg, required=True, help="New or empty training output directory")
     parser.add_argument("--steps", type=int, default=2, help="Number of optimizer steps (default 2)")
+    parser.add_argument("--gpus", type=int, choices=(1, 2), default=1,
+                        help="Local GPUs, one sample per worker (default 1)")
     for field in INTERVALS:
         parser.add_argument("--" + field.replace("_", "-"), type=int, metavar="N",
                             help=f"Override trainer.{field} in the base YAML (in optimizer steps)")
     parser.add_argument("--config", type=path_arg,
                         help="Base StarVLA LIBERO training YAML")
+    parser.add_argument("--resume-from", type=path_arg, metavar="PT",
+                        help="Trusted step checkpoint from this backend. Restore weights, step and LR only.")
     parser.add_argument("--dry-run", action="store_true", help="Show the plan without CUDA or training")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--local-rank", "--local_rank", type=int, default=0, help=argparse.SUPPRESS)
@@ -47,8 +53,16 @@ def parse_args(argv):
         value = getattr(opt, field)
         if value is not None and value < 1:
             parser.error("--" + field.replace("_", "-") + " must be positive")
-    if opt.local_rank != 0 or int(os.environ.get("WORLD_SIZE", "1")) != 1:
-        parser.error("Use a single-process launcher with one GPU")
+    world = opt.gpus if opt.worker else 1
+    if (int(os.environ.get("WORLD_SIZE", "1")) != world or not 0 <= opt.local_rank < world
+            or not 0 <= int(os.environ.get("RANK", "0")) < world):
+        parser.error("Launch a single parent process with --gpus 1 or 2")
+    if opt.resume_from:
+        match = re.fullmatch(r"steps_([0-9]+)_pytorch_model\.pt", opt.resume_from.name)
+        if not match or not 0 < int(match[1]) < opt.steps:
+            parser.error("Use a steps_N_pytorch_model.pt checkpoint with 0 < N < --steps")
+        if not opt.dry_run and not opt.resume_from.is_file():
+            parser.error("Missing checkpoint file")
     if opt.dry_run:
         return opt
     try:
@@ -76,7 +90,7 @@ def parse_args(argv):
     return opt
 
 
-def activate(opt):
+def activate(opt, stack=None):
     """Select the backend before Accelerate or the trainer imports torch."""
     sys.path[:0] = [str(ROOT), str(opt.source)]
     from jittor_starvla._pins import check_runtime, check_source
@@ -90,7 +104,8 @@ def activate(opt):
     import jittor as jt
     from jittor.compat.shim import activate as shim
 
-    rt = shim(project_root=opt.source, runtime_root=opt.output / ".runtime" / "shim",
+    site = "shim" if opt.gpus == 1 else f"shim-{os.environ['RANK']}"
+    rt = shim(project_root=opt.source, runtime_root=opt.output / ".runtime" / site,
               configure_cuda=True, inference=False, auto_scan_extensions=False,
               build_extensions=False, local_home=False)
     sys.path.insert(0, str(rt["shim_site"]))
@@ -98,6 +113,9 @@ def activate(opt):
 
     check_runtime()
     ds_compat.install()
+    if stack is not None:
+        from jittor_starvla.oft.processor import vision_support
+        stack.enter_context(vision_support())
     ds_compat.verify()
     return jt
 
@@ -106,16 +124,41 @@ def worker_args(opt):
     """Keep the CLI overrides intact when Accelerate starts a new interpreter."""
     args = [
         str(Path(__file__).resolve()), "--worker", "--backend", opt.backend,
-        "--source", str(opt.source),
+        "--source", str(opt.source), "--gpus", str(opt.gpus),
         "--model", str(opt.model), "--dataset-root", str(opt.dataset_root),
         "--data-mix", opt.data_mix, "--steps", str(opt.steps),
         "--output", str(opt.output), "--config", str(opt.config),
     ]
+    if opt.resume_from:
+        args.extend(["--resume-from", str(opt.resume_from)])
     for field in INTERVALS:
         value = getattr(opt, field)
         if value is not None:
             args.extend(["--" + field.replace("_", "-"), str(value)])
     return args
+
+
+def launch_pair(opt, command=None):
+    """Use each backend's static launcher for two workers on one host."""
+    devices = [d.strip() for d in os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")]
+    if len(devices) != 2 or not all(devices) or devices[0] == devices[1]:
+        raise ValueError("Expose exactly two assigned GPUs via CUDA_VISIBLE_DEVICES")
+    if command is None:
+        command = worker_args(opt)
+        os.environ.update(
+            ACCELERATE_USE_DEEPSPEED="true", ACCELERATE_MIXED_PRECISION="bf16",
+            ACCELERATE_DEEPSPEED_ZERO3_INIT="false",
+            ACCELERATE_DEEPSPEED_CONFIG_FILE=str(opt.source / "starVLA/config/deepseeds/ds_config.yaml"),
+        )
+    common = ["--standalone", "--nproc-per-node", "2", "--log-dir", str(opt.output / ".runtime/logs")]
+    if opt.backend == "jittor":
+        os.environ.update(JITTOR_TORCH_DISTRIBUTED_AUTO_INIT="0", JT_BUILD_USE_MPI="0",
+                          JT_BUILD_USE_NCCL="1", JT_USE_CUDA="1", JITTOR_TORCH_ALLOW_STUB="0")
+        cmd = ["jittor.distributed.launch", *common, "--backend", "nccl",
+               "--device-ids", ",".join(devices), "--timeout", "720", "--", sys.executable, "-u"]
+    else:
+        cmd = ["torch.distributed.run", *common, "--nnodes=1", "--max-restarts=0", "--tee", "3"]
+    os.execv(sys.executable, [sys.executable, "-u", "-m", *cmd, *command])
 
 
 def launch(opt):
@@ -140,7 +183,9 @@ def worker(opt, jt):
     from starVLA.model.framework.share_tools import apply_config_compat
 
     if str(program.accelerator.state.distributed_type).split(".")[-1] != "DEEPSPEED":
-        raise RuntimeError("Expected a single DeepSpeed worker")
+        raise RuntimeError("Expected the DeepSpeed backend")
+    if program.accelerator.num_processes != opt.gpus:
+        raise RuntimeError("Worker count does not match --gpus")
     cfg = OmegaConf.load(opt.config)
     cfg.framework.name = "QwenPI"
     cfg.framework.module = "starVLA.model.framework.VLM4A.QwenPI"
@@ -153,6 +198,8 @@ def worker(opt, jt):
     data.video_backend = "pyav" if jt is not None else "torchvision_av"
     cfg.trainer.freeze_modules = "qwen_vl_interface"
     cfg.trainer.max_train_steps = opt.steps
+    if opt.resume_from:
+        cfg.trainer.is_resume = True
     for field in INTERVALS:
         value = getattr(opt, field)
         if value is not None:
@@ -190,9 +237,11 @@ def worker(opt, jt):
 def main(argv=None):
     opt = parse_args(argv)
     if not opt.worker:
-        print(f"QwenPI | {opt.backend} | BF16 | ZeRO-2 | 1 GPU | frozen VLM | batch 1 | {opt.steps} steps")
+        print(f"QwenPI | {opt.backend} | BF16 | ZeRO-2 | {opt.gpus} GPU | frozen VLM | per-device batch 1 | {opt.steps} steps")
         print(f"Config: {opt.config}\nModel: {opt.model}\nData: {opt.dataset_root} ({opt.data_mix})")
         print("Intervals: " + ", ".join(f"{k}={getattr(opt, k) or 'YAML'}" for k in INTERVALS))
+        if opt.resume_from:
+            print(f"Resume weights, step and LR only from {opt.resume_from}")
         print(f"Output: {opt.output}", flush=True)
     if opt.dry_run:
         return
@@ -204,6 +253,13 @@ def main(argv=None):
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     if not opt.worker:
         opt.output.mkdir(parents=True, exist_ok=True)
+        if opt.resume_from:
+            # StarVLA scans the output directory. Keep the previous run untouched.
+            checkpoints = opt.output / "checkpoints"
+            checkpoints.mkdir()
+            shutil.copyfile(opt.resume_from, checkpoints / opt.resume_from.name)
+        if opt.gpus == 2:
+            return launch_pair(opt)
     jt = activate(opt)
     if opt.worker:
         worker(opt, jt)

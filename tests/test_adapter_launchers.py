@@ -1,6 +1,7 @@
 """Launcher wiring checks without importing or activating any native backend."""
 from contextlib import nullcontext
 import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
@@ -10,7 +11,7 @@ from unittest.mock import Mock, patch
 from jittor_starvla import _pins, registration
 from jittor_starvla.qwenpi_training import ds_compat
 from jittor_starvla.sim_eval import backend
-from tools import predict, run_qwenpi_deepspeed as trainer, run_sim_benchmark as sim
+from tools import predict, run_qwenpi_deepspeed as trainer, run_sim_benchmark as sim, run_vlm
 
 
 class FutureTokenPrecisionTests(unittest.TestCase):
@@ -88,6 +89,37 @@ class Launchers(unittest.TestCase):
             for attr in ("config", "model", "dataset_root", "output", "source"):
                 self.assertTrue(getattr(child, attr).is_absolute())
                 self.assertEqual(getattr(child, attr), getattr(args, attr))
+
+    def test_pair_worker_preserves_resume_plan(self):
+        checkpoint = Path("previous/checkpoints/steps_2_pytorch_model.pt")
+        with patch.object(os, "environ", self.env):
+            args = trainer.parse_args([*self.training, "--gpus", "2", "--steps", "3",
+                                       "--resume-from", str(checkpoint)])
+            os.environ.update(WORLD_SIZE="2", RANK="1", LOCAL_RANK="1")
+            child = trainer.parse_args([*trainer.worker_args(args)[1:], "--dry-run"])
+            self.assertEqual((child.gpus, child.steps, child.resume_from), (2, 3, checkpoint.absolute()))
+
+    def test_reject_invalid_resume_step(self):
+        with patch.object(os, "environ", self.env), patch.object(sys, "stderr", Mock()):
+            for name in ("model.pt", "steps_0_pytorch_model.pt", "steps_2_pytorch_model.pt"):
+                with self.subTest(name=name), self.assertRaises(SystemExit):
+                    trainer.parse_args([*self.training, "--steps", "2", "--resume-from", name])
+
+    def test_cotrain_batch_count_and_cycling(self):
+        # The upstream logger takes len() even though batches repeat after one epoch.
+        row = '{"primary":"primary.png","wrist":"wrist.png","instruction":"%s","action":%s}'
+        root = Path(__file__).resolve().parents[1] / "examples/libero"
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, RANK="1"), patch.dict(
+                sys.modules, {"starVLA.dataloader.vlm_datasets": Mock()}):
+            data = Path(tmp) / "rows.jsonl"
+            lines = [row % (i, [[0] * 7] * 8) for i in range(4)]
+            for name in ("primary.png", "wrist.png"):
+                (data.parent / name).write_bytes((root / name).read_bytes())
+            data.write_text("\n".join(lines), encoding="utf-8")
+            actions, language = run_vlm.batches(SimpleNamespace(data=data, task="oft", gpus=2), Mock(), None)
+            self.assertEqual((len(actions), len(language)), (2, 2))
+            stream = iter(actions)
+            self.assertEqual([next(stream)[0]["lang"] for _ in range(3)], ["1", "3", "1"])
 
     def test_training_backend_order(self):
         events = []

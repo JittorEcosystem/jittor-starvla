@@ -56,6 +56,8 @@ python -m unittest discover -s tests -p "test_support*.py"
 
 精简后的 QwenPI 冻结主干训练入口在两端均完成两步并保存权重。此项仅检查运行流程，10 步数值记录仍对应原先实测的训练代码和输入。
 
+QwenPI 的双卡路径使用 DeepSpeed 的跨分片梯度范数，单卡保留原来的计算方式。新增的 `train-vlm` 入口单独加载模型适配。单卡 QwenPI 10 步、VLM 和 QwenOFT 联合训练各 20 步的历史记录保留原始摘要和范围。新入口的短训、双卡及权重重载分别记录，不计入这些步数。
+
 `matches_adapter` 仅在当前包摘要与复核时相同，且历史摘要、设备和任务三者都在核准范围内时接受历史记录。适配包发生变化后，须重新复核受影响的用例。保留原始结果摘要。
 
 单独的 20 步扩测未通过，见[问题记录](../docs/development.md#qwenpi-ten-step)。该报告不计入 10 步通过记录。`compatibility.json` 中的 `validation` 表示整库覆盖情况。各设备的实测结论仅限于[支持表](../docs/support.md)中对应项目。

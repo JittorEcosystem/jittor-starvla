@@ -96,6 +96,9 @@ class Entrypoints(unittest.TestCase):
                     for role in ("client", "server"):
                         run.model_environment("sim", [name, "--role", role, "--backend=jittor"])
                 execute.assert_not_called()
+                run.model_environment("train-vlm", ["--backend=jittor"])
+                self.assertEqual(execute.call_args.args[0], env / "bin/python")
+                execute.reset_mock()
                 run.model_environment("sim", ["HUMANO", "--role=server", "--variant", "gr00t", "--backend=jittor"])
                 self.assertEqual(execute.call_args.args[0], env / "bin/python")
                 execute.reset_mock()
