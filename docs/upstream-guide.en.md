@@ -117,11 +117,58 @@ python run.py train --backend "$backend" --model "$model" --dataset-root "$data"
   --save-interval 10000 --output "$PWD/runs/$backend-80000steps" --dry-run
 ```
 
-Both plans freeze the vision-language backbone and use one GPU, BF16, ZeRO-2 and batch size 1. [Ten steps](validation.en.md#qwenpi-training) exercise forward, backward, updates and final saving. The first step has zero learning rate and the next nine update weights. A separate [20-step comparison](development.en.md#qwenpi-ten-step) failed. The longer command is a configuration preview. Use `--steps 2` for a shorter check. The longer plan uses the step count from the [upstream launcher](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh), which uses batch size 16 per device and an empty freeze list. Full optimizer and RNG restoration is unavailable. Training-time action evaluation uses training data. Measure simulation success separately.
+Both plans freeze the vision-language backbone and default to one GPU, BF16, ZeRO-2 and batch size 1 per device. [Ten steps](validation.en.md#qwenpi-training) exercise forward, backward, updates and final saving. The first step has zero learning rate and the next nine update weights. A separate [20-step comparison](development.en.md#qwenpi-ten-step) failed. The longer command is a configuration preview. Use `--steps 2` for a shorter check. The longer plan uses the step count from the [upstream launcher](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh), which uses batch size 16 per device and an empty freeze list. Training-time action evaluation uses training data. Measure simulation success separately.
+
+**Two local GPUs and checkpoint reload.** Check that `CUDA_VISIBLE_DEVICES` lists exactly the two GPUs assigned to you. Start one parent process. The entry point calls the selected framework's distributed launcher. The first run evaluates and saves at step 2 and ends at step 3. The second loads the step 2 checkpoint and runs only step 3 in a new directory.
+
+```bash
+pair=(--backend "$backend" --model "$model" --dataset-root "$data" --gpus 2
+      --steps 3 --eval-interval 2 --save-interval 2)
+out="$PWD/runs/$backend-pair"
+python run.py train "${pair[@]}" --output "$out"
+python run.py train "${pair[@]}" --output "$out-restart" \
+  --resume-from "$out/checkpoints/steps_2_pytorch_model.pt"
+```
+
+Single-GPU runs also accept `--resume-from`. Load only a trusted `steps_N_pytorch_model.pt` from the same backend. The total target `--steps` must exceed N. The upstream trainer restores weights, step count and learning-rate schedule position. Optimizer state, random number generators and the data iterator start fresh.
 
 [Training config](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [Trainer](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [Example inventory](../upstream/catalog.json)
 
-## 5. Load the single-arm and dual-arm Franka clients
+## 5. Vision-language and joint training
+
+`train-vlm` uses the [default environment](quickstart.en.md) with Transformers 4.57.0 (omit `--train` during setup) and updates only the final RMSNorm weight in the Qwen3-VL language model. Joint training also updates the weight and bias of the action head's output layer. Prepare the following local files for your task.
+
+| `--task` | `--model` | `--checkpoint` |
+|---|---|---|
+| `vlm` | Qwen3-VL-4B-Instruct-Action config and processor | DOMINO `steps_100000_pytorch_model.pt` |
+| `oft` | Qwen3-VL-4B-Instruct config and processor from section 2 | LIBERO OFT `steps_50000_pytorch_model.pt` from section 2 |
+| `gr00t` | Full Qwen3-VL-4B-Instruct Hugging Face directory including weights | Initial `.safetensors` for the entire action head matching the [upstream config](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml), with no `action_model.` prefix on keys |
+
+Create `data.jsonl` in the repository root with one example per line. Image paths are relative to the JSONL file. The following line uses a bundled image for `vlm`.
+
+```json
+{"image":"examples/libero/primary.png","question":"What is the robot instructed to do?","answer":"Pick up the chocolate pudding and place it in the basket."}
+```
+
+For `oft` and `gr00t`, add the `primary` and `wrist` image paths, the `instruction` text and an `action` array to the same line. The array must contain 8 rows of 7 finite numbers and is used directly as the training target.
+
+```bash
+backend=jittor
+model="$PWD/models/Qwen3-VL-4B-Instruct-Action"
+policy="$PWD/models/VLAct_Qwen3OFT_Domino_Finetune"
+python run.py weights --benchmark DOMINO --variant vlact_oft --base --assets-only --directory "$model" --download
+python run.py weights --benchmark DOMINO --variant vlact_oft --directory "$policy" --download
+python run.py train-vlm --backend "$backend" --task vlm --model "$model" \
+  --checkpoint "$policy/checkpoints/steps_100000_pytorch_model.pt" \
+  --data data.jsonl --output "$PWD/runs/$backend-vlm" --gpus 1 \
+  --steps 3 --eval-interval 2 --save-interval 2
+```
+
+Set `backend=pytorch` for PyTorch. For two GPUs, follow the allocation instructions in section 4, set `--gpus 2` and provide at least two lines. Workers take alternating rows and cycle through their own examples, one per GPU per training step. Only joint training uses `--eval-interval` to evaluate actions. The main worker draws an extra sample from the training data for this check.
+
+Use a new or empty output directory. Both `checkpoints/steps_2_model.safetensors` and `final_model/model.safetensors` contain only trainable parameters. For a new run, keep the original `--checkpoint` and pass either file from the same task as `--weights` to initialize those parameters. The step counter and optimizer start fresh.
+
+## 6. Load the single-arm and dual-arm Franka clients
 
 The [upstream Franka examples](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka/eval_files) import the client as `websocketclient`. The command below supplies this name only for the example process and resolves it to `WebsocketClientPolicy` in the same StarVLA checkout. The client is independent of the model backend and can talk to either a PyTorch or a Jittor policy server.
 

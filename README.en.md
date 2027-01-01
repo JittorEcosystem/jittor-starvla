@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Documentation](docs/index.en.md)
 
-Run the pinned **StarVLA** APIs with **Jittor + jittor-compat**. The `run.py` launcher selects Jittor or native PyTorch for upstream tests, `predict_action`, simulation and QwenPI action-head training.
+Run the pinned **StarVLA** APIs with **Jittor + jittor-compat**. The `run.py` launcher selects Jittor or native PyTorch for upstream tests, `predict_action` and simulation. Use `train` for the QwenPI action head or `train-vlm` for final-layer Qwen3-VL training and joint training with QwenOFT or QwenGR00T.
 
 ## Versions and status
 
@@ -21,7 +21,7 @@ On an RTX 4090, the frozen-backbone [QwenPI run](docs/validation.en.md#qwenpi-tr
 ## Getting started
 
 1. Follow [installation and setup](docs/quickstart.en.md) to enable the Jittor frontend and run the StarVLA unit tests on CPU without downloading model weights.
-2. Follow the [upstream guide and examples](docs/upstream-guide.en.md) to fetch model files and predict actions from the sample images.
+2. Follow the [upstream guide and examples](docs/upstream-guide.en.md) to fetch model files, predict actions from the sample images or run short training jobs on one or two local GPUs.
 3. Use the [benchmark guide](docs/benchmarks.en.md) to measure latency, action outputs and simulation outcomes.
 
 ## Documentation

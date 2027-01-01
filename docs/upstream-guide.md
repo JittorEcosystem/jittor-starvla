@@ -117,11 +117,58 @@ python run.py train --backend "$backend" --model "$model" --dataset-root "$data"
   --save-interval 10000 --output "$PWD/runs/$backend-80000steps" --dry-run
 ```
 
-两个入口均为单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。[10 步短训](validation.md#qwenpi-training)用于检查前向、反向、更新和最终保存。第 1 步学习率为 0，后 9 步更新权重。另一次 [20 步对照](development.md#qwenpi-ten-step)未通过，长训命令只用于配置预览。也可用 `--steps 2` 做更短的检查。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。当前入口没有完整恢复优化器和随机状态的功能。训练内动作评估使用训练数据，仿真成功率需另测。
+以上命令默认单卡、BF16、ZeRO-2、每卡批量 1，冻结视觉语言主干。[10 步短训](validation.md#qwenpi-training)用于检查前向、反向、更新和最终保存。第 1 步学习率为 0，后 9 步更新权重。另一次 [20 步对照](development.md#qwenpi-ten-step)未通过，长训命令只用于配置预览。也可用 `--steps 2` 做更短的检查。长训沿用[上游启动脚本](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)的步数，原脚本每卡批量为 16，冻结列表为空。训练内动作评估使用训练数据，仿真成功率需另测。
+
+**同机双卡与权重重载。** 确认 `CUDA_VISIBLE_DEVICES` 仅包含已分配的两张卡。只启动一个父进程，入口会调用所选框架的分布式启动器。第一条训练命令在第 2 步评估并保存权重，训练到第 3 步。第二条从第 2 步重载，在新目录中只执行第 3 步。
+
+```bash
+pair=(--backend "$backend" --model "$model" --dataset-root "$data" --gpus 2
+      --steps 3 --eval-interval 2 --save-interval 2)
+out="$PWD/runs/$backend-pair"
+python run.py train "${pair[@]}" --output "$out"
+python run.py train "${pair[@]}" --output "$out-restart" \
+  --resume-from "$out/checkpoints/steps_2_pytorch_model.pt"
+```
+
+单卡也可用 `--resume-from`。只加载同一后端生成且可信的 `steps_N_pytorch_model.pt`，目标总步数 `--steps` 必须大于 N。上游训练器恢复模型权重、步数和学习率进度。优化器状态、随机数状态和数据迭代位置会重新初始化。
 
 [上游训练配置](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml) · [训练器](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla.py) · [全部示例目录](../upstream/catalog.json)
 
-## 5. 加载 Franka 单臂与双臂客户端
+## 5. 视觉语言与联合训练
+
+`train-vlm` 使用[快速开始](quickstart.md)的默认环境（Transformers 4.57.0，安装时省略 `--train`），仅更新 Qwen3-VL 语言模型末端的 RMSNorm 权重。联合训练还更新动作头输出层的权重和偏置。按任务准备以下本地文件。
+
+| `--task` | `--model` | `--checkpoint` |
+|---|---|---|
+| `vlm` | Qwen3-VL-4B-Instruct-Action 配置和处理器 | DOMINO 的 `steps_100000_pytorch_model.pt` |
+| `oft` | 第 2 节的 Qwen3-VL-4B-Instruct 配置和处理器 | 第 2 节 LIBERO OFT 的 `steps_50000_pytorch_model.pt` |
+| `gr00t` | Qwen3-VL-4B-Instruct 完整 Hugging Face 目录，含权重 | 与[上游配置](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/starvla_cotrain_libero.yaml)匹配的完整动作头初始权重 `.safetensors`，键名不带 `action_model.` 前缀 |
+
+在仓库根目录创建 `data.jsonl`，每行一个样本。图片路径相对于该文件所在目录。以下单行可搭配仓库样例图运行 `vlm`。
+
+```json
+{"image":"examples/libero/primary.png","question":"What is the robot instructed to do?","answer":"Pick up the chocolate pudding and place it in the basket."}
+```
+
+`oft` 和 `gr00t` 还需在同一行加入 `primary` 和 `wrist` 两张图片的路径、文本指令 `instruction` 及动作标签 `action`（8 行 × 7 列的有限数值数组，直接作为训练目标）。
+
+```bash
+backend=jittor
+model="$PWD/models/Qwen3-VL-4B-Instruct-Action"
+policy="$PWD/models/VLAct_Qwen3OFT_Domino_Finetune"
+python run.py weights --benchmark DOMINO --variant vlact_oft --base --assets-only --directory "$model" --download
+python run.py weights --benchmark DOMINO --variant vlact_oft --directory "$policy" --download
+python run.py train-vlm --backend "$backend" --task vlm --model "$model" \
+  --checkpoint "$policy/checkpoints/steps_100000_pytorch_model.pt" \
+  --data data.jsonl --output "$PWD/runs/$backend-vlm" --gpus 1 \
+  --steps 3 --eval-interval 2 --save-interval 2
+```
+
+使用 PyTorch 时将 `backend` 设为 `pytorch`。双卡按第 4 节分配设备，改用 `--gpus 2` 并提供至少两行样本。各进程按行号交替取样，循环使用各自的样本，每卡每步训练一条。`--eval-interval` 仅在联合训练中触发动作评估，主进程会从训练数据中额外取样。
+
+输出目录须为新目录或空目录。`checkpoints/steps_2_model.safetensors` 和 `final_model/model.safetensors` 只保存可训练参数。新一轮训练保留原始 `--checkpoint`，用 `--weights` 指定同一任务的任一保存文件作为初始值。步数和优化器状态从头开始。
+
+## 6. 加载 Franka 单臂与双臂客户端
 
 [上游 Franka 示例](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/realRobots/Franka/eval_files) 以 `websocketclient` 为模块名导入客户端。下列命令只为当前进程提供这个名称，指向同一份 StarVLA 源码中的 `WebsocketClientPolicy`。客户端与模型后端无关，可以配合 PyTorch 或 Jittor 策略服务。
 

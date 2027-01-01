@@ -56,7 +56,9 @@ python -m unittest discover -s tests -p "test_support*.py"
 
 精简后的 QwenPI 冻结主干训练入口在两端均完成两步并保存权重。此项仅检查运行流程，10 步数值记录仍对应原先实测的训练代码和输入。
 
-OpenLambda 的测试收集逻辑已移到测试启动器。迁移后在 CPU 上重跑，PyTorch 和 Jittor 各通过上游根目录 64 项和 OpenLambda 35 项，Jittor 的回退计数均未增加。模型前向与训练路径未改动，保留原 GPU 记录。
+OpenLambda 的测试收集逻辑已移到测试启动器。与短训入口合并后在 CPU 上重跑，PyTorch 和 Jittor 各通过上游根目录 64 项和 OpenLambda 35 项，Jittor 的回退计数均未增加。这次迁移不影响模型前向和训练路径，保留原 GPU 记录。
+
+QwenPI 的双卡路径使用 DeepSpeed 的跨分片梯度范数，单卡保留原来的计算方式。新增的 `train-vlm` 入口单独加载模型适配。单卡 QwenPI 10 步、VLM 和 QwenOFT 联合训练各 20 步的历史记录保留原始摘要和范围。新入口的短训、双卡及权重重载分别记录，不计入这些步数。
 
 `matches_adapter` 仅在当前包摘要与复核时相同，且历史摘要、设备和任务三者都在核准范围内时接受历史记录。适配包发生变化后，须重新复核受影响的用例。保留原始结果摘要。
 

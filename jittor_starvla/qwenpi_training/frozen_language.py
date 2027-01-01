@@ -139,7 +139,9 @@ def _install_linear(block, rule, torch):
 
     @wraps(original)
     def frozen(x, *args, **kwargs):
-        return original(x.detach(), *args, **kwargs)
+        # Evaluation may change grad mode. Only the frozen decoder is inference-only.
+        with torch.no_grad():
+            return original(x.detach(), *args, **kwargs)
 
     block.forward = frozen
 

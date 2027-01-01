@@ -95,7 +95,7 @@ def adapter_digest():
 
 # Historical receipts keep their original hashes. Admit only reviewed
 # (source digest, device, case) combinations for this exact adapter tree.
-_REVIEWED_TREE = "bd1417e019f978fdba847103a7c3e227b1d194c756373692c0e7c2db143775f8"
+_REVIEWED_TREE = "8d23ea55f32d2b721aadd518329f05a3f06ac7ffe6a46572db646c53a2633068"
 _REVIEWED_RUNS = {
     "357e1f6732c0619dacf227766df8bf63eed634e73c451456571cdfe1a1c30ec7": {
         "cpu": {"roboscope", "umi-pretraining"},

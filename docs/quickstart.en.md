@@ -62,6 +62,6 @@ python run.py sim --check
 python run.py weights --benchmark LIBERO --variant qwen3_oft_4in1
 ```
 
-The first command checks launch paths. The second previews model files. See [examples](upstream-guide.en.md) for downloads, prediction and simulator setup. Training uses a separate environment. Run `bash tools/setup_env.sh jittor --train` or `bash tools/setup_env.sh pytorch --train` to keep Transformers versions separate.
+The first command checks launch paths. The second previews model files. See [examples](upstream-guide.en.md) for downloads, prediction and simulator setup. `train-vlm` uses the default environment. QwenPI (`train`) uses a separate environment. Run `bash tools/setup_env.sh jittor --train` or `bash tools/setup_env.sh pytorch --train` to keep Transformers versions separate.
 
 The source distribution includes `run.py`, `tools/`, examples and tests. The wheel provides the adapter and plugin entry point. Deployment still requires the matched environment and sources described above. For revision errors, run `python tools/checkout.py --check` and prepare a clean checkout in another directory to preserve your existing work.

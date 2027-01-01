@@ -470,6 +470,8 @@ Combined digest of 150 reports · SHA-256 `d31d323f9256959a196f343d4ffa60fbb0d84
 
 LIBERO-Goal, one GPU, ZeRO-2, batch size 1. Both backends shared initial weights and per-step inputs, noise, timesteps and dropout masks. All 500 forward checks passed. Of these, 495 matched exactly and five losses each differed by 1.19 × 10⁻⁷. At every step, 360 gradients, 360 FP32 master weight updates and 360 BF16 weight updates met both tolerance and all-zero criteria. The initial learning rate was zero. The next nine steps updated weights. Only two of 1,469,647,969 elements across 834 saved tensors differed, by at most 2.98 × 10⁻⁸. No skips or backend fallback. The public Jittor launcher also ran ten steps independently on a 112-frame trajectory and saved the model. In a separate 20-step extension, two gradient elements exceeded tolerance and 32 bias updates disagreed on all-zero status. Full training is untested. [Training guide](upstream-guide.en.md) · [Extension findings](development.en.md#qwenpi-ten-step)
 
+**Separate training and weight reload checks on one and two GPUs.** PyTorch and Jittor each completed three steps on one and two RTX 4090 GPUs on a single host, with evaluation and a checkpoint at step two. Across 834 tensors checked between steps two and three in each run, all 474 frozen backbone tensors stayed unchanged and the action head weights changed. All four configurations also loaded the step-two weights in a fresh process, completed step three and saved the model. These functional checks did not use shared noise and do not establish elementwise agreement.
+
 Train a LIBERO policy with Qwen3.5-0.8B. Distinguish short action-head training with a frozen backbone from the full upstream schedule.
 
 [`examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/simBenchmarks/LIBERO/train_files/run_libero_train.sh)
@@ -764,6 +766,14 @@ Prepare handheld demonstrations and run pretraining.
 
 Each step paired one MT50 frame and instruction with a two-camera LIBERO-Goal sample. Two groups of action windows from one demonstration were offset by four frames. Of 400 checks, 156 matched exactly and 244 were within tolerance. Language logits matched exactly. Maximum absolute differences were 4.77 × 10⁻⁷ for actions and 3.73 × 10⁻⁹ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#cotrain-step) · [Earlier ten-step repeat](testing.en.md#training-repeat)
 
+**Separate QwenOFT co-training checks on one and two GPUs.** PyTorch and Jittor each completed three steps on one and two RTX 4090 GPUs on a single host. Each GPU used one image-text sample and one action sample per step. All 108 cross-framework comparisons of gradients, weights before and after updates, and weight changes met tolerance. The largest absolute difference was 2.98 × 10⁻⁸. Losses logged by the main process differed by less than 2 × 10⁻⁷. Across both backends, all 72 within-backend comparisons between GPUs matched exactly. Jittor recorded no additional backend fallbacks.
+
+Both backends evaluated actions at step two. They saved only trainable parameters at steps two and three. Every value read back matched the in-memory parameter exactly. Each backend also ran one new step on a single GPU using `--weights` to load the step-two parameters. Starting values matched the checkpoint exactly. The optimizer state was reinitialized.
+
+**Separate QwenGR00T training and synchronization checks.** Both backends completed three steps on one and two RTX 4090 GPUs on a single host. Jittor recorded no additional backend fallbacks. Independent sampling produced different action losses, so this check covered functionality and synchronization only. Across both backends, all 72 within-backend comparisons between GPUs and all 24 parameter readbacks at steps two and three matched exactly. Each backend also ran one new step on a single GPU from step-two weights. All six initial parameter tensors matched their saved values exactly.
+
+A separate three-step QwenGR00T comparison on one RTX 4090 used an external test harness to match Gaussian noise, Beta time samples and dropout masks. Random input digests matched across backends. All 36 comparisons of gradients, parameters before and after updates, and deltas passed tolerance. The largest absolute difference was about 7.17 × 10⁻⁸. The step-two action evaluation scores matched. The ordinary training entry still samples independently on each backend.
+
 Train on a mix of vision-language and robot action data.
 
 [`examples/modelExtensions/CoTrainVLM`](https://github.com/starVLA/starVLA/tree/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/examples/modelExtensions/CoTrainVLM) · [`starVLA/training/train_starvla_cotrain.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvla_cotrain.py)
@@ -780,13 +790,17 @@ Train on a mix of vision-language and robot action data.
 
 DOMINO weights and 20 MT50 examples. Of 140 checks, 88 matched exactly and 52 were within tolerance. Logits matched exactly throughout. Maximum absolute differences were 1.07 × 10⁻⁷ for gradients, 1.91 × 10⁻⁶ for unscaled loss and 2.38 × 10⁻⁷ for updated weights. The first ten PyTorch steps reproduced the previous reference exactly. No backend fallback. [Training setup](testing.en.md#ee6d-vlm) · [Earlier ten-step repeat](testing.en.md#training-repeat)
 
+**Separate VLM training checks on one and two GPUs.** PyTorch and Jittor each trained the final RMSNorm for three steps on one and two RTX 4090 GPUs on a single host. All 36 cross-framework comparisons of gradients, weights before and after updates, and weight changes met tolerance. The largest absolute difference was at most 8.76 × 10⁻⁸. Losses logged by the main process differed by less than 2 × 10⁻⁷. Across both backends, all 24 within-backend comparisons between GPUs matched exactly. Jittor recorded no additional backend fallbacks.
+
+Both backends saved only trainable parameters at steps two and three. Every value read back matched the in-memory parameter exactly. Each backend also ran one new step on a single GPU using `--weights` to load the step-two parameters. Starting values matched the checkpoint exactly. The optimizer state was reinitialized.
+
 Exercise the training loop on vision-language data.
 
 [`starVLA/training/train_starvlm.py`](https://github.com/starVLA/starVLA/blob/db52b2aeb2e2732f90e7a52cb30587a6ebdc7733/starVLA/training/train_starvlm.py)
 
 | Device | Selected scope | Full acceptance | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | Final RMSNorm training passed 140/140 checks over 20 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | Twenty consecutive _train_step calls on one GPU. Full training, checkpoint resume and distributed execution remain untested. |
+| NVIDIA / CUDA | Final RMSNorm training passed 140/140 checks over 20 steps · NVIDIA GeForce RTX 4090 | Partial | [Execution summary](#execution-vlm-training-cuda) | This 20-step run covered consecutive `_train_step` calls on one GPU. It excluded the full training loop, checkpoint resume and distributed execution. Separate short runs covered two GPUs and weight reloads. |
 
 <a id="vln-training"></a>
 
@@ -975,8 +989,8 @@ Offline checks do not count as simulator episodes.
 - AMD EPYC 7763 64-Core Processor · StarVLA tests/ · fixture dtype
 - 64 pytest nodes
 - Full acceptance target · full suite, all phases, zero fallback
-- Jittor SHA-256 `30244b47921148e3dcaba35d135810969655ed41490b7294e962e8ff74f7b907`
-- PyTorch SHA-256 `c72d3b059c67f389761892710cf88fb3a3f07b17dbe4e7e830267508b5f78b65`
+- Jittor SHA-256 `047c7e4337093880bd761be3f085652fb013a678be2d6f8908f4ac327df62324`
+- PyTorch SHA-256 `b59dfa6d5dda5c6b7bd442c5ec13c3113891fb8ed527494534ab6866ce1d16ba`
 
 <details>
 <summary>Passed nodes</summary>
@@ -1735,8 +1749,8 @@ Offline checks do not count as simulator episodes.
 - AMD EPYC 7763 64-Core Processor · lambda0-vla 0.1.0 · fixture dtype
 - official tiny fixtures, no released weights
 - Full acceptance target · all 35 parametrized cases without skips or fallback
-- Jittor SHA-256 `0cf44675f0d3699ee2dbd1a42b5748f9cb75164d49c384bbb0fc2c9860676357`
-- PyTorch SHA-256 `898f575e84505b49e38b90963e62e86afa2f41e62fc702a4c82d30cc13a53776`
+- Jittor SHA-256 `53ee3132b5f02599bbb2ac8b79385f31fc131c1715ecdbf7712c5ff41e9ef2a3`
+- PyTorch SHA-256 `c924068360c724915038d9c54b201b2ab78eed0a1d136f201465f9f15bff3db2`
 
 <details>
 <summary>Passed nodes</summary>

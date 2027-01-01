@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [使用文档](docs/index.md)
 
-通过 **Jittor + jittor-compat** 运行固定版本的 **StarVLA**。用 `run.py` 选择 Jittor 或原生 PyTorch，运行上游测试、调用官方 `predict_action` 接口、启动仿真或训练 QwenPI 动作头。
+通过 **Jittor + jittor-compat** 运行固定版本的 **StarVLA**。用 `run.py` 选择 Jittor 或原生 PyTorch，运行上游测试、调用官方 `predict_action` 接口或启动仿真。训练入口包括 QwenPI 动作头（`train`）以及 Qwen3-VL 末层训练和 QwenOFT、QwenGR00T 联合训练（`train-vlm`）。
 
 ## 版本与状态
 
@@ -21,7 +21,7 @@
 ## 开始使用
 
 1. 按[安装与运行](docs/quickstart.md)启用 Jittor 前端，在 CPU 上运行 StarVLA 单元测试，无需下载模型权重。
-2. 按[官方教程与运行示例](docs/upstream-guide.md)准备模型，使用两张样例图预测动作。
+2. 按[官方教程与运行示例](docs/upstream-guide.md)准备模型，使用两张样例图预测动作，或在单卡、同机双卡上进行短训。
 3. 按[测速指南](docs/benchmarks.md)记录推理时间、动作输出与仿真表现。
 
 ## 文档

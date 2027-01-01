@@ -1,4 +1,4 @@
-"""Single-process Jittor + DeepSpeed 0.16.9. No upstream files are changed.
+"""Static Jittor + DeepSpeed 0.16.9. No upstream files are changed.
 
 The optional Elastic capability follows Jittor 0a23c2410cf3,
 adapters/jittor_adapters/deepspeed/bootstrap.py:54-55, 221-226.
@@ -31,8 +31,8 @@ restrict_elastic._jittor_required_patch = True
 
 def install():
     from jittor.compat.module_patcher import install_module_patches, register_module_patch
-    if int(os.environ.get("WORLD_SIZE", "1")) != 1 or os.environ.get("TORCHELASTIC_RUN_ID"):
-        raise ValueError("This adapter only covers static single-process training")
+    if int(os.environ.get("WORLD_SIZE", "1")) not in (1, 2) or os.environ.get("TORCHELASTIC_RUN_ID"):
+        raise ValueError("This adapter only covers one or two static workers")
     if "deepspeed" in sys.modules:
         raise RuntimeError("Install the adapter before importing DeepSpeed")
     if importlib.metadata.version("deepspeed").split("+")[0] != "0.16.9":
